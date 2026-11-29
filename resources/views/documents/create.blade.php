@@ -48,7 +48,7 @@
                   method="POST"
                   enctype="multipart/form-data"
                   x-data="documentUploader()"
-                  class="space-y-6">
+                  class="documents-dark-form space-y-6">
                 @csrf
 
                 <!-- Card 1: Thông tin cơ bản -->
@@ -83,8 +83,6 @@
                         <select name="category"
                                 id="category"
                                 required
-                                x-model="selectedCategory"
-                                @change="updateDefaultCover()"
                                 class="w-full px-4 py-3 bg-neutral-900 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 cursor-pointer">
                             <option value="">-- Chọn chuyên mục tài liệu --</option>
                             @foreach($categories as $cat)
@@ -122,63 +120,9 @@
                     @endif
                 </div>
 
-                <!-- Card 2: Ảnh bìa (Cover Image) -->
-                <div class="bg-[#141417] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl">
-                    <h2 class="text-base font-black text-white uppercase tracking-wider flex items-center gap-2 border-b border-white/5 pb-3">
-                        <span class="w-2 h-2 rounded-full bg-pink-500"></span>
-                        2. Ảnh bìa tài liệu (Cover Image)
-                    </h2>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                        <!-- Preview Cover Image -->
-                        <div class="space-y-2">
-                            <label class="block text-xs font-bold text-neutral-400">Xem trước ảnh bìa:</label>
-                            <div class="relative aspect-video rounded-xl overflow-hidden bg-neutral-900 border border-white/10 flex items-center justify-center">
-                                <img :src="coverPreviewUrl"
-                                     alt="Cover Preview"
-                                     class="w-full h-full object-cover">
-                                <div class="absolute bottom-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold bg-black/70 backdrop-blur-sm text-white">
-                                    Xem trước
-                                </div>
-                            </div>
-                            <p class="text-[11px] text-neutral-500">Tự động dùng ảnh minh họa theo chuyên mục nếu bạn không tải ảnh riêng.</p>
-                        </div>
-
-                        <!-- Upload or Custom URL -->
-                        <div class="space-y-4">
-                            <!-- Custom File Upload -->
-                            <div class="space-y-1.5">
-                                <label class="block text-xs font-bold text-neutral-300">
-                                    Tải ảnh bìa từ máy tính (Tối đa 5MB)
-                                </label>
-                                <input type="file"
-                                       name="cover_image_file"
-                                       accept="image/png,image/jpeg,image/webp"
-                                       @change="handleCoverFileSelect($event)"
-                                       class="w-full text-xs text-neutral-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-600/20 file:text-pink-300 hover:file:bg-pink-600 hover:file:text-white file:transition file:cursor-pointer cursor-pointer">
-                            </div>
-
-                            <div class="flex items-center gap-2 text-xs text-neutral-500">
-                                <div class="flex-grow h-px bg-white/10"></div>
-                                <span>HOẶC</span>
-                                <div class="flex-grow h-px bg-white/10"></div>
-                            </div>
-
-                            <!-- Custom URL -->
-                            <div class="space-y-1.5">
-                                <label for="cover_image_url" class="block text-xs font-bold text-neutral-300">
-                                    Dán link ảnh trực tiếp (URL)
-                                </label>
-                                <input type="url"
-                                       name="cover_image_url"
-                                       id="cover_image_url"
-                                       x-model="customCoverUrl"
-                                       @input="if(customCoverUrl) coverPreviewUrl = customCoverUrl"
-                                       placeholder="https://images.unsplash.com/..."
-                                       class="w-full px-4 py-2.5 bg-neutral-900 border border-white/10 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition">
-                            </div>
-                        </div>
-                    </div>
+                <!-- Card 2: Ảnh bìa (Cover Image with Diverse Crop) -->
+                <div class="bg-[#141417] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl">
+                    <x-document-cover-picker :default-covers="$defaultCovers" theme="dark" />
                 </div>
 
                 <!-- Card 3: Tải lên danh sách tệp tin đính kèm (Multiple Files) -->
@@ -278,35 +222,8 @@
     <script>
         function documentUploader() {
             return {
-                selectedCategory: "{{ old('category', '') }}",
-                customCoverUrl: "{{ old('cover_image_url', '') }}",
-                defaultCovers: @json($defaultCovers),
-                coverPreviewUrl: "{{ old('cover_image_url') ?: ($defaultCovers[old('category')] ?? $defaultCovers['Tài liệu khác']) }}",
                 selectedFiles: [],
                 isDragging: false,
-
-                init() {
-                    this.updateDefaultCover();
-                },
-
-                updateDefaultCover() {
-                    if (this.customCoverUrl) {
-                        this.coverPreviewUrl = this.customCoverUrl;
-                        return;
-                    }
-                    if (this.selectedCategory && this.defaultCovers[this.selectedCategory]) {
-                        this.coverPreviewUrl = this.defaultCovers[this.selectedCategory];
-                    } else {
-                        this.coverPreviewUrl = this.defaultCovers['Tài liệu khác'];
-                    }
-                },
-
-                handleCoverFileSelect(event) {
-                    const file = event.target.files[0];
-                    if (file) {
-                        this.coverPreviewUrl = URL.createObjectURL(file);
-                    }
-                },
 
                 handleFilesSelect(event) {
                     const input = event.target;

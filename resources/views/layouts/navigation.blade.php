@@ -25,6 +25,7 @@
                     @endauth
                     <a href="{{ route('minigame.index') }}" class="{{ $navLink(request()->routeIs('minigame.*')) }}">Minigame</a>
                     <a href="{{ route('documents.index') }}" class="{{ $navLink(request()->routeIs('documents.*')) }}">Kho tài liệu</a>
+                    <a href="{{ route('random.index') }}" class="{{ $navLink(request()->routeIs('random.*')) }}">Random</a>
                 </div>
             </div>
 
@@ -141,6 +142,10 @@
 
         <a href="{{ route('documents.index') }}" class="block px-3 py-2.5 text-sm font-bold border-l-2 {{ request()->routeIs('documents.*') ? 'text-white border-pink-500 bg-white/5' : 'text-neutral-400 border-transparent hover:text-white' }}">
             Kho tài liệu
+        </a>
+
+        <a href="{{ route('random.index') }}" class="block px-3 py-2.5 text-sm font-bold border-l-2 {{ request()->routeIs('random.*') ? 'text-white border-pink-500 bg-white/5' : 'text-neutral-400 border-transparent hover:text-white' }}">
+            Random
         </a>
 
         @auth

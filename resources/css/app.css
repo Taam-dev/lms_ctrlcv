@@ -48,4 +48,101 @@
     background-color: rgba(236, 72, 153, 0.7);
 }
 
+/* Kho Tài Liệu Dark Form Controls - Overrides @tailwindcss/forms defaults */
+.doc-search-input {
+    background-color: #18181b !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    padding-left: 3rem !important;
+    padding-right: 2.75rem !important;
+}
+
+.doc-search-input::placeholder {
+    color: #71717a !important;
+}
+
+.doc-search-input:focus {
+    border-color: #ec4899 !important;
+    box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.35) !important;
+    outline: none !important;
+}
+
+.doc-select-filter {
+    background-color: #18181b !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23f43f5e' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-position: right 0.75rem center !important;
+    background-repeat: no-repeat !important;
+    background-size: 1.25rem 1.25rem !important;
+    padding-left: 1rem !important;
+    padding-right: 2.75rem !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    cursor: pointer !important;
+}
+
+.doc-select-filter:focus {
+    border-color: #ec4899 !important;
+    box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.35) !important;
+    outline: none !important;
+}
+
+.doc-select-filter option {
+    background-color: #18181b !important;
+    color: #ffffff !important;
+    padding: 8px 12px !important;
+}
+
+/* Category pills scrollbar */
+.doc-categories-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(236, 72, 153, 0.35) transparent;
+}
+.doc-categories-scroll::-webkit-scrollbar {
+    height: 4px;
+}
+.doc-categories-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+.doc-categories-scroll::-webkit-scrollbar-thumb {
+    background: rgba(236, 72, 153, 0.35);
+    border-radius: 9999px;
+}
+.doc-categories-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(236, 72, 153, 0.7);
+}
+
+/* General Dark Form Inputs on Documents Page */
+.documents-dark-form input[type="text"],
+.documents-dark-form input[type="url"],
+.documents-dark-form input[type="file"],
+.documents-dark-form select,
+.documents-dark-form textarea {
+    background-color: #18181b !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+.documents-dark-form input[type="text"]:focus,
+.documents-dark-form input[type="url"]:focus,
+.documents-dark-form select:focus,
+.documents-dark-form textarea:focus {
+    border-color: #ec4899 !important;
+    box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.35) !important;
+    outline: none !important;
+}
+
+.documents-dark-form input::placeholder,
+.documents-dark-form textarea::placeholder {
+    color: #71717a !important;
+}
+
+.documents-dark-form select option {
+    background-color: #18181b !important;
+    color: #ffffff !important;
+}
+
+
 

@@ -60,6 +60,6 @@ return [
     'timeout' => (int) env('AI_TIMEOUT', 30),
     'connect_timeout' => (int) env('AI_CONNECT_TIMEOUT', 5),
     'temperature' => (float) env('AI_TEMPERATURE', 0.6),
-    'max_tokens' => (int) env('AI_MAX_TOKENS', 1200),
+    'max_tokens' => (int) env('AI_MAX_TOKENS', 750),
     'max_history_turns' => (int) env('AI_MAX_HISTORY_TURNS', 8),
 ];

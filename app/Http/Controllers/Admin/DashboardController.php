@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseReview;
+use App\Models\Document;
 use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
@@ -56,6 +57,8 @@ class DashboardController extends Controller
             'pending_reports' => Report::where('status', 'pending')->count(),
             'resolved_reports' => Report::where('status', 'resolved')->count(),
             'dismissed_reports' => Report::where('status', 'dismissed')->count(),
+
+            'total_documents' => Document::count(),
         ];
 
         // Dữ liệu cho trang Tổng quan (Overview)

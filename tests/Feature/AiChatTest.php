@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Course;
 use App\Models\CourseReview;
+use App\Models\Document;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LessonCompletion;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use App\Services\Ai\AiClientManager;
 use App\Services\Ai\AiModelTracker;
 use App\Services\Ai\LmsContextService;
@@ -669,5 +671,318 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString('rương', $message);
         $this->assertStringContainsString('vàng', $message);
         $this->assertStringNotContainsString('không thuộc phạm vi', $message);
+    }
+
+    public function test_off_topic_chemistry_and_trick_course_keyword_queries_are_refused(): void
+    {
+        Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Lập trình Python cơ bản',
+            'slug' => 'lap-trinh-python-co-ban',
+            'description' => 'Học lập trình Python',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        foreach ([
+            'nguyên tố khóa học Cu là gì',
+            'nguyên tố hóa học Cu là gì',
+            'Cu là nguyên tố gì',
+            'ai là tổng thống Mỹ hiện nay',
+        ] as $offTopicQuery) {
+            $response = $this->postJson(route('ai.chat'), [
+                'message' => $offTopicQuery,
+            ]);
+
+            $response->assertOk();
+            $response->assertJson([
+                'success' => true,
+                'source' => 'guardrail',
+                'intent' => 'refusal',
+            ]);
+            $this->assertStringContainsString('không thuộc phạm vi', $response->json('message'));
+        }
+    }
+
+    public function test_chat_integrates_documents_random_picker_wallet_and_overview_features(): void
+    {
+        Document::create([
+            'user_id' => $this->teacher->id,
+            'title' => 'Giáo trình Lập trình Python Toàn tập (GoalKicker PDF)',
+            'slug' => 'giao-trinh-lap-trinh-python-toan-tap',
+            'category' => 'Trí tuệ nhân tạo (AI)',
+            'description' => 'Tài liệu Python chuyên sâu',
+            'is_featured' => true,
+        ]);
+
+        // 1. Kho tài liệu
+        $docRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Tìm tài liệu Python trong kho tài liệu',
+        ]);
+        $docRes->assertOk();
+        $this->assertStringContainsString('Giáo trình Lập trình Python Toàn tập', $docRes->json('message'));
+        $this->assertStringContainsString(route('documents.index'), $docRes->json('message'));
+
+        // 2. Random Gọi Tên May Mắn (Đua Vịt & Gắp Thú)
+        $randomRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Trò chơi Random Đua vịt và Gắp thú hoạt động như thế nào?',
+        ]);
+        $randomRes->assertOk();
+        $this->assertStringContainsString('Đua Vịt', $randomRes->json('message'));
+        $this->assertStringContainsString('Gắp Thú', $randomRes->json('message'));
+        $this->assertStringContainsString(route('random.index'), $randomRes->json('message'));
+
+        // 3. Ví tiền & Nạp tiền VietQR
+        $student = User::factory()->create([
+            'role' => 'student',
+            'balance' => 250000,
+        ]);
+        $walletRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'Kiểm tra số dư ví tiền và cách nạp tiền VietQR',
+        ]);
+        $walletRes->assertOk();
+        $this->assertStringContainsString('250.000', $walletRes->json('message'));
+        $this->assertStringContainsString('VietQR', $walletRes->json('message'));
+        $this->assertStringContainsString(route('wallet.deposit'), $walletRes->json('message'));
+
+        // 4. Thông tin liên hệ mới
+        $contactRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Thông tin liên hệ hotline của trang web là gì?',
+        ]);
+        $contactRes->assertOk();
+        $this->assertStringContainsString('0334 087 441', $contactRes->json('message'));
+        $this->assertStringContainsString('contact.taamdev@gmail.com', $contactRes->json('message'));
+    }
+
+    public function test_specific_single_course_query_offers_buttons_and_enrolls_free_course_on_ok(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+
+        $targetCourse = Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Làm quen với Gazebo',
+            'slug' => 'lam-quen-voi-gazebo',
+            'description' => 'Mô phỏng robot học với ROS2 và Gazebo',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        Lesson::create([
+            'course_id' => $targetCourse->id,
+            'title' => 'Bài 1: Cài đặt ROS2',
+            'content_type' => 'text',
+            'content' => 'Nội dung cài đặt',
+            'order_number' => 1,
+        ]);
+
+        Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Khóa học JavaScript cơ bản',
+            'slug' => 'khoa-hoc-javascript-co-ban',
+            'description' => 'Học JS từ đầu',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        // Bước 1: Hỏi đúng 1 khóa học cụ thể
+        $askRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'Cho tôi hỏi thông tin khóa học Làm quen với Gazebo',
+        ]);
+
+        $askRes->assertOk();
+        $this->assertCount(1, $askRes->json('relevant_courses'));
+        $this->assertEquals($targetCourse->id, $askRes->json('relevant_courses.0.id'));
+        $this->assertStringContainsString('Bạn có muốn tôi giúp đăng ký khóa học', $askRes->json('message'));
+        $this->assertEquals($targetCourse->id, $askRes->json('pending_enrollment.course_id'));
+        $this->assertCount(2, $askRes->json('action_buttons'));
+        $this->assertEquals('enroll_confirm', $askRes->json('action_buttons.0.type'));
+        $this->assertEquals('enroll_decline', $askRes->json('action_buttons.1.type'));
+
+        // Bước 2: Người dùng chỉ nhắn "ok" dựa trên lịch sử hội thoại (không cần bấm nút)
+        $confirmRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'ok',
+            'history' => [
+                ['role' => 'user', 'content' => 'Cho tôi hỏi thông tin khóa học Làm quen với Gazebo'],
+                ['role' => 'assistant', 'content' => $askRes->json('message')],
+            ],
+        ]);
+
+        $confirmRes->assertOk();
+        $this->assertEquals('enrollment_success', $confirmRes->json('intent'));
+        $this->assertStringContainsString('thành công', $confirmRes->json('message'));
+
+        $this->assertDatabaseHas('enrollments', [
+            'student_id' => $student->id,
+            'course_id' => $targetCourse->id,
+            'price_paid' => 0,
+        ]);
+    }
+
+    public function test_specific_paid_course_enrollment_via_chat_deducts_wallet_and_handles_insufficient_balance(): void
+    {
+        $poorStudent = User::factory()->create(['role' => 'student', 'balance' => 50000]);
+        $richStudent = User::factory()->create(['role' => 'student', 'balance' => 500000]);
+
+        $paidCourse = Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Laravel Pro Architecture',
+            'slug' => 'laravel-pro-architecture',
+            'description' => 'Kiến trúc hệ thống lớn',
+            'price' => 200000,
+            'status' => 'approved',
+        ]);
+
+        // Trường hợp 1: Không đủ tiền -> không đăng ký, báo thiếu & link nạp VietQR
+        $poorRes = $this->actingAs($poorStudent)->postJson(route('ai.chat'), [
+            'message' => 'có',
+            'pending_course_id' => $paidCourse->id,
+        ]);
+        $poorRes->assertOk();
+        $this->assertEquals('enrollment_insufficient_balance', $poorRes->json('intent'));
+        $this->assertStringContainsString('chưa đủ', $poorRes->json('message'));
+        $this->assertStringContainsString(route('wallet.deposit'), $poorRes->json('message'));
+        $this->assertDatabaseMissing('enrollments', [
+            'student_id' => $poorStudent->id,
+            'course_id' => $paidCourse->id,
+        ]);
+
+        // Trường hợp 2: Đủ tiền -> trừ ví, lưu WalletTransaction và đăng ký thành công
+        $richRes = $this->actingAs($richStudent)->postJson(route('ai.chat'), [
+            'message' => 'Có, đăng ký ngay',
+            'pending_course_id' => $paidCourse->id,
+        ]);
+        $richRes->assertOk();
+        $this->assertEquals('enrollment_success', $richRes->json('intent'));
+        $this->assertEquals(300000, $richStudent->fresh()->balance);
+
+        $this->assertDatabaseHas('enrollments', [
+            'student_id' => $richStudent->id,
+            'course_id' => $paidCourse->id,
+            'price_paid' => 200000,
+        ]);
+        $this->assertDatabaseHas('wallet_transactions', [
+            'user_id' => $richStudent->id,
+            'type' => 'course_purchase',
+            'amount' => 200000,
+            'reference_id' => $paidCourse->id,
+        ]);
+    }
+
+    public function test_casual_vietnamese_greetings_and_how_to_questions_do_not_trigger_course_not_found(): void
+    {
+        Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => '[MIT OCW] Geometric Folding Algorithms: Linkages, Origami, Polyhedra',
+            'slug' => 'mit-ocw-geometric-folding-algorithms',
+            'description' => 'Khóa học thuật toán MIT',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        // 1. Chào hỏi tiếng Việt như "hé lô", "hê nhô", "halo" phải chào lại, KHÔNG báo không tìm thấy khóa học
+        foreach (['hé lô', 'hê nhô', 'halo'] as $greeting) {
+            $res = $this->postJson(route('ai.chat'), ['message' => $greeting]);
+            $res->assertOk();
+            $this->assertEquals('greeting', $res->json('intent'));
+            $this->assertStringContainsString('Xin chào', $res->json('message'));
+            $this->assertStringNotContainsString('Không tìm thấy khóa học', $res->json('message'));
+            $this->assertEmpty($res->json('relevant_courses'));
+        }
+
+        // 2. Hỏi "làm sao để đăng ký khóa học" phải trả lời hướng dẫn, KHÔNG báo không tìm thấy khóa học
+        $enrollHowToRes = $this->postJson(route('ai.chat'), [
+            'message' => 'làm sao để đăng ký khóa học',
+        ]);
+        $enrollHowToRes->assertOk();
+        $this->assertEquals('how_to_enroll', $enrollHowToRes->json('intent'));
+        $this->assertStringContainsString('Cách đăng ký khóa học', $enrollHowToRes->json('message'));
+        $this->assertStringNotContainsString('Không tìm thấy khóa học', $enrollHowToRes->json('message'));
+        $this->assertEmpty($enrollHowToRes->json('relevant_courses'));
+
+        // 3. Hỏi "cách xem bài giảng và hoàn thành bài học" phải trả lời hướng dẫn học bài
+        $learnHowToRes = $this->postJson(route('ai.chat'), [
+            'message' => 'cách xem bài giảng và hoàn thành bài học như thế nào?',
+        ]);
+        $learnHowToRes->assertOk();
+        $this->assertEquals('how_to_learn', $learnHowToRes->json('intent'));
+        $this->assertStringContainsString('Cách học bài', $learnHowToRes->json('message'));
+        $this->assertStringNotContainsString('Không tìm thấy khóa học', $learnHowToRes->json('message'));
+
+        // 4. Hỏi "làm sao để đăng ký tài khoản" phải trả lời hướng dẫn tài khoản
+        $authHowToRes = $this->postJson(route('ai.chat'), [
+            'message' => 'làm sao để đăng ký tài khoản?',
+        ]);
+        $authHowToRes->assertOk();
+        $this->assertEquals('auth_guide', $authHowToRes->json('intent'));
+        $this->assertStringContainsString(route('register'), $authHowToRes->json('message'));
+
+        // 5. Gõ nhầm "cách đăng ký kahoas học" không được trả về 3 khóa học ngẫu nhiên
+        $typoHowToRes = $this->postJson(route('ai.chat'), [
+            'message' => 'cách đăng ký kahoas học',
+        ]);
+        $typoHowToRes->assertOk();
+        $this->assertEquals('how_to_enroll', $typoHowToRes->json('intent'));
+        $this->assertEmpty($typoHowToRes->json('relevant_courses'));
+        $this->assertStringNotContainsString('Tìm thấy 3 khóa học phù hợp', $typoHowToRes->json('message'));
+
+        // 6. Câu tối nghĩa / ngoài phạm vi phải từ chối thay vì tìm khóa học ngẫu nhiên
+        $gibberishRes = $this->postJson(route('ai.chat'), [
+            'message' => 'asdfghjkl xyz 123',
+        ]);
+        $gibberishRes->assertOk();
+        $this->assertEquals('guardrail', $gibberishRes->json('source'));
+        $this->assertStringContainsString('không thuộc phạm vi', $gibberishRes->json('message'));
+    }
+
+    public function test_ok_after_bold_markdown_offer_enrolls_course_in_database_for_real(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+
+        $otherCourse = Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Lập trình Python cơ bản',
+            'slug' => 'lap-trinh-python-co-ban',
+            'description' => 'Học lập trình Python từ đầu',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $gameCourse = Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Lập trình game Zombie Hunter với Unity3D',
+            'slug' => 'lap-trinh-game-zombie-hunter-voi-unity3d',
+            'description' => 'Làm game zombie 3D với Unity',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        // Tìm theo "khóa học lập trình game" không được lẫn với "Lập trình Python" và phải trả về đúng 1 khóa + 2 nút
+        $askRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'khóa học lập trình game',
+        ]);
+        $askRes->assertOk();
+        $this->assertCount(1, $askRes->json('relevant_courses'));
+        $this->assertEquals($gameCourse->id, $askRes->json('relevant_courses.0.id'));
+        $this->assertCount(2, $askRes->json('action_buttons'));
+
+        // Mô phỏng tình huống bot dùng chữ in đậm **đăng ký** trong câu hỏi trước đó khi người dùng nhắn "ok"
+        $confirmRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'ok',
+            'history' => [
+                ['role' => 'user', 'content' => 'khóa học lập trình game'],
+                [
+                    'role' => 'assistant',
+                    'content' => "**[{$gameCourse->title}]({$gameCourse->url})** (Miễn phí)\n\nBạn có muốn mình giúp **đăng ký** khóa học này ngay không? 😎",
+                ],
+            ],
+        ]);
+
+        $confirmRes->assertOk();
+        $this->assertEquals('enrollment_success', $confirmRes->json('intent'));
+        $this->assertDatabaseHas('enrollments', [
+            'student_id' => $student->id,
+            'course_id' => $gameCourse->id,
+            'price_paid' => 0,
+        ]);
     }
 }

@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Redirect;
@@ -82,6 +83,9 @@ class ProfileController extends Controller
         $enrolledCount = $user->enrollments()->count();
         $completedLessonsCount = $user->lessonCompletions()->count();
         $quizAttemptsCount = $user->quizAttempts()->count();
+        $enrolledCourses = (Auth::check() && Auth::id() === $user->id)
+            ? $this->getEnrolledCoursesForUser($user)
+            : collect();
 
         // Các đánh giá / nhận xét gần đây do người này viết
         $userReviews = $user->courseReviews()
@@ -99,18 +103,80 @@ class ProfileController extends Controller
             'enrolledCount',
             'completedLessonsCount',
             'quizAttemptsCount',
+            'enrolledCourses',
             'userReviews'
         ));
     }
 
     /**
-     * Display the user's profile form.
+     * Display the user's profile form along with their enrolled courses.
      */
     public function edit(Request $request): View
     {
+        $user = $request->user();
+
         return view('profile.edit', [
-            'user' => $request->user(),
+            'user' => $user,
+            'enrolledCourses' => $this->getEnrolledCoursesForUser($user),
         ]);
+    }
+
+    /**
+     * Lấy danh sách khóa học người dùng đã đăng ký kèm tiến độ học tập.
+     *
+     * @return Collection<int, Course>
+     */
+    protected function getEnrolledCoursesForUser(User $user)
+    {
+        $enrollments = Enrollment::where('student_id', $user->id)
+            ->with([
+                'course' => fn ($q) => $q->where('status', 'approved')
+                    ->with([
+                        'teacher:id,name',
+                        'lessons' => fn ($l) => $l->orderBy('order_number'),
+                    ])
+                    ->withCount('lessons'),
+            ])
+            ->latest()
+            ->get();
+
+        $completedLessonIds = LessonCompletion::where('student_id', $user->id)
+            ->pluck('lesson_id')
+            ->flip()
+            ->toArray();
+
+        return $enrollments->map(function (Enrollment $enrollment) use ($completedLessonIds) {
+            $course = $enrollment->course;
+            if (! $course) {
+                return null;
+            }
+
+            $totalLessons = $course->lessons->count();
+            $completedCount = 0;
+            $nextLesson = null;
+
+            foreach ($course->lessons as $lesson) {
+                if (isset($completedLessonIds[$lesson->id])) {
+                    $completedCount++;
+                } elseif ($nextLesson === null) {
+                    $nextLesson = $lesson;
+                }
+            }
+
+            $firstLesson = $course->lessons->first();
+            $targetLesson = $nextLesson ?? $firstLesson;
+
+            $course->purchased_price = (int) $enrollment->price_paid;
+            $course->enrolled_at = $enrollment->created_at;
+            $course->completed_lessons_count = $completedCount;
+            $course->total_lessons_count = $totalLessons;
+            $course->progress_percent = $totalLessons > 0 ? (int) round(($completedCount / $totalLessons) * 100) : 0;
+            $course->next_lesson_url = $targetLesson
+                ? route('student.lessons.friendly', ['courseId' => $course->id, 'lessonId' => $targetLesson->id])
+                : $course->url;
+
+            return $course;
+        })->filter()->values();
     }
 
     /**

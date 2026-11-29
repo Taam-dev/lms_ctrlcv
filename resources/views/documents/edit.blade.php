@@ -49,7 +49,7 @@
                   method="POST"
                   enctype="multipart/form-data"
                   x-data="documentEditor()"
-                  class="space-y-6">
+                  class="documents-dark-form space-y-6">
                 @csrf
                 @method('PUT')
 
@@ -119,57 +119,9 @@
                     @endif
                 </div>
 
-                <!-- Card 2: Ảnh bìa (Cover Image) -->
-                <div class="bg-[#141417] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl">
-                    <h2 class="text-base font-black text-white uppercase tracking-wider flex items-center gap-2 border-b border-white/5 pb-3">
-                        <span class="w-2 h-2 rounded-full bg-pink-500"></span>
-                        2. Ảnh bìa tài liệu
-                    </h2>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                        <!-- Preview Cover Image -->
-                        <div class="space-y-2">
-                            <label class="block text-xs font-bold text-neutral-400">Ảnh bìa hiện tại:</label>
-                            <div class="relative aspect-video rounded-xl overflow-hidden bg-neutral-900 border border-white/10">
-                                <img :src="coverPreviewUrl"
-                                     alt="Cover Preview"
-                                     class="w-full h-full object-cover">
-                            </div>
-                        </div>
-
-                        <!-- Upload or Custom URL -->
-                        <div class="space-y-4">
-                            <div class="space-y-1.5">
-                                <label class="block text-xs font-bold text-neutral-300">
-                                    Thay ảnh bìa mới từ máy tính (Tối đa 5MB)
-                                </label>
-                                <input type="file"
-                                       name="cover_image_file"
-                                       accept="image/png,image/jpeg,image/webp"
-                                       @change="handleCoverFileSelect($event)"
-                                       class="w-full text-xs text-neutral-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-600/20 file:text-pink-300 hover:file:bg-pink-600 hover:file:text-white file:transition file:cursor-pointer cursor-pointer">
-                            </div>
-
-                            <div class="flex items-center gap-2 text-xs text-neutral-500">
-                                <div class="flex-grow h-px bg-white/10"></div>
-                                <span>HOẶC</span>
-                                <div class="flex-grow h-px bg-white/10"></div>
-                            </div>
-
-                            <div class="space-y-1.5">
-                                <label for="cover_image_url" class="block text-xs font-bold text-neutral-300">
-                                    Đổi link ảnh trực tiếp (URL)
-                                </label>
-                                <input type="url"
-                                       name="cover_image_url"
-                                       id="cover_image_url"
-                                       x-model="customCoverUrl"
-                                       @input="if(customCoverUrl) coverPreviewUrl = customCoverUrl"
-                                       placeholder="https://..."
-                                       class="w-full px-4 py-2.5 bg-neutral-900 border border-white/10 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition">
-                            </div>
-                        </div>
-                    </div>
+                <!-- Card 2: Ảnh bìa (Cover Image with Diverse Crop) -->
+                <div class="bg-[#141417] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl">
+                    <x-document-cover-picker :document="$document" :default-covers="$defaultCovers" theme="dark" />
                 </div>
 
                 <!-- Card 3: Quản lý tệp tin hiện tại -->
@@ -265,16 +217,7 @@
     <script>
         function documentEditor() {
             return {
-                customCoverUrl: "",
-                coverPreviewUrl: "{{ $document->cover_image_url }}",
                 newFiles: [],
-
-                handleCoverFileSelect(event) {
-                    const file = event.target.files[0];
-                    if (file) {
-                        this.coverPreviewUrl = URL.createObjectURL(file);
-                    }
-                },
 
                 handleNewFilesSelect(event) {
                     const input = event.target;

@@ -47,9 +47,18 @@ class SmartFallbackService
 
         return match ($intent) {
             'greeting' => $this->handleGreeting($user, $catalogSummary),
+            'courtesy_ack' => $this->handleCourtesyAck($user),
             'heartbreak' => $this->handleHeartbreak($query, $relevantCourses, $catalogSummary),
+            'how_to_enroll' => $this->handleHowToEnroll($user),
+            'how_to_learn' => $this->handleHowToLearn($user),
+            'auth_guide' => $this->handleAuthGuide($user),
             'teacher_guide' => $this->handleTeacherGuide($query, $user),
             'minigame' => $this->handleMinigame($query, $user),
+            'documents' => $this->handleDocuments($query, $user),
+            'random_picker' => $this->handleRandomPicker($user),
+            'wallet' => $this->handleWallet($user),
+            'platform_overview' => $this->handlePlatformOverview($queryLower, $catalogSummary),
+            'account_notifications' => $this->handleAccountNotifications($user),
             'my_courses' => $this->handleMyCourses($user, $userProgress, $catalogSummary),
             'all_courses' => $this->handleAllCourses($catalogSummary),
             'free_courses' => $this->handleFreeCourses($catalogSummary),
@@ -64,10 +73,27 @@ class SmartFallbackService
      */
     protected function detectIntent(string $lower, string $ascii): string
     {
-        if (preg_match('/^(xin\s*chao[p]?|chao[p]?|hello+|helo+|hi+|hey+|alo+|bạn là ai|giúp tôi|trợ giúp)/i', $lower)
-            || preg_match('/^(xin\s*chao[p]?|chao[p]?|hello+|helo+|hi+|hey+|alo+)/i', $ascii)
+        if (preg_match('/^(cam\s*on|thanks|thank\s*you|tks|ok+|okie|oke|okay|co|vang|da|tam\s*biet|bye+|goodbye)$/i', $ascii)) {
+            return 'courtesy_ack';
+        }
+
+        if ($this->contextService?->isGreetingOrCasual($lower)
+            || preg_match('/^(xin\s*chao[sp]?|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|bạn là ai|giúp tôi|trợ giúp)/iu', $lower)
+            || preg_match('/^(xin\s*chao[sp]?|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|e\s+bot|bot\s+oi|ad\s+oi|ban\s+oi)/i', $ascii)
             || $lower === 'hi' || $lower === 'hello') {
             return 'greeting';
+        }
+
+        if ($this->contextService?->isHowToEnrollInquiry($lower)) {
+            return 'how_to_enroll';
+        }
+
+        if ($this->contextService?->isHowToLearnInquiry($lower)) {
+            return 'how_to_learn';
+        }
+
+        if ($this->contextService?->isAuthGuideInquiry($lower)) {
+            return 'auth_guide';
         }
 
         if ($this->contextService?->isHeartbreakOrVenting($lower)
@@ -110,6 +136,26 @@ class SmartFallbackService
             || str_contains($lower, 'blooket')
             || str_contains($lower, 'mã pin')) {
             return 'minigame';
+        }
+
+        if ($this->contextService?->isRandomPickerInquiry($lower)) {
+            return 'random_picker';
+        }
+
+        if ($this->contextService?->isDocumentInquiry($lower)) {
+            return 'documents';
+        }
+
+        if ($this->contextService?->isWalletInquiry($lower)) {
+            return 'wallet';
+        }
+
+        if ($this->contextService?->isPlatformOverviewInquiry($lower)) {
+            return 'platform_overview';
+        }
+
+        if ($this->contextService?->isAccountOrNotificationInquiry($lower)) {
+            return 'account_notifications';
         }
 
         if (str_contains($lower, 'khóa học của tôi')
@@ -168,24 +214,51 @@ class SmartFallbackService
         $userName = $user ? " **{$user->name}**" : '';
         $totalCourses = $catalogSummary['total_courses'] ?? 0;
         $freeCount = $catalogSummary['free_courses_count'] ?? 0;
+        $docsSummary = $this->contextService?->getDocumentsSummary() ?? ['total_documents' => 0];
+        $totalDocs = $docsSummary['total_documents'] ?? 0;
 
         $msg = "Xin chào{$userName}! Tôi là **Trợ lý AI** của **Ctrl C+V LMS**.\n\n";
-        $msg .= "Hệ thống hiện có **{$totalCourses} khóa học** (gồm **{$freeCount} khóa miễn phí**) và kho đề thi trắc nghiệm thực tế.\n\n";
+        $msg .= "Hệ thống hiện có **{$totalCourses} khóa học** (gồm **{$freeCount} khóa miễn phí**), **{$totalDocs} tài liệu**, Đề thi trắc nghiệm, Minigame Gold Quest và Random Gọi Tên.\n\n";
         $msg .= "**Bạn có thể tra cứu nhanh:**\n";
-        $msg .= "- Danh sách khóa học & học phí\n";
-        $msg .= "- Lộ trình học tập phù hợp cho người mới\n";
-        $msg .= "- Tiến độ bài học cá nhân\n";
-        $msg .= "- Luyện đề thi trắc nghiệm\n\n";
-        $msg .= 'Bạn cần tìm khóa học hoặc thông tin gì?';
+        $msg .= "- Tìm & đăng ký khóa học trực tiếp tại đây\n";
+        $msg .= "- Kho tài liệu học tập (PDF, giáo trình, slide)\n";
+        $msg .= "- Minigame Gold Quest & Random (Đua vịt, Gắp thú)\n";
+        $msg .= "- Ví tiền VietQR, tiến độ học & luyện thi trắc nghiệm\n\n";
+        $msg .= 'Bạn cần tìm khóa học hoặc hỗ trợ tính năng nào?';
 
         return [
             'message' => $msg,
             'intent' => 'greeting',
             'suggested_chips' => [
                 'Lập trình Web',
-                'Lộ trình học',
-                'Khóa học của tôi',
-                'Khóa học miễn phí',
+                'Kho tài liệu',
+                'Minigame Gold Quest',
+                'Random Gọi Tên',
+            ],
+        ];
+    }
+
+    /**
+     * Phản hồi lịch sự cho lời cảm ơn hoặc xác nhận ngắn khi không có giao dịch chờ xác nhận.
+     *
+     * @return array{
+     *     message: string,
+     *     intent: string,
+     *     suggested_chips: array<int, string>
+     * }
+     */
+    protected function handleCourtesyAck(?User $user): array
+    {
+        $userName = $user ? " **{$user->name}**" : '';
+
+        return [
+            'message' => "Dạ vâng{$userName}! Nếu bạn cần tìm khóa học, tra cứu Kho tài liệu, chơi Minigame, Random gọi tên hay nạp Ví tiền VietQR trên Ctrl C+V LMS, cứ nhắn tôi nhé!",
+            'intent' => 'courtesy_ack',
+            'suggested_chips' => [
+                'Lập trình Web',
+                'Kho tài liệu',
+                'Minigame Gold Quest',
+                'Random Gọi Tên',
             ],
         ];
     }
@@ -326,6 +399,196 @@ class SmartFallbackService
                 'Cách mở rương & cướp vàng',
                 'Hướng dẫn Giảng viên tạo phòng',
                 'Xem các khóa học hot',
+            ],
+        ];
+    }
+
+    /**
+     * Xử lý câu hỏi về Kho Tài Liệu học tập (GoalKicker, OpenStax, VOER, tải file, đăng tài liệu).
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleDocuments(string $query, ?User $user): array
+    {
+        $docsUrl = route('documents.index');
+        $uploadUrl = route('documents.create');
+        $summary = $this->contextService?->getDocumentsSummary() ?? ['total_documents' => 0, 'documents_list' => []];
+        $matched = $this->contextService?->findRelevantDocuments($query, 4) ?? [];
+        $docsToShow = ! empty($matched) ? $matched : array_slice($summary['documents_list'] ?? [], 0, 4);
+        $totalDocs = $summary['total_documents'] ?? count($docsToShow);
+
+        $msg = "**Kho Tài Liệu Ctrl C+V** hiện có **{$totalDocs} bộ tài liệu học tập** miễn phí (giáo trình PDF GoalKicker, sách OpenStax, học liệu VOER, slide, đề thi).\n\n";
+        $msg .= "**Truy cập:** [Kho Tài Liệu]({$docsUrl})\n\n";
+
+        if (! empty($docsToShow)) {
+            $msg .= "**Tài liệu phù hợp & nổi bật:**\n";
+            foreach ($docsToShow as $doc) {
+                $msg .= "- [{$doc['title']}]({$doc['url']}) — Chuyên mục: **{$doc['category']}** • {$doc['files_count']} file • {$doc['downloads']} lượt tải\n";
+            }
+            $msg .= "\n";
+        }
+
+        $msg .= 'Bạn có thể bấm vào từng tài liệu để xem chi tiết và nhấn **Tải xuống** hoàn toàn miễn phí.';
+
+        if ($user && $user->canManageDocuments()) {
+            $msg .= "\n\n**Dành cho Giảng viên / Admin:** Bạn có thể chia sẻ thêm học liệu mới tại [+ Đăng tài liệu mới]({$uploadUrl}).";
+        }
+
+        return [
+            'message' => $msg,
+            'intent' => 'documents',
+            'suggested_chips' => [
+                'Tài liệu Python',
+                'Tài liệu JavaScript',
+                'Lập trình Web',
+                'Random Gọi Tên',
+            ],
+        ];
+    }
+
+    /**
+     * Xử lý câu hỏi về tính năng Random Gọi Tên May Mắn (Đua Vịt & Gắp Thú).
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleRandomPicker(?User $user): array
+    {
+        $randomUrl = route('random.index');
+
+        $msg = "**Random Gọi Tên May Mắn** là công cụ tương tác dành cho lớp học và sự kiện trên **Ctrl C+V LMS**.\n\n";
+        $msg .= "**Truy cập ngay:** [Mở Random Gọi Tên May Mắn]({$randomUrl})\n\n";
+        $msg .= "**2 chế độ trò chơi trực quan:**\n";
+        $msg .= "1. **Đua Vịt:** Đường đua Canvas 60FPS mượt mà, đếm ngược xuất phát, bảng xếp hạng Live, bật/tắt âm thanh, chế độ toàn màn hình và chọn giữ lại hoặc loại bỏ người vừa thắng.\n";
+        $msg .= "2. **Gắp Thú:** Hiển thị danh sách học viên -> biến thành 3 nhân vật thú ngẫu nhiên kèm số thứ tự -> ẩn tên và xáo trộn lộn xộn trong lồng kính -> điều khiển cần gắp để gắp ngẫu nhiên 1 người may mắn.\n\n";
+        $msg .= '**Tiện ích quản lý danh sách:** Nhập danh sách tên tùy ý, dùng **Thẻ điểm danh** để tắt/bật học viên vắng mặt, nhấn **Xáo trộn**';
+
+        if ($user && ($user->isAdmin() || $user->isTeacher() || $user->isInstructor())) {
+            $msg .= ', hoặc tải trực tiếp danh sách học viên từ khóa học bạn đang giảng dạy.';
+        } else {
+            $msg .= '.';
+        }
+
+        return [
+            'message' => $msg,
+            'intent' => 'random_picker',
+            'suggested_chips' => [
+                'Minigame Gold Quest',
+                'Kho tài liệu',
+                'Lập trình Web',
+            ],
+        ];
+    }
+
+    /**
+     * Xử lý câu hỏi về Ví tiền, số dư và Nạp tiền qua VietQR.
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleWallet(?User $user): array
+    {
+        $walletUrl = route('wallet.deposit');
+
+        if (! $user) {
+            $msg = "**Ví tiền & Nạp tiền VietQR:**\n\n";
+            $msg .= 'Vui lòng [Đăng nhập]('.route('login').") để kiểm tra số dư ví, nạp tiền qua mã QR ngân hàng (VietQR) và mua các khóa học có phí trên hệ thống.\n\n";
+            $msg .= "Truy cập sau khi đăng nhập: [Ví tiền & Nạp tiền VietQR]({$walletUrl}).";
+
+            return [
+                'message' => $msg,
+                'intent' => 'wallet',
+                'suggested_chips' => ['Khóa học miễn phí', 'Lập trình Web'],
+            ];
+        }
+
+        $balance = $user->formatted_balance ?? number_format($user->balance ?? 0, 0, ',', '.').' đ';
+        $msg = "**Ví tiền của {$user->name}:**\n";
+        $msg .= "- Số dư hiện tại: **{$balance}**\n\n";
+        $msg .= "**Cách nạp tiền bằng VietQR:**\n";
+        $msg .= "1. Mở menu **Profile** ở góc trên bên phải -> chọn **Ví tiền** (hoặc vào thẳng [Ví tiền & Nạp tiền VietQR]({$walletUrl})).\n";
+        $msg .= "2. Chọn hoặc nhập số tiền muốn nạp -> bấm tạo giao dịch để hiển thị **mã QR VietQR**.\n";
+        $msg .= '3. Quét mã chuyển khoản và bấm **Xác nhận** để cộng tiền vào ví dùng đăng ký các khóa học trả phí.';
+
+        return [
+            'message' => $msg,
+            'intent' => 'wallet',
+            'suggested_chips' => [
+                'Khóa học của tôi',
+                'Khóa học miễn phí',
+                'Kho tài liệu',
+            ],
+        ];
+    }
+
+    /**
+     * Xử lý câu hỏi tổng quan toàn bộ tính năng trên website hoặc thông tin liên hệ.
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handlePlatformOverview(string $queryLower, array $catalogSummary): array
+    {
+        $totalCourses = $catalogSummary['total_courses'] ?? 0;
+
+        if (str_contains($queryLower, 'liên hệ') || str_contains($queryLower, 'lien he') || str_contains($queryLower, 'hotline')) {
+            $msg = "**Thông tin liên hệ hỗ trợ Ctrl C+V LMS:**\n\n";
+            $msg .= "- **Địa chỉ:** TP.HCM\n";
+            $msg .= "- **Hotline:** 0334 087 441\n";
+            $msg .= "- **Email:** contact.taamdev@gmail.com\n";
+            $msg .= '- **Thời gian hỗ trợ:** Thứ 2 - Thứ 7 (07:00 - 19:00)';
+
+            return [
+                'message' => $msg,
+                'intent' => 'platform_overview',
+                'suggested_chips' => ['Lập trình Web', 'Kho tài liệu', 'Ví tiền VietQR'],
+            ];
+        }
+
+        $msg = "**Ctrl C+V LMS** tích hợp đầy đủ các tính năng học tập và tương tác:\n\n";
+        $msg .= '- [Khóa học trực tuyến]('.route('courses.index')."): **{$totalCourses} khóa học** (học bài Video/Văn bản/Quiz, theo dõi tiến độ, đánh giá sao).\n";
+        $msg .= '- [Kho tài liệu]('.route('documents.index')."): Thư viện giáo trình PDF, slide, đề thi tải miễn phí.\n";
+        $msg .= '- [Bài kiểm tra trắc nghiệm]('.route('student.quizzes.index')."): Thi thử bấm giờ, chấm điểm tự động và xem giải thích.\n";
+        $msg .= '- [Minigame Gold Quest]('.route('minigame.index')."): Đấu trường trắc nghiệm cướp vàng & mở rương thời gian thực.\n";
+        $msg .= '- [Random Gọi Tên May Mắn]('.route('random.index')."): Đua Vịt và Gắp Thú gọi tên học viên.\n";
+        $msg .= '- [Ví tiền & Nạp tiền VietQR]('.route('wallet.deposit')."): Nạp ví bằng mã QR và đăng ký khóa học nhanh (có thể nhờ tôi đăng ký trực tiếp khi hỏi về 1 khóa học cụ thể!).\n";
+        $msg .= '- **Liên hệ:** TP.HCM • Hotline **0334 087 441** • Email **contact.taamdev@gmail.com**';
+
+        return [
+            'message' => $msg,
+            'intent' => 'platform_overview',
+            'suggested_chips' => [
+                'Kho tài liệu',
+                'Minigame Gold Quest',
+                'Random Gọi Tên',
+                'Ví tiền VietQR',
+            ],
+        ];
+    }
+
+    /**
+     * Xử lý câu hỏi về Thông báo, Hồ sơ cá nhân, Đánh giá, Báo cáo hoặc Quản trị.
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleAccountNotifications(?User $user): array
+    {
+        $notificationsUrl = route('notifications.index');
+        $profileUrl = route('profile.edit');
+
+        $msg = "**Quản lý Tài khoản, Thông báo & Đánh giá trên Ctrl C+V LMS:**\n\n";
+        $msg .= "- **Thông báo:** Nhấn biểu tượng **Chuông** ở góc trên bên phải (cạnh Profile) hoặc truy cập [Thông báo hệ thống]({$notificationsUrl}) để xem và đánh dấu đã đọc.\n";
+        $msg .= "- **Hồ sơ cá nhân:** Mở menu Profile -> chọn [Hồ sơ cá nhân]({$profileUrl}) để cập nhật tên, ảnh đại diện, email hoặc đổi mật khẩu.\n";
+        $msg .= '- **Đánh giá & Báo cáo:** Trong trang chi tiết mỗi khóa học, học viên có thể chấm điểm 1-5 sao, viết nhận xét hoặc báo cáo nội dung vi phạm.';
+
+        if ($user && $user->isAdmin()) {
+            $msg .= "\n- **Trang quản trị Admin:** Truy cập [Bảng điều khiển Admin](".route('admin.dashboard').') để duyệt khóa học/quiz, quản lý người dùng, ví tiền, báo cáo và kho tài liệu.';
+        }
+
+        return [
+            'message' => $msg,
+            'intent' => 'account_notifications',
+            'suggested_chips' => [
+                'Khóa học của tôi',
+                'Ví tiền VietQR',
+                'Kho tài liệu',
             ],
         ];
     }
@@ -527,11 +790,153 @@ class SmartFallbackService
     }
 
     /**
+     * Hướng dẫn cách đăng ký / mua khóa học trên Ctrl C+V LMS.
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleHowToEnroll(?User $user): array
+    {
+        $coursesUrl = route('courses.index');
+        $walletUrl = route('wallet.deposit');
+
+        $msg = "**Cách đăng ký khóa học trên Ctrl C+V LMS:**\n\n";
+        $msg .= "**Cách 1: Đăng ký trực tiếp trên trang khóa học**\n";
+        $msg .= "1. Truy cập [Danh mục khóa học]({$coursesUrl}) và bấm vào khóa học bạn muốn học.\n";
+        $msg .= "2. Nhấn nút **\"Đăng ký học ngay\"** (với khóa miễn phí) hoặc **\"Mua khóa học\"** (với khóa có phí — trừ tự động từ số dư ví).\n\n";
+        $msg .= "**Cách 2: Nhờ Trợ lý AI đăng ký giúp ngay tại đây**\n";
+        $msg .= "- Bạn chỉ cần nhắn đúng tên 1 khóa học bạn muốn (ví dụ: `Làm quen với Gazebo`), tôi sẽ gửi thông tin chi tiết kèm 2 nút xác nhận để đăng ký ngay giúp bạn!\n\n";
+
+        if (! $user) {
+            $msg .= '*(Lưu ý: Bạn cần [Đăng nhập]('.route('login').') trước khi đăng ký và nhớ nạp tiền qua [Ví tiền VietQR]('.$walletUrl.') nếu chọn khóa có phí).*';
+        } else {
+            $balance = $user->formatted_balance ?? number_format($user->balance ?? 0, 0, ',', '.').' đ';
+            $msg .= "Số dư ví hiện tại của bạn là **{$balance}** (có thể nạp thêm tại [Ví tiền VietQR]({$walletUrl})).";
+        }
+
+        return [
+            'message' => $msg,
+            'intent' => 'how_to_enroll',
+            'suggested_chips' => [
+                'Khóa học miễn phí',
+                'Lập trình Web',
+                'Ví tiền VietQR',
+            ],
+        ];
+    }
+
+    /**
+     * Hướng dẫn cách xem bài giảng và theo dõi tiến độ học tập.
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleHowToLearn(?User $user): array
+    {
+        $coursesUrl = route('courses.index');
+
+        $msg = "**Cách học bài và theo dõi tiến độ trên Ctrl C+V LMS:**\n\n";
+        $msg .= "1. Mở khóa học bạn đã đăng ký (từ [Danh mục khóa học]({$coursesUrl}) hoặc hỏi tôi **\"Khóa học của tôi\"** để lấy link học tiếp).\n";
+        $msg .= "2. Chọn bài giảng theo thứ tự trong giáo trình (hỗ trợ **Video bài giảng**, **Văn bản kiến thức**, và **Bài tập trắc nghiệm**).\n";
+        $msg .= '3. Sau khi học xong mỗi bài, bấm nút **"Đánh dấu đã hoàn thành"** để hệ thống tự động cộng % tiến độ hoàn thành khóa học.';
+
+        return [
+            'message' => $msg,
+            'intent' => 'how_to_learn',
+            'suggested_chips' => [
+                'Khóa học của tôi',
+                'Luyện thi trắc nghiệm',
+                'Kho tài liệu',
+            ],
+        ];
+    }
+
+    /**
+     * Hướng dẫn đăng ký tài khoản, đăng nhập, quên mật khẩu.
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleAuthGuide(?User $user): array
+    {
+        $loginUrl = route('login');
+        $registerUrl = route('register');
+        $profileUrl = route('profile.edit');
+
+        $msg = "**Hướng dẫn Tài khoản & Đăng nhập Ctrl C+V LMS:**\n\n";
+        $msg .= "- **Đăng ký mới:** Truy cập [Đăng ký tài khoản]({$registerUrl}), nhập họ tên, email và mật khẩu.\n";
+        $msg .= "- **Đăng nhập:** Truy cập [Đăng nhập]({$loginUrl}) bằng email/mật khẩu hoặc nút **Đăng nhập với Google**.\n";
+        $msg .= "- **Đổi / Quên mật khẩu:** Vào [Hồ sơ cá nhân]({$profileUrl}) để cập nhật mật khẩu hoặc sử dụng liên kết **Quên mật khẩu** trên màn hình đăng nhập.";
+
+        if ($user) {
+            $msg .= "\n\nBạn hiện đang đăng nhập với tài khoản **{$user->name}** ({$user->email}).";
+        }
+
+        return [
+            'message' => $msg,
+            'intent' => 'auth_guide',
+            'suggested_chips' => [
+                'Cách đăng ký khóa học',
+                'Ví tiền VietQR',
+                'Khóa học của tôi',
+            ],
+        ];
+    }
+
+    /**
      * Tìm kiếm và phân tích số liệu khóa học (Analytical Search Logic)
      */
     protected function handleSearch(string $query, array $relevantCourses, array $catalogSummary): array
     {
         if (empty($relevantCourses)) {
+            $queryAscii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+            // Nếu khớp với tài liệu trong Kho Tài Liệu, ưu tiên hiển thị tài liệu thay vì báo không tìm thấy khóa học
+            $matchedDocs = $this->contextService?->findRelevantDocuments($query, 3) ?? [];
+            $matchedDocs = array_values(array_filter($matchedDocs, fn ($d) => ($d['match_score'] ?? 0) > 0));
+            if (! empty($matchedDocs)) {
+                $msg = "**Tìm thấy tài liệu phù hợp trong Kho Tài Liệu:**\n\n";
+                foreach ($matchedDocs as $doc) {
+                    $msg .= "- [{$doc['title']}]({$doc['url']}) — Chuyên mục: **{$doc['category']}** • {$doc['files_count']} file • {$doc['downloads']} lượt tải\n";
+                }
+                $msg .= "\nXem thêm tại: [Kho Tài Liệu Ctrl C+V](".route('documents.index').')';
+
+                return [
+                    'message' => $msg,
+                    'intent' => 'documents',
+                    'suggested_chips' => ['Kho tài liệu', 'Lập trình Web', 'Random Gọi Tên'],
+                ];
+            }
+
+            // Nếu là câu hỏi "làm sao / cách / hướng dẫn / như thế nào..." mà chưa trúng ý cụ thể, trả lời hỗ trợ tổng quan thay vì "Không tìm thấy khóa học"
+            $isQuestionOrHowTo = (bool) preg_match('/(lam\s*sao|cach|huong\s*dan|nhu\s*the\s*nao|the\s*nao|o\s*dau|tai\s*sao|co\s*the|giup|ho\s*tro)/i', $queryAscii)
+                && ! preg_match('/(tim\s*khoa|khoa\s*hoc\s+[a-z0-9]+)/i', $queryAscii);
+
+            if ($isQuestionOrHowTo) {
+                $msg = "Tôi có thể hướng dẫn bạn thao tác trên **Ctrl C+V LMS**! Bạn đang muốn hỏi về mục nào?\n\n";
+                $msg .= "- **Học tập:** Cách đăng ký khóa học, xem bài giảng, làm bài kiểm tra trắc nghiệm\n";
+                $msg .= '- **Tài liệu & Công cụ:** [Kho tài liệu]('.route('documents.index').'), [Minigame Gold Quest]('.route('minigame.index').'), [Random Gọi Tên]('.route('random.index').")\n";
+                $msg .= '- **Tài khoản & Thanh toán:** [Ví tiền VietQR]('.route('wallet.deposit').'), [Hồ sơ cá nhân]('.route('profile.edit').')';
+
+                return [
+                    'message' => $msg,
+                    'intent' => 'general_help',
+                    'suggested_chips' => [
+                        'Cách đăng ký khóa học',
+                        'Kho tài liệu',
+                        'Minigame Gold Quest',
+                        'Random Gọi Tên',
+                    ],
+                ];
+            }
+
+            // Nếu người dùng thực sự yêu cầu tìm khóa học nhưng không có khóa khớp -> gợi ý thay thế
+            $explicitCourseSearch = (bool) preg_match('/(tim\s*khoa|khoa\s*hoc|muon\s*hoc|co\s*khoa|hoc\s*ve|mon\s*hoc)/i', $queryAscii);
+            if (! $explicitCourseSearch) {
+                return $this->guardrailService?->getRefusalResponse() ?? [
+                    'message' => AiGuardrailService::REFUSAL_MESSAGE,
+                    'intent' => 'refusal',
+                    'suggested_chips' => ['Lập trình Web', 'Kho tài liệu', 'Minigame Gold Quest', 'Random Gọi Tên'],
+                ];
+            }
+
             $msg = "Không tìm thấy khóa học khớp với từ khóa **\"{$query}\"**.\n\n";
             $msg .= "**Khóa học gợi ý:**\n";
 

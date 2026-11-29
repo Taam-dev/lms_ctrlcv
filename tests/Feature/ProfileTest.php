@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Course;
 use App\Models\CourseReview;
+use App\Models\Enrollment;
+use App\Models\Lesson;
+use App\Models\LessonCompletion;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -344,5 +347,53 @@ class ProfileTest extends TestCase
         $response->assertSee('Nguyễn Học Sinh');
         $response->assertSee('Học viên');
         $response->assertSee('Khóa học tuyệt vời và dễ hiểu!');
+    }
+
+    public function test_personal_profile_displays_enrolled_courses_and_progress(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $teacher = User::factory()->create(['role' => 'teacher']);
+
+        $course = Course::create([
+            'teacher_id' => $teacher->id,
+            'title' => 'Lập trình game Zombie Hunter với Unity3D',
+            'slug' => 'lap-trinh-game-zombie-hunter-voi-unity3d',
+            'status' => 'approved',
+            'price' => 0,
+        ]);
+
+        $lesson = Lesson::create([
+            'course_id' => $course->id,
+            'title' => 'Bài 1: Cài đặt Unity',
+            'content_type' => 'text',
+            'content' => 'Nội dung bài 1',
+            'order_number' => 1,
+        ]);
+
+        Enrollment::create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'price_paid' => 0,
+        ]);
+
+        LessonCompletion::create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'lesson_id' => $lesson->id,
+            'completed_at' => now(),
+        ]);
+
+        // Trang Hồ sơ cá nhân (/profile)
+        $editRes = $this->actingAs($student)->get(route('profile.edit'));
+        $editRes->assertOk();
+        $editRes->assertSee('Khóa học đã đăng ký');
+        $editRes->assertSee('Lập trình game Zombie Hunter với Unity3D');
+        $editRes->assertSee('100%');
+
+        // Trang hồ sơ cá nhân công khai của chính mình (/profile/{user})
+        $showRes = $this->actingAs($student)->get(route('users.profile', $student));
+        $showRes->assertOk();
+        $showRes->assertSee('Khóa học đã đăng ký');
+        $showRes->assertSee('Lập trình game Zombie Hunter với Unity3D');
     }
 }

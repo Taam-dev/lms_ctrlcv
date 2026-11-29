@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Document;
 use App\Models\DocumentFile;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -113,12 +115,16 @@ class DocumentController extends Controller
     }
 
     /**
-     * Giao diện tải lên tài liệu mới (Dành cho Giảng viên & Admin)
+     * Giao diện tải lên tài liệu mới (Dành cho Giảng viên; Admin quản lý trong Admin Panel)
      */
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if ($request->user()?->isAdmin()) {
+            return redirect()->route('admin.documents.create');
+        }
+
         if (! $request->user()?->canManageDocuments()) {
-            abort(403, 'Bạn không có quyền tải tài liệu lên hệ thống. Tính năng này dành riêng cho Giảng viên và Quản trị viên.');
+            abort(403, 'Bạn không có quyền tải tài liệu lên hệ thống. Tính năng này dành riêng cho Giảng viên.');
         }
 
         return view('documents.create', [
@@ -141,6 +147,7 @@ class DocumentController extends Controller
             'category' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:5000'],
             'cover_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'cover_image_cropped_data' => ['nullable', 'string'],
             'cover_image_url' => ['nullable', 'url', 'max:500'],
             'files' => ['required', 'array', 'min:1'],
             'files.*' => ['required', 'file', 'max:51200'], // tối đa 50MB mỗi file
@@ -157,6 +164,17 @@ class DocumentController extends Controller
         $coverPath = null;
         if ($request->hasFile('cover_image_file')) {
             $coverPath = $request->file('cover_image_file')->store('documents/covers', 'public');
+        } elseif ($request->filled('cover_image_cropped_data') && str_starts_with($request->cover_image_cropped_data, 'data:image/')) {
+            if (preg_match('/^data:image\/(\w+);base64,/', $request->cover_image_cropped_data, $type)) {
+                $data = substr($request->cover_image_cropped_data, strpos($request->cover_image_cropped_data, ',') + 1);
+                $decoded = base64_decode($data);
+                if ($decoded !== false) {
+                    $ext = strtolower($type[1] === 'jpeg' ? 'jpg' : $type[1]);
+                    $fileName = 'documents/covers/'.Str::uuid().'.'.$ext;
+                    Storage::disk('public')->put($fileName, $decoded);
+                    $coverPath = $fileName;
+                }
+            }
         } elseif (! empty($validated['cover_image_url'])) {
             $coverPath = $validated['cover_image_url'];
         } else {
@@ -232,12 +250,16 @@ class DocumentController extends Controller
     /**
      * Giao diện chỉnh sửa tài liệu
      */
-    public function edit(Request $request, string $slugOrId): View
+    public function edit(Request $request, string $slugOrId): View|RedirectResponse
     {
         $document = Document::where('slug', $slugOrId)
             ->orWhere('id', is_numeric($slugOrId) ? (int) $slugOrId : 0)
             ->with('files')
             ->firstOrFail();
+
+        if ($request->user()?->isAdmin()) {
+            return redirect()->route('admin.documents.edit', $document->id);
+        }
 
         if (! $document->canEditBy($request->user())) {
             abort(403, 'Bạn không có quyền chỉnh sửa tài liệu này.');
@@ -269,6 +291,7 @@ class DocumentController extends Controller
             'category' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:5000'],
             'cover_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'cover_image_cropped_data' => ['nullable', 'string'],
             'cover_image_url' => ['nullable', 'url', 'max:500'],
             'new_files' => ['nullable', 'array'],
             'new_files.*' => ['file', 'max:51200'],
@@ -282,6 +305,20 @@ class DocumentController extends Controller
                 Storage::disk('public')->delete($document->cover_image);
             }
             $document->cover_image = $request->file('cover_image_file')->store('documents/covers', 'public');
+        } elseif ($request->filled('cover_image_cropped_data') && str_starts_with($request->cover_image_cropped_data, 'data:image/')) {
+            if (preg_match('/^data:image\/(\w+);base64,/', $request->cover_image_cropped_data, $type)) {
+                $data = substr($request->cover_image_cropped_data, strpos($request->cover_image_cropped_data, ',') + 1);
+                $decoded = base64_decode($data);
+                if ($decoded !== false) {
+                    if ($document->cover_image && ! str_starts_with($document->cover_image, 'http') && Storage::disk('public')->exists($document->cover_image)) {
+                        Storage::disk('public')->delete($document->cover_image);
+                    }
+                    $ext = strtolower($type[1] === 'jpeg' ? 'jpg' : $type[1]);
+                    $fileName = 'documents/covers/'.Str::uuid().'.'.$ext;
+                    Storage::disk('public')->put($fileName, $decoded);
+                    $document->cover_image = $fileName;
+                }
+            }
         } elseif (! empty($validated['cover_image_url'])) {
             $document->cover_image = $validated['cover_image_url'];
         }
@@ -381,5 +418,27 @@ class DocumentController extends Controller
         $file->document()->increment('download_count');
 
         return Storage::disk('public')->download($file->file_path, $file->file_name);
+    }
+
+    /**
+     * API trả về số liệu thống kê thời gian thực của tài liệu
+     */
+    public function stats(Document $document): JsonResponse
+    {
+        $document->load('files:id,document_id,download_count');
+
+        return response()->json([
+            'document_id' => $document->id,
+            'download_count' => (int) $document->download_count,
+            'formatted_download_count' => $document->formatted_download_count,
+            'view_count' => (int) $document->view_count,
+            'formatted_view_count' => $document->formatted_view_count,
+            'files' => $document->files->mapWithKeys(function (DocumentFile $f) {
+                return [$f->id => [
+                    'download_count' => (int) $f->download_count,
+                    'formatted_download_count' => number_format($f->download_count),
+                ]];
+            }),
+        ]);
     }
 }

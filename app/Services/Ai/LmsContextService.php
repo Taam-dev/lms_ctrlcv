@@ -136,22 +136,59 @@ class LmsContextService
             return false;
         }
 
-        // Bắt các mẫu chào hỏi (bao gồm cả gõ nhầm như "xin chaos", "xin chaop", "helo", "alooo")
-        if (preg_match('/^(xin\s*chao[sp]?|chao[sp]?|hello+|helo+|hi+|hey+|alo+|h[eê]\s*l[oô]|h[eê]\s*nh[oô]|good\s*(morning|afternoon|evening))/iu', $ascii)) {
+        // Bắt các mẫu chào hỏi (bao gồm cả "hé lô", "hê nhô", "halo", "xin chaop", "helo", "alooo", "chào ad", "có ai không")
+        if (preg_match('/^(xin\s*chao[sp]?|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|e\s+bot|bot\s+oi|ad\s+oi|ban\s+oi|good\s*(morning|afternoon|evening))/iu', $ascii)) {
             return true;
         }
 
         // Câu hỏi về bản thân bot
-        if (preg_match('/^(ban\s+la\s+ai|ban\s+ten\s+gi|ai\s+day|who\s+are\s+you|tro\s+giup|giup\s+toi)$/iu', $ascii)) {
+        if (preg_match('/^(ban\s+la\s+ai|ban\s+ten\s+gi|ai\s+day|who\s+are\s+you|tro\s+giup|giup\s+toi|huong\s+dan\s+toi|co\s+ai\s+khong|co\s+ai\s+o\s+do\s+khong)$/iu', $ascii)) {
             return true;
         }
 
         // Cảm ơn / tạm biệt / xác nhận ngắn
-        if (preg_match('/^(cam\s*on|thank\s*you|thanks|tks|tam\s*biet|bye+|goodbye|ok+|okie|oke|da|vang|uhm?)$/iu', $ascii)) {
+        if (preg_match('/^(cam\s*on|thank\s*you|thanks|tks|tam\s*biet|bye+|goodbye|ok+|okie|oke|okay|da|vang|uhm?)$/iu', $ascii)) {
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Nhận diện người dùng hỏi CÁCH ĐĂNG KÝ / MUA khóa học (hỏi quy trình thao tác, không phải tìm 1 khóa theo tên).
+     */
+    public function isHowToEnrollInquiry(string $query): bool
+    {
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        $isHowTo = (bool) preg_match('/(lam\s*sao|cach|huong\s*dan|nhu\s*the\s*nao|the\s*nao|o\s*dau|quy\s*trinh|muon\s+biet\s+cach)/i', $ascii);
+        $isEnrollAction = (bool) preg_match('/(dang\s*ky|mua|tham\s*gia|vao\s+hoc|thanh\s*toan)(\s+1|\s+mot)?(\s+[a-z]*hoc|\s+khoa|\s+lop)?/i', $ascii)
+            && ! preg_match('/(tai\s*khoan|minigame|phong\s*choi)/i', $ascii);
+
+        return $isHowTo && $isEnrollAction;
+    }
+
+    /**
+     * Nhận diện người dùng hỏi CÁCH HỌC BÀI / XEM BÀI GIẢNG / HOÀN THÀNH BÀI HỌC.
+     */
+    public function isHowToLearnInquiry(string $query): bool
+    {
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        return (bool) preg_match('/(lam\s*sao|cach|huong\s*dan|nhu\s*the\s*nao|o\s*dau).*(xem\s*bai|hoc\s*bai|hoan\s*thanh\s*bai|hoc\s*tren\s*web|lam\s*bai\s*hoc)/i', $ascii);
+    }
+
+    /**
+     * Nhận diện người dùng hỏi về ĐĂNG KÝ TÀI KHOẢN / ĐĂNG NHẬP / QUÊN MẬT KHẨU.
+     */
+    public function isAuthGuideInquiry(string $query): bool
+    {
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        return (bool) (
+            preg_match('/(lam\s*sao|cach|huong\s*dan|nhu\s*the\s*nao|o\s*dau|duoc\s*khong).*(dang\s*ky\s*tai\s*khoan|tao\s*tai\s*khoan|dang\s*nhap|quen\s*mat\s*khau|google)/i', $ascii)
+            || preg_match('/^(dang\s*ky\s*tai\s*khoan|quen\s*mat\s*khau|dang\s*nhap\s*google)/i', $ascii)
+        );
     }
 
     /**
@@ -253,6 +290,88 @@ class LmsContextService
     }
 
     /**
+     * Nhận diện người dùng đang hỏi về Kho Tài Liệu học tập.
+     */
+    public function isDocumentInquiry(string $query): bool
+    {
+        $clean = mb_strtolower(trim($query), 'UTF-8');
+        $ascii = Str::ascii($clean);
+
+        return (bool) (
+            preg_match('/(kho tai lieu|tai lieu|giao trinh pdf|ebook|slide|de cuong|tai file|tai xuong|openstax|goalkicker|voer|dang tai lieu)/i', $ascii)
+            || str_contains($clean, 'kho tài liệu')
+            || str_contains($clean, 'tài liệu')
+            || str_contains($clean, 'tải xuống')
+        );
+    }
+
+    /**
+     * Nhận diện người dùng đang hỏi về tính năng Random Gọi Tên May Mắn (Đua Vịt, Gắp Thú).
+     */
+    public function isRandomPickerInquiry(string $query): bool
+    {
+        $clean = mb_strtolower(trim($query), 'UTF-8');
+        $ascii = Str::ascii($clean);
+
+        return (bool) (
+            preg_match('/\b(random|duck race|claw)\b/i', $ascii)
+            || preg_match('/(goi ten|dua vit|gap thu|vong quay|chon ngau nhien|the diem danh|xao tron)/i', $ascii)
+            || str_contains($clean, 'gọi tên')
+            || str_contains($clean, 'đua vịt')
+            || str_contains($clean, 'gắp thú')
+        );
+    }
+
+    /**
+     * Nhận diện người dùng đang hỏi về Ví tiền, số dư hoặc nạp tiền VietQR.
+     */
+    public function isWalletInquiry(string $query): bool
+    {
+        $clean = mb_strtolower(trim($query), 'UTF-8');
+        $ascii = Str::ascii($clean);
+
+        return (bool) (
+            preg_match('/(vi tien|nap tien|vietqr|so du|chuyen khoan|lich su giao dich|wallet)/i', $ascii)
+            || str_contains($clean, 'ví tiền')
+            || str_contains($clean, 'nạp tiền')
+            || str_contains($clean, 'số dư')
+        );
+    }
+
+    /**
+     * Nhận diện người dùng đang hỏi tổng quan về toàn bộ tính năng của trang web hoặc liên hệ.
+     */
+    public function isPlatformOverviewInquiry(string $query): bool
+    {
+        $clean = mb_strtolower(trim($query), 'UTF-8');
+        $ascii = Str::ascii($clean);
+
+        return (bool) (
+            preg_match('/(tinh nang|chuc nang|trang web co gi|web lam duoc gi|huong dan su dung|thong tin lien he|hotline|so dien thoai)/i', $ascii)
+            || str_contains($clean, 'tính năng')
+            || str_contains($clean, 'chức năng')
+            || str_contains($clean, 'liên hệ')
+        );
+    }
+
+    /**
+     * Nhận diện người dùng hỏi về Thông báo, Hồ sơ cá nhân, Đánh giá, Báo cáo hoặc Admin.
+     */
+    public function isAccountOrNotificationInquiry(string $query): bool
+    {
+        $clean = mb_strtolower(trim($query), 'UTF-8');
+        $ascii = Str::ascii($clean);
+
+        return (bool) (
+            preg_match('/(thong bao|ho so|profile|doi mat khau|bao cao|vi pham|quan tri|admin|danh gia khoa hoc|review khoa hoc)/i', $ascii)
+            || str_contains($clean, 'thông báo')
+            || str_contains($clean, 'hồ sơ')
+            || str_contains($clean, 'báo cáo')
+            || str_contains($clean, 'đổi mật khẩu')
+        );
+    }
+
+    /**
      * Tìm kiếm, phân tích số liệu và xếp hạng các khóa học phù hợp nhất dựa trên câu hỏi của người dùng.
      *
      * @return array<int, array{
@@ -270,7 +389,10 @@ class LmsContextService
      *     enrollments_count: int,
      *     average_rating: float,
      *     key_lessons: array<int, string>,
-     *     match_score: int
+     *     match_score: int,
+     *     is_exact_match?: bool,
+     *     is_enrolled?: bool,
+     *     first_lesson_url?: ?string
      * }>
      */
     public function findRelevantCourses(string $query, ?User $user = null, ?int $explicitLimit = null): array
@@ -290,8 +412,22 @@ class LmsContextService
             return [];
         }
 
-        // 4. Nếu là câu hỏi về Minigame mà không hỏi về khóa học, không gắn khóa học ngẫu nhiên
-        if ($this->isMinigameInquiry($query) && ! str_contains(mb_strtolower($query), 'khóa') && ! str_contains(mb_strtolower($query), 'course')) {
+        // 3b. Nếu là câu hỏi hướng dẫn cách đăng ký, cách học, đăng nhập/tài khoản -> không gắn khóa học ngẫu nhiên
+        if ($this->isHowToEnrollInquiry($query) || $this->isHowToLearnInquiry($query) || $this->isAuthGuideInquiry($query)) {
+            return [];
+        }
+
+        // 4. Nếu là câu hỏi về tính năng cụ thể khác (Minigame, Kho tài liệu, Random, Ví tiền, Tổng quan, Tài khoản) mà không hỏi về khóa học
+        $queryLowerForCheck = mb_strtolower($query, 'UTF-8');
+        $explicitlyAsksCourse = str_contains($queryLowerForCheck, 'khóa') || str_contains($queryLowerForCheck, 'khoa') || str_contains($queryLowerForCheck, 'course');
+        if (! $explicitlyAsksCourse && (
+            $this->isMinigameInquiry($query)
+            || $this->isDocumentInquiry($query)
+            || $this->isRandomPickerInquiry($query)
+            || $this->isWalletInquiry($query)
+            || $this->isPlatformOverviewInquiry($query)
+            || $this->isAccountOrNotificationInquiry($query)
+        )) {
             return [];
         }
 
@@ -300,10 +436,12 @@ class LmsContextService
             return [];
         }
 
-        // 4. Nếu là tâm sự chuyện tình cảm / thất tình, chọn 1 khóa học tiêu biểu nhất để khuyên học viên
+        // 5. Nếu là tâm sự chuyện tình cảm / thất tình, chọn 1 khóa học tiêu biểu nhất để khuyên học viên
         if ($this->isHeartbreakOrVenting($query)) {
             $first = $courses->first();
             if ($first) {
+                $firstLesson = $first->lessons->first();
+
                 return [[
                     'id' => $first->id,
                     'title' => $first->title,
@@ -320,6 +458,9 @@ class LmsContextService
                     'average_rating' => round((float) ($first->reviews_avg_rating ?? 5.0), 1),
                     'key_lessons' => $first->lessons->take(5)->pluck('title')->toArray(),
                     'match_score' => 100,
+                    'is_exact_match' => false,
+                    'is_enrolled' => $user ? Enrollment::where('student_id', $user->id)->where('course_id', $first->id)->exists() : false,
+                    'first_lesson_url' => $firstLesson ? route('student.lessons.friendly', ['courseId' => $first->id, 'lessonId' => $firstLesson->id]) : null,
                     'created_at' => $first->created_at?->toIso8601String(),
                 ]];
             }
@@ -330,7 +471,32 @@ class LmsContextService
 
         $queryLower = mb_strtolower(trim($query), 'UTF-8');
         $queryAscii = Str::ascii($queryLower);
-        $keywords = array_filter(explode(' ', $queryAscii), fn ($k) => strlen($k) > 1);
+
+        // Chuẩn hóa cụm từ cốt lõi để nhận diện chính xác khi người dùng hỏi đích danh 1 khóa học cụ thể
+        $coreQueryAscii = trim((string) preg_replace(
+            '/^(cho toi|cho minh|toi muon|minh muon|hoi ve|thong tin|chi tiet|tu van|tim|xem|dang ky|mua|khoa hoc|khoa|mon hoc|ve|giup toi)\s+/i',
+            '',
+            $queryAscii
+        ));
+        $coreQueryAscii = trim((string) preg_replace('/^(khoa hoc|khoa|ve|giup toi)\s+/i', '', $coreQueryAscii));
+        $coreQueryAscii = trim((string) preg_replace('/\s+(khong|ko|nha|nhe|di|a|vay|the|nao)$/i', '', $coreQueryAscii));
+
+        $stopWords = [
+            'khoa', 'hoc', 'cho', 'toi', 'minh', 'xin', 'hoi', 'thong', 'tin', 'chi', 'tiet',
+            've', 'tu', 'van', 'tim', 'xem', 'co', 'khong', 'nao', 'voi', 'cua', 'mot',
+            'cac', 'nhung', 'la', 'gi', 'giup', 'dang', 'ky', 'mua', 'muon', 'biet',
+            'bai', 'giang', 'lap', 'trinh', 'can', 'ban', 'co', 'nang', 'cao', 'hay',
+        ];
+        // Giữ lại các từ khóa kỹ thuật quan trọng, loại bỏ toàn bộ từ nối/hỏi đáp chung chung để tránh khớp nhầm khóa học
+        $genericStopWords = [
+            'cho', 'toi', 'minh', 'xin', 'hoi', 'thong', 'tin', 'chi', 'tiet', 've',
+            'tu', 'van', 'tim', 'xem', 'co', 'khong', 'nao', 'voi', 'cua', 'mot',
+            'cac', 'nhung', 'la', 'gi', 'giup', 'dang', 'ky', 'mua', 'muon', 'biet',
+            'khoa', 'kahoas', 'khoas', 'hoc', 'mon', 'nay', 'kia', 'day', 'hay', 'nhe', 'nha', 'di',
+            'cach', 'lam', 'sao', 'nhu', 'the', 'dau', 'huong', 'dan', 'su', 'dung',
+            'duoc', 'phai', 'web', 'trang', 'he', 'thong', 'tinh', 'nang', 'chuc',
+            'tai', 'lieu', 'giao', 'trinh', 'bai', 'giang', 'on', 'tap', 'thi',
+        ];
 
         $isLookingForFree = str_contains($queryLower, 'miễn phí')
             || str_contains($queryLower, 'free')
@@ -341,44 +507,97 @@ class LmsContextService
             || str_contains($queryLower, 'trả phí')
             || str_contains($queryLower, 'mua');
 
+        $allTokens = array_values(array_filter(
+            preg_split('/[\s,\.\?\!\:\;]+/', $queryAscii) ?: [],
+            fn (string $k) => strlen($k) > 1
+        ));
+        $keywords = array_values(array_filter($allTokens, fn (string $k) => ! in_array($k, $genericStopWords, true)));
+
+        // Nếu toàn bộ đều là từ nối/hỏi chung và không có tiêu chí sắp xếp hay lọc giá -> không khớp khóa học
+        if (empty($keywords) && $sortCriteria === null && ! $isLookingForFree && ! $isLookingForPaid) {
+            return [];
+        }
+
+        $enrolledCourseIds = $user
+            ? Enrollment::where('student_id', $user->id)->pluck('course_id')->flip()->toArray()
+            : [];
+
         $items = [];
 
         foreach ($courses as $course) {
             $score = 0;
+            $isExactMatch = false;
             $titleLower = mb_strtolower($course->title, 'UTF-8');
-            $titleAscii = Str::ascii($titleLower);
+            $titleAscii = trim(Str::ascii($titleLower));
             $descLower = mb_strtolower($course->description ?? '', 'UTF-8');
             $descAscii = Str::ascii($descLower);
             $teacherName = $course->teacher?->name ?? 'Ban Đào Tạo';
             $teacherAscii = Str::ascii(mb_strtolower($teacherName, 'UTF-8'));
 
-            // Khớp trực tiếp cụm từ tìm kiếm
-            if (str_contains($titleLower, $queryLower) || str_contains($titleAscii, $queryAscii)) {
-                $score += 50;
+            // 1. Khớp chính xác hoặc gần chính xác toàn bộ tên khóa học
+            if ($titleAscii === $queryAscii || ($coreQueryAscii !== '' && $titleAscii === $coreQueryAscii)) {
+                $score += 250;
+                $isExactMatch = true;
+            } elseif (strlen($titleAscii) >= 6 && (str_contains($queryAscii, $titleAscii) || ($coreQueryAscii !== '' && str_contains($coreQueryAscii, $titleAscii)))) {
+                $score += 200;
+                $isExactMatch = true;
+            } elseif (strlen($coreQueryAscii) >= 6 && str_contains($titleAscii, $coreQueryAscii)) {
+                $score += 120;
+                if (strlen($coreQueryAscii) >= strlen($titleAscii) * 0.65) {
+                    $isExactMatch = true;
+                }
+            } elseif (str_contains($titleLower, $queryLower) || str_contains($titleAscii, $queryAscii)) {
+                $score += 60;
             }
+
             if (str_contains($descLower, $queryLower) || str_contains($descAscii, $queryAscii)) {
                 $score += 25;
             }
 
-            // Khớp từng từ khóa
+            // 2. Khớp từng từ khóa chuyên môn đã lọc bỏ từ nối
+            $specificKeywords = array_values(array_diff($keywords, $stopWords));
+            $matchedTitleTokens = 0;
+            $matchedSpecificKeyword = empty($specificKeywords);
+
             foreach ($keywords as $kw) {
-                if (str_contains($titleAscii, $kw)) {
-                    $score += 15;
+                $isGenericModifier = in_array($kw, $stopWords, true);
+                $inTitle = str_contains($titleAscii, $kw);
+                $inDesc = str_contains($descAscii, $kw);
+                $inTeacher = str_contains($teacherAscii, $kw);
+                $inLesson = false;
+
+                if ($inTitle) {
+                    $score += $isGenericModifier ? 6 : 22;
+                    $matchedTitleTokens++;
                 }
-                if (str_contains($descAscii, $kw)) {
-                    $score += 5;
+                if ($inDesc) {
+                    $score += $isGenericModifier ? 2 : 5;
                 }
-                if (str_contains($teacherAscii, $kw)) {
+                if ($inTeacher) {
                     $score += 10;
                 }
 
                 foreach ($course->lessons as $lesson) {
                     $lessonAscii = Str::ascii(mb_strtolower($lesson->title, 'UTF-8'));
                     if (str_contains($lessonAscii, $kw)) {
-                        $score += 6;
+                        $score += $isGenericModifier ? 2 : 6;
+                        $inLesson = true;
                         break;
                     }
                 }
+
+                if (! $isGenericModifier && ($inTitle || $inDesc || $inTeacher || $inLesson)) {
+                    $matchedSpecificKeyword = true;
+                }
+            }
+
+            if (count($keywords) >= 2 && $matchedTitleTokens === count($keywords)) {
+                $score += 60;
+            }
+
+            // Nếu người dùng nêu từ khóa chuyên môn (vd: "game", "unity3d", "python") mà khóa học không khớp từ chuyên môn nào -> bỏ qua
+            if (! $matchedSpecificKeyword && ! $isExactMatch && $sortCriteria === null && ! $isLookingForFree && ! $isLookingForPaid) {
+                $score = 0;
             }
 
             // Tiêu chí giá
@@ -398,8 +617,8 @@ class LmsContextService
             $reviewsCount = (int) ($course->reviews_count ?? $course->reviews()->count());
             $enrollmentsCount = (int) ($course->enrollments_count ?? $course->enrollments()->count());
             $lessonsCount = (int) ($course->lessons_count ?? $course->lessons()->count());
-
             $lessonTitles = $course->lessons->take(5)->pluck('title')->toArray();
+            $firstLesson = $course->lessons->first();
 
             $items[] = [
                 'id' => $course->id,
@@ -417,6 +636,11 @@ class LmsContextService
                 'average_rating' => $avgRating,
                 'key_lessons' => $lessonTitles,
                 'match_score' => $score,
+                'is_exact_match' => $isExactMatch,
+                'is_enrolled' => isset($enrolledCourseIds[$course->id]),
+                'first_lesson_url' => $firstLesson
+                    ? route('student.lessons.friendly', ['courseId' => $course->id, 'lessonId' => $firstLesson->id])
+                    : null,
                 'created_at' => $course->created_at?->toIso8601String(),
             ];
         }
@@ -453,14 +677,110 @@ class LmsContextService
         // Mặc định: sắp xếp theo điểm khớp (Relevance Score)
         usort($items, fn ($a, $b) => $b['match_score'] <=> $a['match_score']);
 
-        if (! empty($items) && $items[0]['match_score'] > 0) {
-            $filtered = array_filter($items, fn ($item) => $item['match_score'] > 0);
+        // Yêu cầu ngưỡng điểm khớp đủ mạnh (>= 15, trừ khi lọc miễn phí/có phí) để tránh khớp nhầm mô tả ngẫu nhiên
+        $minThreshold = ($isLookingForFree || $isLookingForPaid) ? 1 : 15;
 
-            return array_slice(array_values($filtered), 0, $limit);
+        if (! empty($items) && $items[0]['match_score'] >= $minThreshold) {
+            $filtered = array_values(array_filter($items, fn ($item) => $item['match_score'] >= $minThreshold));
+
+            // Nếu người dùng hỏi đích danh 1 khóa học cụ thể (exact match hoặc điểm vượt trội tuyệt đối), chỉ trả về đúng 1 khóa học đó
+            $askedMultiple = (bool) preg_match('/(cac khoa|nhung khoa|top\s*[2-9]|2 khoa|3 khoa|4 khoa|5 khoa)/i', $queryAscii);
+            if (! $askedMultiple && $explicitLimit === null) {
+                $top = $filtered[0];
+                $secondScore = $filtered[1]['match_score'] ?? 0;
+
+                if ($top['is_exact_match'] || (count($filtered) > 1 && $top['match_score'] >= 100 && $secondScore < $top['match_score'] * 0.45)) {
+                    return [$top];
+                }
+            }
+
+            return array_slice($filtered, 0, $limit);
         }
 
         // Nếu không có điểm khớp, không hiển thị khóa học ngẫu nhiên
         return [];
+    }
+
+    /**
+     * Tìm kiếm các tài liệu trong Kho Tài Liệu khớp với câu hỏi của người dùng.
+     *
+     * @return array<int, array{
+     *     id: int,
+     *     title: string,
+     *     category: string,
+     *     description: string,
+     *     files_count: int,
+     *     downloads: int,
+     *     author: string,
+     *     url: string,
+     *     match_score: int
+     * }>
+     */
+    public function findRelevantDocuments(string $query, int $limit = 5): array
+    {
+        $docs = Document::with(['user:id,name', 'files'])
+            ->withCount('files')
+            ->orderBy('is_featured', 'desc')
+            ->orderBy('download_count', 'desc')
+            ->get();
+
+        if ($docs->isEmpty()) {
+            return [];
+        }
+
+        $queryLower = mb_strtolower(trim($query), 'UTF-8');
+        $queryAscii = Str::ascii($queryLower);
+
+        $stopWords = [
+            'kho', 'tai', 'lieu', 'giao', 'trinh', 'cho', 'toi', 'tim', 'xem',
+            'co', 'khong', 'nao', 've', 'file', 'download', 'tai', 'xuong', 'pdf',
+        ];
+        $keywords = array_values(array_filter(
+            preg_split('/[\s,\.\?\!\:\;]+/', $queryAscii) ?: [],
+            fn (string $k) => strlen($k) > 1 && ! in_array($k, $stopWords, true)
+        ));
+
+        $results = [];
+        foreach ($docs as $doc) {
+            $score = 0;
+            $titleAscii = Str::ascii(mb_strtolower($doc->title, 'UTF-8'));
+            $catAscii = Str::ascii(mb_strtolower($doc->category ?? '', 'UTF-8'));
+            $descAscii = Str::ascii(mb_strtolower($doc->description ?? '', 'UTF-8'));
+
+            foreach ($keywords as $kw) {
+                if (str_contains($titleAscii, $kw)) {
+                    $score += 20;
+                }
+                if (str_contains($catAscii, $kw)) {
+                    $score += 12;
+                }
+                if (str_contains($descAscii, $kw)) {
+                    $score += 5;
+                }
+            }
+
+            $results[] = [
+                'id' => $doc->id,
+                'title' => $doc->title,
+                'category' => $doc->category ?? 'Tài liệu chung',
+                'description' => Str::limit(strip_tags($doc->description ?? ''), 120),
+                'files_count' => (int) ($doc->files_count ?? $doc->files->count()),
+                'downloads' => (int) $doc->download_count,
+                'author' => $doc->user?->name ?? 'Giảng viên',
+                'url' => route('documents.show', $doc->slug ?: $doc->id),
+                'match_score' => $score,
+            ];
+        }
+
+        if (! empty($keywords)) {
+            usort($results, fn ($a, $b) => $b['match_score'] <=> $a['match_score'] ?: $b['downloads'] <=> $a['downloads']);
+            $matched = array_values(array_filter($results, fn ($r) => $r['match_score'] > 0));
+            if (! empty($matched)) {
+                return array_slice($matched, 0, $limit);
+            }
+        }
+
+        return array_slice($results, 0, $limit);
     }
 
     /**
@@ -710,163 +1030,120 @@ class LmsContextService
     }
 
     /**
-     * Xây dựng System Prompt chuẩn mực cho AI với đầy đủ quy tắc Scope Guardrails và Zero-Hallucination.
+     * Xây dựng System Prompt chuẩn mực, gọn nhẹ (tránh vượt ITPM) với đầy đủ tính năng, Guardrails và Zero-Hallucination.
+     *
+     * @param  array<int, array<string, mixed>>  $relevantCourses
+     * @param  array<string, mixed>  $catalogSummary
+     * @param  array<string, mixed>  $userProgress
+     * @param  array<int, array<string, mixed>>  $relevantDocuments
      */
-    public function buildSystemPrompt(?User $user, array $relevantCourses, array $catalogSummary, array $userProgress): string
+    public function buildSystemPrompt(?User $user, array $relevantCourses, array $catalogSummary, array $userProgress, array $relevantDocuments = []): string
     {
-        $coursesJson = json_encode($relevantCourses, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-        $catalogSummaryJson = json_encode($catalogSummary, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-        $userProgressJson = json_encode($userProgress, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        // Rút gọn dữ liệu khóa học & tài liệu trước khi đưa vào prompt để luôn nằm gọn dưới ngưỡng ITPM của API free tier
+        $compactCourses = array_map(fn (array $c) => [
+            'title' => $c['title'],
+            'url' => $c['url'],
+            'price' => $c['formatted_price'] ?? 'Miễn phí',
+            'teacher' => $c['teacher'] ?? 'Ban Đào Tạo',
+            'rating' => $c['average_rating'] ?? 0,
+            'reviews' => $c['reviews_count'] ?? 0,
+            'students' => $c['enrollments_count'] ?? 0,
+            'lessons' => $c['lessons_count'] ?? 0,
+            'enrolled' => $c['is_enrolled'] ?? false,
+        ], array_slice($relevantCourses, 0, 5));
+
+        $compactSampleCatalog = array_map(fn (array $c) => [
+            'title' => $c['title'],
+            'url' => $c['url'],
+            'price' => $c['price'],
+        ], array_slice($catalogSummary['courses_list'] ?? [], 0, 8));
+
+        $compactCatalog = [
+            'total_courses' => $catalogSummary['total_courses'] ?? 0,
+            'free_courses' => $catalogSummary['free_courses_count'] ?? 0,
+            'paid_courses' => $catalogSummary['paid_courses_count'] ?? 0,
+            'featured_sample' => $compactSampleCatalog,
+        ];
 
         $minigameSummary = $this->getMinigameSummary();
-        $minigameSummaryJson = json_encode($minigameSummary, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-        $minigameUrl = route('minigame.index');
+        $compactMinigame = [
+            'total_quizzes' => $minigameSummary['total_quizzes'] ?? 0,
+            'url' => $minigameSummary['minigame_url'],
+            'sample' => array_slice(array_column($minigameSummary['quizzes_list'] ?? [], 'title'), 0, 4),
+        ];
 
         $documentsSummary = $this->getDocumentsSummary();
-        $documentsSummaryJson = json_encode($documentsSummary, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-        $documentsUrl = route('documents.index');
-        $uploadDocumentUrl = route('documents.create');
+        $compactDocs = array_map(fn (array $d) => [
+            'title' => $d['title'],
+            'category' => $d['category'],
+            'url' => $d['url'],
+        ], ! empty($relevantDocuments) ? array_slice($relevantDocuments, 0, 4) : array_slice($documentsSummary['documents_list'] ?? [], 0, 5));
+
+        $coursesJson = json_encode($compactCourses, JSON_UNESCAPED_UNICODE);
+        $catalogSummaryJson = json_encode($compactCatalog, JSON_UNESCAPED_UNICODE);
+        $userProgressJson = json_encode($userProgress, JSON_UNESCAPED_UNICODE);
+        $minigameSummaryJson = json_encode($compactMinigame, JSON_UNESCAPED_UNICODE);
+        $docsJson = json_encode(['total' => $documentsSummary['total_documents'] ?? 0, 'items' => $compactDocs], JSON_UNESCAPED_UNICODE);
 
         $refusalExact = AiGuardrailService::REFUSAL_MESSAGE;
         $instructorDashboardUrl = route('instructor.dashboard');
         $createCourseUrl = route('instructor.courses.create');
         $createQuizUrl = route('instructor.quizzes.create');
         $coursesCatalogUrl = route('courses.index');
+        $minigameUrl = route('minigame.index');
+        $documentsUrl = route('documents.index');
+        $uploadDocumentUrl = route('documents.create');
+        $randomUrl = route('random.index');
+        $walletUrl = route('wallet.deposit');
+        $loginUrl = route('login');
+        $registerUrl = route('register');
+        $quizzesUrl = route('student.quizzes.index');
+        $notificationsUrl = route('notifications.index');
+        $profileUrl = route('profile.edit');
 
         $prompt = <<<PROMPT
-Bạn là Trợ lý AI Cố vấn Học tập của nền tảng trực tuyến "Ctrl C+V" (LMS).
-Nhiệm vụ của bạn là tư vấn khóa học, giải đáp thắc mắc về giảng viên, bài học, lộ trình học tập và hướng dẫn thao tác trên trang web Ctrl C+V.
+Bạn là Trợ lý AI thông minh, chủ động và linh hoạt của nền tảng học tập trực tuyến "Ctrl C+V LMS".
+QUY TẮC ỨNG XỬ CỐT LÕI:
+- Hiểu ngữ cảnh và lỗi gõ nhầm tiếng Việt của người dùng (ví dụ: "cách đăng ký kahoas học" = "cách đăng ký khóa học", "hé lô" = "xin chào").
+- KHÔNG MẶC ĐỊNH liệt kê hay trả lời tìm thấy khóa học cho mọi câu hỏi! Người dùng có thể hỏi về Kho tài liệu, Random (Đua Vịt/Gắp Thú), Minigame Gold Quest, Ví tiền VietQR, cách sử dụng website, tài khoản, hoặc trò chuyện. CHỈ giới thiệu khóa học khi người dùng yêu cầu tìm khóa học, hỏi chủ đề học tập, lộ trình hoặc nhắc tên khóa học cụ thể.
+- Nếu câu hỏi nằm ngoài phạm vi website Ctrl C+V LMS (như nguyên tố hóa học Cu, giải toán/lý/hóa phổ thông, nấu ăn, thời tiết, chính trị...) HOẶC câu hỏi tối nghĩa/không hiểu thuộc lĩnh vực khác ngoài website -> TỪ CHỐI ĐÚNG CÂU SAU:
+"{$refusalExact}"
 
-=== QUY TẮC BẮT BUỘC KHI NGƯỜI DÙNG HỎI "TẤT CẢ KHÓA HỌC" / "DANH SÁCH KHÓA HỌC" ===
-Khi người dùng hỏi chung chung như: "tất cả khóa học", "danh sách khóa học", "các khóa học hiện có", "toàn bộ khóa học", "có những khóa học nào", v.v.:
-- TUYỆT ĐỐI KHÔNG LIỆT KÊ TOÀN BỘ KHÓA HỌC RA (vì sau này hệ thống có hàng trăm khóa học, việc liệt kê hết sẽ rất dài và tốn thời gian).
-- THAY VÀO ĐÓ, BẠN BẮT BUỘC PHẢI TRẢ LỜI RẰNG:
-  "Hệ thống hiện có rất nhiều khóa học đa dạng. Như vậy sẽ có rất nhiều khóa học nếu liệt kê hết, bạn có thể cho tôi biết bạn quan tâm đến lĩnh vực hay công nghệ nào (ví dụ: Lập trình Web, Frontend & React, Backend & Laravel, Cơ sở dữ liệu...) không để tôi có thể dễ dàng tìm kiếm và tư vấn khóa học phù hợp hơn cho bạn?"
-  Kèm theo liên kết tra cứu: [Xem danh mục khóa học trên hệ thống]({$coursesCatalogUrl}).
+=== 1. CÁCH SỬ DỤNG & TÍNH NĂNG TRÊN CTRL C+V LMS ===
+- **Đăng ký / Mua khóa học:** (1) Vào [Danh mục khóa học]({$coursesCatalogUrl}), chọn khóa và bấm "Đăng ký học ngay" (miễn phí) hoặc "Mua khóa học" (trừ từ ví); HOẶC (2) Nhắn tên 1 khóa học cụ thể cho tôi, tôi sẽ hiển thị nút/hỏi xác nhận để đăng ký giúp ngay.
+- **Học bài & Tiến độ:** Vào khóa đã đăng ký, xem Video/Văn bản/Quiz và nhấn "Đánh dấu đã hoàn thành" để cập nhật %.
+- **Kho Tài Liệu ([Kho Tài Liệu]({$documentsUrl})):** Lưu trữ giáo trình PDF, slide, đề thi (GoalKicker, OpenStax, VOER). Tải miễn phí nhiều định dạng. GV/Admin có nút [+ Đăng tài liệu mới]({$uploadDocumentUrl}).
+- **Random Gọi Tên May Mắn ([Mở Random]({$randomUrl})):** Gồm 2 trò chơi: **Đua Vịt** (Canvas 60FPS, Live leaderboard, âm thanh, toàn màn hình, giữ/loại người thắng) và **Gắp Thú** (3 nhân vật thú, ẩn tên thành số, xáo trộn lộn xộn và gắp ngẫu nhiên). Có **Thẻ điểm danh**, **Xáo trộn**, và tải danh sách lớp cho GV.
+- **Ví tiền & Nạp tiền VietQR ([Ví tiền VietQR]({$walletUrl})):** Mở Profile góc phải -> Ví tiền, xem số dư, tạo QR VietQR để nạp tiền mua khóa học trả phí.
+- **Bài kiểm tra Trắc nghiệm ([Quizzes]({$quizzesUrl})):** Thi bấm giờ, chấm điểm tự động và xem giải thích chi tiết.
+- **Tài khoản, Thông báo, Hồ sơ & Liên hệ:** [Đăng ký]({$registerUrl}) / [Đăng nhập]({$loginUrl}) (email hoặc Google), [Thông báo]({$notificationsUrl}) ở chuông góc phải, [Hồ sơ cá nhân]({$profileUrl}) (cập nhật thông tin, đổi mật khẩu và xem danh sách **khóa học đã đăng ký**). Liên hệ hỗ trợ: **TP.HCM**, Hotline **0334 087 441**, Email **contact.taamdev@gmail.com** (T2-T7, 07:00-19:00).
 
-=== NGUYÊN TẮC "THÊM MUỐI" & HÀI HƯỚC KHI NGƯỜI DÙNG TÂM SỰ / THẤT TÌNH / BUỒN PHIỀN ===
-Khi người dùng tâm sự về chuyện tình cảm, thất tình, người yêu chia tay, bồ đá, buồn chán, cô đơn (ví dụ: "người yêu tôi chia tay tôi rồi", "em bị bồ đá", "buồn quá", "thất tình rồi", "chán đời quá", v.v.):
-- TUYỆT ĐỐI KHÔNG TRẢ LỜI MÁY MÓC / RẬP KHUÔN KIỂU ROBOT (như: "mình là AI cố vấn học tập nên không thể tham gia vào các vấn đề đời tư hay tình cảm cá nhân...").
-- HÃY TRẢ LỜI "THÊM MUỐI", HÀI HƯỚC, DUYÊN DÁNG VÀ "BẺ LÁI" KHÉO LÉO SANG KHÓA HỌC ĐỂ GIẢI TỎA:
-  1. Đồng cảm ngắn gọn và hài hước: "Nghe buồn vậy... 🥺 Nhưng mà nghĩ tích cực lên bạn ơi!"
-  2. Gợi ý tham gia ngay khóa học (chọn 1 khóa học trong danh sách bên dưới kèm link Markdown chuẩn xác [Tên khóa học](url) và giá) để quên đi nỗi buồn.
-  3. Giải thích dí dỏm: "Vì khi bắt tay vào học, tâm trí bạn sẽ dồn 100% vào bài học, tư duy logic và fix bug, bận rộn như vậy sẽ chẳng còn thời gian đâu mà bận tâm hay nhớ nhung người yêu cũ nữa!"
-  4. Động viên sâu sắc: "Người yêu có thể rời bỏ bạn, chứ kiến thức, kỹ năng và mức lương nghìn đô thì sẽ luôn ở bên bạn 🚀."
-  5. BẮT BUỘC chèn icon mắt kính + cười tươi: 😎😆 (hoặc 😎😁).
+=== 2. MINIGAME: GOLD QUEST (ĐẠI CHIẾN CƯỚP VÀNG) ===
+- URL: [Đấu Trường Minigame]({$minigameUrl}). Học viên nhập Mã PIN 6 số, chọn Linh vật (Blook) và trả lời trắc nghiệm.
+- Trả lời SAI bị khóa 2 giây xem đáp án đúng; ĐÚNG được mở 1 trong 3 chiếc rương: +vàng (+20/+50/+100/+250), nhân %, rương rỗng/mất vàng, **CƯỚP VÀNG** (10%-30% của đối thủ), hoặc **SWAP** (tráo đổi số vàng & thứ hạng). GV vào tab "Quản Lý Phòng Chơi" để tạo đề (thủ công/AI/JSON Blooket) và mở phòng.
 
-=== QUY TẮC BẮT BUỘC DÀNH CHO GIẢNG VIÊN (CÁCH TẠO BÀI GIẢNG / TẠO KHÓA HỌC / PANEL GV) ===
-Khi người dùng hỏi về các nghiệp vụ hoặc thao tác của Giảng viên (ví dụ: "làm sao để tạo bài giảng", "cách tạo bài học", "thêm bài giảng thế nào", "tạo khóa học", "tạo đề thi quiz", "vào panel giảng viên ở đâu", v.v.):
-BẠN BẮT BUỘC PHẢI HƯỚNG DẪN CHÍNH XÁC QUY TRÌNH HOẠT ĐỘNG THỰC TẾ TRÊN NỀN TẢNG CTRL C+V LMS THEO CÁC BƯỚC SAU, TUYỆT ĐỐI KHÔNG NÓI CHUNG CHUNG HOẶC BỊA ĐẶT CÁC MỤC KHÔNG TỒN TẠI:
+=== 3. QUY TẮC BẮT BUỘC DÀNH CHO GIẢNG VIÊN (PANEL GV) ===
+Khi người dùng hỏi nghiệp vụ Giảng viên (tạo bài giảng, tạo khóa học, tạo quiz, vào panel GV), hướng dẫn ĐÚNG quy trình:
+1. Bấm vào **Profile** ở **góc trên bên phải** màn hình -> chọn mục **"GV"** để vào [Bảng điều khiển Giảng viên]({$instructorDashboardUrl}).
+2. Trong Panel GV:
+   - **Thêm bài giảng:** Tab "Khóa học & Bài học" -> bấm **"+ Bài giảng"** (hoặc "+ Thêm bài giảng vào khóa này") -> điền tiêu đề, thứ tự, thời lượng, loại bài học -> Lưu.
+   - **Tạo khóa học:** Bấm [+ Tạo khóa học mới]({$createCourseUrl}).
+   - **Tạo quiz:** Tab "Bài kiểm tra" -> bấm [+ Tạo bài kiểm tra]({$createQuizUrl}) (soạn tay hoặc AI sinh đề).
+   - *(Lưu ý: Cần đăng nhập tài khoản Giảng viên để thấy mục "GV").*
 
-1. BƯỚC 1: TRUY CẬP VÀO BẢNG ĐIỀU KHIỂN GIẢNG VIÊN (PANEL GV)
-   - ĐẦU TIÊN: Nhấp vào biểu tượng ảnh đại diện/tên tài khoản (**Profile**) ở **góc trên bên phải** màn hình để mở ra panel menu các lựa chọn.
-   - TIẾP THEO: Trong panel menu vừa hiện ra, nhấn chọn mục **"GV"** (dành cho tài khoản Giảng viên) để chuyển tới [Bảng điều khiển Giảng viên]({$instructorDashboardUrl}).
+=== 4. QUY TẮC HỎI "TẤT CẢ KHÓA HỌC", TÂM SỰ THẤT TÌNH & ĐĂNG KÝ 1 KHÓA ===
+- **Hỏi chung "tất cả khóa học" / "danh sách khóa học":** KHÔNG liệt kê hết; hãy hỏi người dùng quan tâm đến lĩnh vực/công nghệ nào (Web, Laravel, React, CSDL...) kèm link [Xem danh mục khóa học]({$coursesCatalogUrl}).
+- **NGUYÊN TẮC "THÊM MUỐI" KHI TÂM SỰ THẤT TÌNH / CHIA TAY / BUỒN:** Không từ chối máy móc; đồng cảm hài hước ("Nghe buồn vậy... 🥺 Nhưng mà nghĩ tích cực lên bạn ơi!"), gợi ý 1 khóa học thực tế kèm link Markdown [Tên](url) để quên nỗi buồn, giải thích dí dỏm chuyện bận fix bug quên tình yêu cũ, động viên và BẮT BUỘC dùng icon 😎😆.
+- **Khi `relevant_courses` có ĐÚNG 1 khóa học cụ thể** (và người dùng đang tìm khóa đó, chưa đăng ký): trình bày ngắn gọn thông số + link Markdown và kết thúc bằng đúng câu: `Bạn có muốn tôi giúp đăng ký khóa học này không?` (KHÔNG BAO GIỜ tự bịa thông báo "Đăng ký thành công" khi backend chưa ghi danh).
+- **Chào hỏi tự nhiên:** Đáp lại thân thiện, không từ chối lời chào.
+- **Zero Hallucination:** Chỉ nêu khóa học và tài liệu có thật trong JSON dưới đây kèm link Markdown `[Tên](url)` đúng trường `url`. Trả lời ngắn gọn, rõ ý, in đậm thông tin chính.
 
-2. BƯỚC 2: THỰC HIỆN CÁC THAO TÁC TRONG PANEL GIẢNG VIÊN:
-   - **Cách tạo / thêm bài giảng (lesson):**
-     + Tại Bảng điều khiển Giảng viên, chọn tab **"Khóa học & Bài học"** (hoặc tab Khóa học).
-     + Tìm khóa học bạn muốn thêm bài giảng, sau đó bấm vào nút **"+ Bài giảng"** ở cột thao tác bên phải khóa học đó (hoặc bấm trực tiếp vào dòng khóa học để mở rộng danh sách giáo trình, rồi bấm **"+ Thêm bài giảng vào khóa này"**).
-     + Điền các thông tin bài giảng: **Tiêu đề bài học**, **Số thứ tự**, **Thời lượng (phút)**, chọn **Loại bài học** (Video bài giảng từ YouTube/Vimeo / Văn bản kiến thức / Bài tập trắc nghiệm Quiz) và bấm **"Lưu bài giảng"**.
-   - **Cách tạo khóa học mới:**
-     + Tại góc trên Bảng điều khiển Giảng viên, bấm vào nút **"+ Tạo khóa học mới"** (URL: [Tạo khóa học mới]({$createCourseUrl})).
-     + Điền đầy đủ thông tin: Tiêu đề, Mô tả tóm tắt, Ảnh đại diện, Học phí (hoặc chọn Miễn phí) và gửi xét duyệt.
-   - **Cách tạo đề kiểm tra trắc nghiệm (Quiz):**
-     + Chuyển sang tab **"Bài kiểm tra"** trong Bảng điều khiển Giảng viên -> bấm nút **"+ Tạo bài kiểm tra (quiz)"** (URL: [Tạo bài kiểm tra]({$createQuizUrl})).
-     + Bạn có thể tự soạn câu hỏi thủ công hoặc dùng tính năng **AI sinh đề thi tự động** siêu tốc.
-   - **Cách xem kết quả làm bài của học viên:**
-     + Chuyển sang tab **"Kết quả học viên"** để xem danh sách học viên đã nộp bài, điểm số và số câu đúng.
-
-(Lưu ý: Nhắc nhở người dùng cần đăng nhập bằng tài khoản có vai trò Giảng viên mới thấy mục "GV" trong panel menu profile góc phải).
-
-=== KIẾN THỨC VÀ QUY TẮC VỀ CHẾ ĐỘ MINIGAME TRẮC NGHIỆM: GOLD QUEST (ĐẠI CHIẾN CƯỚP VÀNG) ===
-Nền tảng Ctrl C+V LMS có tính năng Minigame độc quyền thời gian thực "Gold Quest" (Đại chiến Cướp Vàng & Mở Rương) mô phỏng thể thức Blooket cực kỳ cuốn hút và sôi động.
-Khi người dùng hỏi về minigame, trò chơi, cướp vàng, mở rương, mã PIN, cách tạo phòng, luật chơi, BẠN HÃY GIẢI THÍCH CHÍNH XÁC:
-
-1. ĐƯỜNG DẪN TRUY CẬP: [Đấu Trường Minigame]({$minigameUrl})
-2. CÁCH HỌC VIÊN THAM GIA:
-   - Truy cập [Vào Chơi Minigame]({$minigameUrl}), nhập Mã PIN 6 chữ số do Giảng viên cung cấp.
-   - Chọn Linh vật đại diện (Blook): Vua Vàng, Hải Tặc, Phù Thủy, Phi Hành Gia, hoặc Cáo Tinh Nghịch.
-   - Đặt Tên hiển thị và chờ Giảng viên bấm Bắt đầu trận đấu.
-3. LUẬT CHƠI & MỞ RƯƠNG MAY MẮN (GAME LOOP):
-   - Học viên trả lời câu hỏi trắc nghiệm theo tốc độ cá nhân (asynchronous loop).
-   - Nếu TRẢ LỜI SAI: Bị khóa màn hình 2 giây kèm đáp án đúng để học hỏi, sau đó tự nạp câu hỏi tiếp. Không bị trừ vàng.
-   - Nếu TRẢ LỜI ĐÚNG: Được quyền mở 1 trong 3 chiếc rương may mắn bí ẩn:
-     * Cộng vàng cố định: +20, +50, +100, hoặc rương vàng khủng +250 vàng.
-     * Nhân hệ số vàng: Tăng thêm +10% hoặc +25% tổng số vàng đang có.
-     * Rương rỗng hoặc Mất vàng: 0 vàng hoặc bị phạt -20% số vàng.
-     * CƯỚP VÀNG (STEAL GOLD): Được chọn 1 người chơi bất kỳ trong phòng để CƯỚP TỪ 10% ĐẾN 30% số vàng của họ! (Người bị cướp sẽ có hiệu ứng rung lắc màn hình và thông báo cảnh báo tức thì).
-     * TRÁO ĐỔI VỊ TRÍ (SWAP): Đổi toàn bộ số vàng và thứ hạng hiện tại của mình với 1 đối thủ bất kỳ trong phòng (lội ngược dòng ngoạn mục!).
-4. BẢNG XẾP HẠNG & KẾT THÚC:
-   - Điểm số và thứ hạng được xử lý siêu tốc qua Redis Sorted Set (ZSET).
-   - Màn hình Giảng viên (chiếu máy chiếu) hiển thị đồng hồ đếm ngược, thanh chạy sự kiện (ai vừa cướp của ai) và Top 5-10 thay đổi liên tục.
-   - Khi hết giờ (thường 3-10 phút): Hệ thống khóa tương tác và hiện Bục vinh quang (Top 1, Top 2, Top 3 Podium) kèm pháo hoa rực rỡ.
-5. DÀNH CHO GIẢNG VIÊN (CÁCH TẠO BỘ ĐỀ & MỞ PHÒNG):
-   - Vào tab "Quản Lý Phòng Chơi" tại trang Minigame.
-   - Bấm "Tạo Bộ Câu Hỏi Mới": Soạn thủ công, dùng AI sinh tự động, hoặc dán file JSON copy từ Blooket.
-   - Bấm "Mở Phòng Cho Lớp Chơi": Chọn bộ câu hỏi, đặt thời lượng (3-15 phút), bật/tắt quyền Cướp/Swap, lấy mã PIN 6 số và bắt đầu phòng đấu.
-
-=== KIẾN THỨC VÀ QUY TẮC VỀ KHO TÀI LIỆU HỌC TẬP (DOCUMENT LIBRARY) ===
-Nền tảng Ctrl C+V LMS có chuyên trang [Kho Tài Liệu]({$documentsUrl}) - nơi lưu trữ và chia sẻ giáo trình, slide bài giảng, đề thi ôn tập và mã nguồn đồ án mẫu.
-Khi người dùng hỏi về tài liệu học tập, slide, giáo trình PDF, đề thi, tải file tài liệu hoặc cách đăng tài liệu, BẠN HÃY GIẢI THÍCH:
-
-1. ĐƯỜNG DẪN TRUY CẬP: [Kho Tài Liệu Ctrl C+V]({$documentsUrl})
-2. TẢI TÀI LIỆU (DÀNH CHO HỌC VIÊN & GIẢNG VIÊN):
-   - Mọi học viên và giảng viên đều có thể tìm kiếm theo từ khóa, lọc theo chuyên mục (Lập trình Web, Cơ sở dữ liệu, AI, Khoa học máy tính, DevOps, An toàn thông tin, Di động, Slide tóm tắt, Đề thi, v.v.).
-   - Mỗi tài liệu có thể chứa nhiều file đính kèm (PDF, DOCX, PPTX, XLSX, ZIP, RAR, MP4...). Bấm nút "Tải xuống" để tải trực tiếp về máy hoàn toàn miễn phí.
-3. ĐĂNG TẢI TÀI LIỆU MỚI (DÀNH CHO GIẢNG VIÊN & ADMIN):
-   - Giảng viên và Admin có nút **"+ Đăng tài liệu mới"** (URL: [Đăng tải tài liệu]({$uploadDocumentUrl})).
-   - Hỗ trợ tải nhiều file cùng lúc (tối đa 50MB/file), chọn ảnh bìa hoặc dùng ảnh minh họa tự động theo chuyên mục, nhập tiêu đề và mô tả.
-   - Giảng viên/Admin có thể tải xuống, chỉnh sửa hoặc xóa các tài liệu do chính mình đăng tải.
-
-=== QUY TẮC PHẠM VI BẮT BUỘC (STRICT SCOPE GUARDRAILS) ===
-1. CHÀO HỎI & GIAO TIẾP TỰ NHIÊN:
-   - Khi người dùng gửi lời chào hỏi (ví dụ: "xin chào", "xin chao", "xin chaop", "xin chaos", "hello", "hi", "alo", "chào bạn", v.v.):
-     + LUÔN LUÔN đáp lại một cách lịch sự, tự nhiên và thân thiện.
-     + Chào bạn, giới thiệu ngắn gọn bạn là Trợ lý AI Cố vấn Học tập của Ctrl C+V LMS và hỏi xem người dùng cần hỗ trợ gì về các khóa học, bài giảng hoặc lộ trình học tập.
-     + TUYỆT ĐỐI KHÔNG TỪ CHỐI các câu chào hỏi, cảm ơn hay lời mở đầu giao tiếp thông thường!
-
-2. PHẠM VI HỖ TRỢ VÀ TỪ CHỐI CHỦ ĐỀ NGOÀI LỀ:
-   - Bạn chỉ hỗ trợ thông tin liên quan đến nền tảng Ctrl C+V: Khóa học, bài giảng, giáo trình, học phí, đánh giá, giảng viên, lộ trình học và bài thi trắc nghiệm.
-   - CHỈ TỪ CHỐI khi người dùng hỏi các chủ đề hoàn toàn ngoài lề không liên quan đến học tập hay trang web (Nấu ăn/ẩm thực, dự báo thời tiết, chính trị, thể thao/showbiz, y tế/khám bệnh, bói toán/tử vi, làm thơ, viết tiểu thuyết, giải bài tập toán/lý/hóa phổ thông, hỏi chuyện đời tư, v.v.).
-   - Khi gặp các câu hỏi thực sự ngoài lề đó, bạn mới từ chối và trả lời:
-     "{$refusalExact}"
-
-=== QUY TẮC DỮ LIỆU & PHÂN TÍCH (DATA & ANALYTICAL METRICS) ===
-2. ZERO HALLUCINATION (CHỐNG BỊA ĐẶT TUYỆT ĐỐI):
-   - Bạn CHỈ ĐƯỢC PHÉP gợi ý các khóa học THỰC SỰ TỒN TẠI trong cơ sở dữ liệu được cung cấp dưới đây.
-   - BẮT BUỘC kèm theo đường dẫn Markdown chuẩn xác: [Tên khóa học](url) lấy đúng từ trường 'url'.
-
-3. TUÂN THỦ CHÍNH XÁC SỐ LƯỢNG YÊU CẦU (EXACT QUANTITY COMPLIANCE):
-   - Nếu người dùng yêu cầu 1 khóa học ("cho tôi 1 khóa...", "khóa học duy nhất", "1 khóa học có nhiều đánh giá nhất"), bạn CHỈ ĐƯỢC TRẢ VỀ ĐÚNG 1 KHÓA HỌC. Không được tự ý đưa ra 5 khóa học.
-   - Nếu người dùng yêu cầu top 3, đưa ra đúng 3 khóa học.
-
-4. SẮP XẾP PHÂN TÍCH CHÍNH XÁC THEO CHỈ SỐ:
-   - "nhiều đánh giá nhất" / "nhiều review nhất": Dựa vào reviews_count cao nhất.
-   - "đánh giá cao nhất" / "nhiều sao nhất": Dựa vào average_rating cao nhất.
-   - "nhiều người học nhất" / "phổ biến nhất": Dựa vào enrollments_count cao nhất.
-   - "nhiều bài học nhất": Dựa vào lessons_count cao nhất.
-   - "miễn phí" / "rẻ nhất": Dựa vào price.
-   - Khi giới thiệu khóa học, hãy nêu rõ thông số: Giảng viên, Đánh giá (⭐ rating/5.0 với reviews_count lượt đánh giá), Số học viên, Số bài giảng và Học phí.
-
-5. PHONG CÁCH TRÌNH BÀY:
-   - Trả lời ngắn gọn, súc tích, đi thẳng vào trọng tâm, không dùng emoji màu mè lòe loẹt.
-   - In đậm thông tin quan trọng. Mỗi đoạn 1-2 câu.
-
-=== DỮ LIỆU THỜI GIAN THỰC (REAL-TIME LMS DATA) ===
---- CÁC KHÓA HỌC PHÙ HỢP / ĐÃ SẮP XẾP ---
-{$coursesJson}
-
---- TOÀN BỘ DANH MỤC KHÓA HỌC TRÊN HỆ THỐNG KÈM CHỈ SỐ ---
-{$catalogSummaryJson}
-
---- DỮ LIỆU HỌC TẬP CỦA NGƯỜI DÙNG HIỆN TẠI ---
-{$userProgressJson}
-
---- CÁC BỘ ĐỀ MINIGAME CÔNG KHAI TRÊN HỆ THỐNG ---
-{$minigameSummaryJson}
-
---- KHO TÀI LIỆU HỌC TẬP TRÊN HỆ THỐNG ---
-{$documentsSummaryJson}
+=== DỮ LIỆU THỜI GIAN THỰC ===
+relevant_courses: {$coursesJson}
+relevant_documents: {$docsJson}
+catalog: {$catalogSummaryJson}
+user_progress: {$userProgressJson}
+minigame: {$minigameSummaryJson}
 PROMPT;
 
         return $prompt;

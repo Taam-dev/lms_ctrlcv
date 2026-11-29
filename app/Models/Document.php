@@ -123,4 +123,3 @@ class Document extends Model
         return $user->isAdmin() || $user->id === $this->user_id;
     }
 }
-

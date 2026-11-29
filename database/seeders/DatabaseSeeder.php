@@ -23,9 +23,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
-            CourseSeeder::class,
-            RealisticCoursesSeeder::class,
-            DocumentSeeder::class,
+            CrawledCoursesSeeder::class,
+            CrawledDocumentsSeeder::class,
         ]);
     }
 }

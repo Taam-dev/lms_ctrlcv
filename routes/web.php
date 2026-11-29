@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\Admin\QuizController as AdminQuizController;
 use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\DocumentController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Minigame\GoldQuestController;
 use App\Http\Controllers\Minigame\MinigameController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RandomPickerController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Student\CourseController as StudentCourseController;
@@ -180,6 +182,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('quizzes/{quiz}/questions/{question}', [AdminQuizController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
     Route::get('quizzes/{quiz}/results', [AdminQuizController::class, 'results'])->name('quizzes.results');
     Route::delete('quizzes/{quiz}/attempts/{attempt}', [AdminQuizController::class, 'destroyAttempt'])->name('quizzes.attempts.destroy');
+
+    // quản lý kho tài liệu học tập
+    Route::get('documents/stats', [AdminDocumentController::class, 'stats'])->name('documents.stats');
+    Route::resource('documents', AdminDocumentController::class)->except(['show']);
 });
 
 // ==========================================
@@ -205,6 +211,7 @@ Route::middleware(['auth'])->prefix('minigame')->name('minigame.')->group(functi
         Route::post('/rooms/{pin}/start', [MinigameController::class, 'startRoom'])->name('rooms.start');
         Route::get('/rooms/{pin}/host-screen', [MinigameController::class, 'playHost'])->name('rooms.host.screen');
         Route::post('/rooms/{pin}/end', [MinigameController::class, 'endRoom'])->name('rooms.end');
+        Route::delete('/rooms/{pin}', [MinigameController::class, 'destroyRoom'])->name('rooms.destroy');
     });
 
     // Phòng chờ, Vòng lặp trận đấu & Bảng xếp hạng (Học viên & Host)
@@ -276,8 +283,16 @@ Route::prefix('documents')->name('documents.')->group(function () {
     // Tải xuống tệp tin tài liệu
     Route::get('/files/{file}/download', [DocumentController::class, 'download'])->name('files.download');
 
+    // API số liệu thống kê thời gian thực
+    Route::get('/{document}/stats', [DocumentController::class, 'stats'])->name('stats');
+
     // Chi tiết tài liệu (đặt sau các route cụ thể)
     Route::get('/{document}', [DocumentController::class, 'show'])->name('show');
 });
+
+// ==========================================
+// VÒNG QUAY / RANDOM PICKER (ĐUA VỊT GỌI TÊN)
+// ==========================================
+Route::get('/random', [RandomPickerController::class, 'index'])->name('random.index');
 
 require __DIR__.'/auth.php';

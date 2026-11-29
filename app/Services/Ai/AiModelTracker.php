@@ -10,18 +10,18 @@ use Throwable;
 class AiModelTracker
 {
     /**
-     * Mẫu regex nhận diện các mô hình KHÔNG phục vụ chat hội thoại (Embedding, Audio, Vision-only, Rerank, Guard, v.v.).
+     * Mẫu regex nhận diện các mô hình KHÔNG phục vụ chat hội thoại chuẩn (Embedding, Audio/TTS, Vision-only, Batch, Live, Robotics...).
      */
-    protected const NON_CHAT_PATTERNS = '/(embedding|embed|bge-|whisper|transcri|audio|tts|voice|dall-e|image|diffusion|flux|midjourney|moderation|guard|safety|rerank|realtime|davinci|babbage|curie|ada)/i';
+    protected const NON_CHAT_PATTERNS = '/(embedding|embed|bge-|whisper|transcri|audio|tts|voice|orpheus|dall-e|image|diffusion|flux|midjourney|nano-banana|moderation|guard|safety|rerank|realtime|live|robotics|computer-use|decision-|:batch|^~|davinci|babbage|curie|ada)/i';
 
     /**
      * Mẫu regex phân cấp chất lượng & thế hệ mô hình để tự động chọn model mới nhất và tốt nhất.
      */
-    protected const TIER_5_PATTERNS = '/(o3|o1|gpt-4o(?!-mini)|gpt-4\.5|claude-3-7|claude-3-5-sonnet|gemini-2\.5|gemini-2\.0|deepseek-chat|deepseek-v3|deepseek-r1|llama-3\.3|qwen2\.5-72b)/i';
+    protected const TIER_5_PATTERNS = '/(o3|o1|gpt-4o(?!-mini)|gpt-4\.5|gpt-oss-120b|claude-3-7|claude-3-5-sonnet|gemini-3-flash-preview|gemini-3\.[1-7]-flash(?!-lite)|deepseek-chat|deepseek-v3(?!\.2)|deepseek-r1|llama-3\.3|qwen2\.5-72b)/i';
 
-    protected const TIER_4_PATTERNS = '/(gpt-4o-mini|claude-3-5-haiku|gemini-1\.5-pro|gemini-1\.5-flash|llama-3\.1-70b|llama-3\.2-3b|qwen2\.5-32b|mistral-large)/i';
+    protected const TIER_4_PATTERNS = '/(gpt-4o-mini|gpt-oss-20b|claude-3-5-haiku|gemini-3\.8-flash|gemini-3\.1-flash-lite|gemini-flash-latest|gemini-4-|llama-3\.1-70b|llama-3\.2-3b|qwen2\.5-32b|qwen3\.8|mistral-large)/i';
 
-    protected const TIER_3_PATTERNS = '/(gpt-4-turbo|gpt-4(?!o)|llama-3\.1-8b|qwen2\.5-7b|qwen2\.5|mixtral|mistral-small)/i';
+    protected const TIER_3_PATTERNS = '/(gpt-4-turbo|gpt-4(?!o)|gemini-2\.5|gemini-2\.0|gemini-1\.5|llama-3\.1-8b|qwen2\.5-7b|qwen2\.5|mixtral|mistral-small)/i';
 
     protected const TIER_2_PATTERNS = '/(gpt-3\.5-turbo|gemma-2|gemma2)/i';
 

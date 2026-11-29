@@ -77,9 +77,9 @@
                     Liên hệ
                 </h4>
                 <ul class="space-y-3 text-sm">
-                    <li>Tòa nhà JVPE, Lô 20, Đường số 2, Công viên phần mềm Quang Trung, P. Trung Mỹ Tây, TP. HCM</li>
-                    <li>Hotline: <strong class="text-white">0912 429 944</strong></li>
-                    <li>Email: <a href="mailto:tuyensinh@stc.edu.vn" class="text-pink-400 hover:underline">tuyensinh@stc.edu.vn</a></li>
+                    <li>TP.HCM</li>
+                    <li>Hotline: <strong class="text-white"><a href="tel:0334087441" class="hover:underline">0334 087 441</a></strong></li>
+                    <li>Email: <a href="mailto:contact.taamdev@gmail.com" class="text-pink-400 hover:underline">contact.taamdev@gmail.com</a></li>
                     <li>Thời gian: Thứ 2 - Thứ 7 (07:00 - 19:00)</li>
                 </ul>
             </div>

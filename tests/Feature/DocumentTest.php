@@ -240,5 +240,194 @@ class DocumentTest extends TestCase
         $this->assertFalse($guardrail->isOffTopic('Có giáo trình PDF nào về AI không?'));
         $this->assertFalse($guardrail->isOffTopic('Cách tải tài liệu trên hệ thống thế nào?'));
     }
-}
 
+    public function test_admin_can_access_admin_documents_index_while_student_cannot(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $student = User::factory()->create(['role' => 'student']);
+
+        $responseStudent = $this->actingAs($student)->get(route('admin.documents.index'));
+        $responseStudent->assertStatus(403);
+
+        $responseAdmin = $this->actingAs($admin)->get(route('admin.documents.index'));
+        $responseAdmin->assertStatus(200);
+        $responseAdmin->assertSee('Quản Lý Kho Tài Liệu Học Tập');
+    }
+
+    public function test_admin_can_create_document_in_admin_panel(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $teacher = User::factory()->create(['role' => 'teacher']);
+
+        $file = UploadedFile::fake()->create('admin-curriculum.pdf', 800, 'application/pdf');
+
+        $response = $this->actingAs($admin)->post(route('admin.documents.store'), [
+            'title' => 'Giáo trình Quản trị mạng doanh nghiệp',
+            'category' => 'DevOps & Điện toán đám mây',
+            'author_id' => $teacher->id,
+            'description' => 'Tài liệu do admin tạo gán cho giảng viên',
+            'is_featured' => 1,
+            'files' => [$file],
+        ]);
+
+        $response->assertRedirect(route('admin.documents.index'));
+
+        $this->assertDatabaseHas('documents', [
+            'title' => 'Giáo trình Quản trị mạng doanh nghiệp',
+            'user_id' => $teacher->id,
+            'is_featured' => 1,
+        ]);
+    }
+
+    public function test_admin_can_update_and_delete_document_in_admin_panel(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $teacher = User::factory()->create(['role' => 'teacher']);
+
+        $document = Document::create([
+            'user_id' => $teacher->id,
+            'title' => 'Tài liệu mẫu cần sửa',
+            'slug' => 'tai-lieu-mau-can-sua',
+            'category' => 'Source Code & Đồ án mẫu',
+            'cover_image' => 'https://thuthuatnhanh.com/wp-content/uploads/2022/06/Hinh-sieu-nhan-cung-hop-luc.jpg',
+        ]);
+
+        $editResponse = $this->actingAs($admin)->get(route('admin.documents.edit', $document->id));
+        $editResponse->assertStatus(200);
+        $editResponse->assertSee('Tài liệu mẫu cần sửa');
+        $editResponse->assertDontSee('Tự động mở khung cắt ảnh đa tỉ lệ');
+        $editResponse->assertDontSee('💡 Gợi ý:');
+        $editResponse->assertSee('documentCoverPickerComponent');
+
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $teacherDoc = Document::create([
+            'user_id' => $teacher->id,
+            'title' => 'Tài liệu giáo viên tự sửa',
+            'slug' => 'tai-lieu-giao-vien-tu-sua',
+            'category' => 'Source Code & Đồ án mẫu',
+        ]);
+        $teacherEditResponse = $this->actingAs($teacher)->get(route('documents.edit', $teacherDoc->id));
+        $teacherEditResponse->assertStatus(200);
+        $teacherEditResponse->assertSee('Tài liệu giáo viên tự sửa');
+        $teacherEditResponse->assertDontSee('Tự động mở khung cắt ảnh đa tỉ lệ');
+        $teacherEditResponse->assertDontSee('💡 Gợi ý:');
+        $teacherEditResponse->assertSee('documentCoverPickerComponent');
+
+        $updateResponse = $this->actingAs($admin)->put(route('admin.documents.update', $document->id), [
+            'title' => 'Tài liệu đã được Admin cập nhật',
+            'category' => 'Trí tuệ nhân tạo (AI)',
+        ]);
+
+        $updateResponse->assertRedirect(route('admin.documents.index'));
+        $this->assertDatabaseHas('documents', [
+            'id' => $document->id,
+            'title' => 'Tài liệu đã được Admin cập nhật',
+            'category' => 'Trí tuệ nhân tạo (AI)',
+        ]);
+
+        $deleteResponse = $this->actingAs($admin)->delete(route('admin.documents.destroy', $document->id));
+        $deleteResponse->assertRedirect(route('admin.documents.index'));
+        $this->assertDatabaseMissing('documents', ['id' => $document->id]);
+    }
+
+    public function test_public_document_stats_api_returns_accurate_realtime_counts(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $document = Document::create([
+            'user_id' => $teacher->id,
+            'title' => 'Tài liệu kiểm tra stats',
+            'slug' => 'tai-lieu-kiem-tra-stats',
+            'category' => 'Lập trình Web',
+            'download_count' => 10,
+            'view_count' => 50,
+        ]);
+
+        $file = DocumentFile::create([
+            'document_id' => $document->id,
+            'file_name' => 'sample.pdf',
+            'file_path' => 'documents/sample.pdf',
+            'file_size' => 1024,
+            'file_type' => 'pdf',
+            'download_count' => 10,
+        ]);
+
+        $response = $this->get(route('documents.stats', $document->id));
+        $response->assertStatus(200);
+        $response->assertJson([
+            'document_id' => $document->id,
+            'download_count' => 10,
+            'view_count' => 50,
+            'files' => [
+                $file->id => [
+                    'download_count' => 10,
+                ],
+            ],
+        ]);
+    }
+
+    public function test_admin_documents_stats_api_returns_aggregated_counts_for_admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $student = User::factory()->create(['role' => 'student']);
+
+        // Student bị cấm truy cập API thống kê admin
+        $studentResponse = $this->actingAs($student)->get(route('admin.documents.stats'));
+        $studentResponse->assertStatus(403);
+
+        // Admin truy cập được dữ liệu tổng quan
+        $adminResponse = $this->actingAs($admin)->get(route('admin.documents.stats'));
+        $adminResponse->assertStatus(200);
+        $adminResponse->assertJsonStructure([
+            'total_downloads',
+            'formatted_total_downloads',
+            'total_documents',
+            'total_files',
+            'featured_count',
+            'documents',
+        ]);
+    }
+
+    public function test_teacher_can_create_document_with_cropped_cover_data(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $pdf = UploadedFile::fake()->create('slide.pdf', 1024, 'application/pdf');
+
+        // Tạo 1x1 png base64 giả lập ảnh đã crop từ Cropper.js
+        $base64Image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+        $response = $this->actingAs($teacher)->post(route('documents.store'), [
+            'title' => 'Tài liệu với ảnh bìa đã crop',
+            'category' => 'Lập trình Web',
+            'description' => 'Mô tả ngắn',
+            'cover_image_cropped_data' => $base64Image,
+            'files' => [$pdf],
+        ]);
+
+        $response->assertRedirect();
+        $doc = Document::where('title', 'Tài liệu với ảnh bìa đã crop')->first();
+        $this->assertNotNull($doc);
+        $this->assertStringStartsWith('documents/covers/', $doc->cover_image);
+        Storage::disk('public')->assertExists($doc->cover_image);
+    }
+
+    public function test_admin_can_create_document_with_cropped_cover_data(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $pdf = UploadedFile::fake()->create('doc.pdf', 512, 'application/pdf');
+        $base64Image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+        $response = $this->actingAs($admin)->post(route('admin.documents.store'), [
+            'title' => 'Tài liệu Admin với ảnh bìa crop',
+            'category' => 'Khoa học máy tính',
+            'description' => 'Mô tả tài liệu admin',
+            'cover_image_cropped_data' => $base64Image,
+            'files' => [$pdf],
+        ]);
+
+        $response->assertRedirect(route('admin.documents.index'));
+        $doc = Document::where('title', 'Tài liệu Admin với ảnh bìa crop')->first();
+        $this->assertNotNull($doc);
+        $this->assertStringStartsWith('documents/covers/', $doc->cover_image);
+        Storage::disk('public')->assertExists($doc->cover_image);
+    }
+}

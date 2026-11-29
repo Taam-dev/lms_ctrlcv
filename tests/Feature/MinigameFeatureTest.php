@@ -627,4 +627,51 @@ class MinigameFeatureTest extends TestCase
 
         $response->assertRedirect(route('login'));
     }
+
+    public function test_host_can_delete_their_minigame_room(): void
+    {
+        $quiz = MinigameQuiz::create([
+            'user_id' => $this->teacher->id,
+            'title' => 'Quiz để test xóa phòng',
+            'is_public' => true,
+        ]);
+
+        $room = MinigameRoom::create([
+            'host_id' => $this->teacher->id,
+            'quiz_id' => $quiz->id,
+            'pin_code' => '888999',
+            'status' => 'waiting',
+            'duration_minutes' => 5,
+        ]);
+
+        $response = $this->actingAs($this->teacher)
+            ->delete(route('minigame.rooms.destroy', $room->pin_code));
+
+        $response->assertRedirect(route('minigame.index'));
+        $response->assertSessionHas('success');
+        $this->assertDatabaseMissing('minigame_rooms', ['id' => $room->id]);
+    }
+
+    public function test_student_cannot_delete_minigame_room(): void
+    {
+        $quiz = MinigameQuiz::create([
+            'user_id' => $this->teacher->id,
+            'title' => 'Quiz phòng student không xóa được',
+            'is_public' => true,
+        ]);
+
+        $room = MinigameRoom::create([
+            'host_id' => $this->teacher->id,
+            'quiz_id' => $quiz->id,
+            'pin_code' => '777888',
+            'status' => 'waiting',
+            'duration_minutes' => 5,
+        ]);
+
+        $response = $this->actingAs($this->student)
+            ->delete(route('minigame.rooms.destroy', $room->pin_code));
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('minigame_rooms', ['id' => $room->id]);
+    }
 }

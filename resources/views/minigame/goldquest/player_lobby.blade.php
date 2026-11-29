@@ -61,7 +61,7 @@
             <!-- Chọn Blook (Avatar) -->
             <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
                 <h3 class="text-sm font-black text-slate-400 uppercase tracking-wider mb-4 text-center">
-                    Chọn Linh Vật (Blook) Đại Diện Của Bạn
+                    Chọn Ảnh Đại Diện Của Bạn
                 </h3>
 
                 <div class="grid grid-cols-5 gap-3">

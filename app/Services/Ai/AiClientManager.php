@@ -165,11 +165,16 @@ class AiClientManager
             $resolvedModel = $this->resolveActiveModel($baseUrl, $apiKey, $target['model']);
             $endpoint = $this->resolveChatEndpoint($baseUrl);
 
+            // Tránh vượt hạn mức Output Tokens Per Minute (OTPM ~1000) trên Groq free tier, nhưng giữ đủ tokens cho Backup LLM
+            $effectiveMaxTokens = str_contains($baseUrl, 'groq.com')
+                ? min($this->maxTokens, 750)
+                : max($this->maxTokens, 1200);
+
             $payload = [
                 'model' => $resolvedModel,
                 'messages' => $messages,
                 'temperature' => $this->temperature,
-                'max_tokens' => $this->maxTokens,
+                'max_tokens' => $effectiveMaxTokens,
                 'stream' => false,
             ];
 

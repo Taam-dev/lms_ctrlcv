@@ -179,6 +179,10 @@
                 </div>
             </div>
 
+            @if(auth()->check() && auth()->id() === $user->id)
+                @include('profile.partials.enrolled-courses-list', ['enrolledCourses' => $enrolledCourses ?? collect()])
+            @endif
+
             <!-- Khóa học của giảng viên (nếu có) -->
             @if($user->isTeacher() || $courses->isNotEmpty())
                 <div class="space-y-6">

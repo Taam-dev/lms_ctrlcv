@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\User;
+use App\Models\WalletTransaction;
 use App\Services\Ai\AiClientManager;
 use App\Services\Ai\AiGuardrailService;
 use App\Services\Ai\LmsContextService;
 use App\Services\Ai\SmartFallbackService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
@@ -31,11 +36,42 @@ class AiChatController extends Controller
             'history' => ['nullable', 'array', 'max:20'],
             'history.*.role' => ['required_with:history', 'in:user,assistant'],
             'history.*.content' => ['required_with:history', 'string', 'max:4000'],
+            'pending_course_id' => ['nullable', 'integer'],
         ]);
 
         $userMessage = trim($validated['message']);
         $rawHistory = $validated['history'] ?? [];
         $user = $request->user();
+
+        // 0. Kiểm tra xem người dùng có đang xác nhận / từ chối đăng ký khóa học đang chờ hay không
+        $pendingCourseId = $this->resolvePendingCourseId(
+            isset($validated['pending_course_id']) ? (int) $validated['pending_course_id'] : null,
+            $rawHistory
+        );
+
+        if ($pendingCourseId !== null) {
+            if ($this->isEnrollmentConfirmation($userMessage)) {
+                return response()->json($this->executeCourseEnrollment($user, $pendingCourseId));
+            }
+
+            if ($this->isEnrollmentDecline($userMessage)) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Đã rõ! Nếu bạn muốn tìm hiểu thêm khóa học khác, xem Kho tài liệu hoặc trải nghiệm Minigame / Random trên hệ thống, cứ nhắn tôi nhé.',
+                    'source' => 'smart_fallback',
+                    'intent' => 'enrollment_declined',
+                    'relevant_courses' => [],
+                    'pending_enrollment' => null,
+                    'action_buttons' => [],
+                    'suggested_chips' => [
+                        'Lập trình Web',
+                        'Kho tài liệu',
+                        'Minigame Gold Quest',
+                        'Random Gọi Tên',
+                    ],
+                ]);
+            }
+        }
 
         // 1. Tầng 1: Kiểm tra Scope Guardrail (Từ chối câu hỏi ngoài lề trang web)
         if ($this->guardrailService->isOffTopic($userMessage)) {
@@ -45,6 +81,14 @@ class AiChatController extends Controller
         try {
             // 2. Thu thập dữ liệu LMS thời gian thực với phân tích số liệu chính xác
             $relevantCourses = $this->contextService->findRelevantCourses($userMessage, $user);
+            $relevantDocuments = $this->contextService->isDocumentInquiry($userMessage)
+                ? $this->contextService->findRelevantDocuments($userMessage, 4)
+                : (empty($relevantCourses)
+                    ? array_values(array_filter(
+                        $this->contextService->findRelevantDocuments($userMessage, 4),
+                        fn (array $d) => ($d['match_score'] ?? 0) > 0
+                    ))
+                    : []);
             $catalogSummary = $this->contextService->getCatalogSummary();
             $userProgress = $this->contextService->getUserLearningProgress($user);
 
@@ -58,7 +102,8 @@ class AiChatController extends Controller
                 $user,
                 $relevantCourses,
                 $catalogSummary,
-                $userProgress
+                $userProgress,
+                $relevantDocuments
             );
 
             $messages = [
@@ -86,7 +131,7 @@ class AiChatController extends Controller
                 // Nếu người dùng chỉ chào hỏi mà model AI phản hồi nhầm câu từ chối, tự động chuyển về câu chào thân thiện
                 if ($this->contextService->isGreetingOrCasual($userMessage) && trim($content) === AiGuardrailService::REFUSAL_MESSAGE) {
                     $userName = $user ? " **{$user->name}**" : '';
-                    $content = "Xin chào{$userName}! Tôi là Trợ lý AI Cố vấn Học tập của **Ctrl C+V LMS**.\n\nBạn cần tìm khóa học, tư vấn lộ trình hay giải đáp thắc mắc nào trên hệ thống không?";
+                    $content = "Xin chào{$userName}! Tôi là Trợ lý AI Cố vấn Học tập của **Ctrl C+V LMS**.\n\nBạn cần tìm khóa học, tra cứu Kho tài liệu, Minigame, Random hay thông tin nào trên hệ thống không?";
                 }
 
                 // Nếu người dùng hỏi nghiệp vụ giảng viên nhưng model AI chưa nêu rõ bước Profile góc phải -> GV
@@ -127,13 +172,25 @@ class AiChatController extends Controller
                     }
                 }
 
+                $enrollmentOffer = $this->buildSingleCourseEnrollmentOffer($userMessage, $relevantCourses, $content, $user);
+
+                // Bảo vệ chống AI tự bịa thông báo "đăng ký thành công" khi backend chưa thực sự ghi danh
+                $offerAscii = Str::ascii(mb_strtolower($enrollmentOffer['message'], 'UTF-8'));
+                if (str_contains($offerAscii, 'dang ky thanh cong') && ! $this->contextService->isHowToEnrollInquiry($userMessage)) {
+                    $enrollmentOffer['message'] = 'Để đăng ký một khóa học, bạn vui lòng cho tôi biết tên khóa học cụ thể bạn muốn học hoặc nhấn nút **"Có, đăng ký ngay"** dưới thẻ khóa học nhé!';
+                    $enrollmentOffer['pending_enrollment'] = null;
+                    $enrollmentOffer['action_buttons'] = [];
+                }
+
                 return response()->json([
                     'success' => true,
-                    'message' => $content,
+                    'message' => $enrollmentOffer['message'],
                     'source' => $aiResponse['provider_id'] ?? 'ai_provider',
                     'model' => $aiResponse['model'],
                     'provider' => $aiResponse['provider'] ?? 'AI Provider',
                     'relevant_courses' => $relevantCourses,
+                    'pending_enrollment' => $enrollmentOffer['pending_enrollment'],
+                    'action_buttons' => $enrollmentOffer['action_buttons'],
                     'suggested_chips' => $this->generateSuggestedChips($userMessage, $user),
                 ]);
             }
@@ -149,13 +206,20 @@ class AiChatController extends Controller
                 $userProgress
             );
 
+            $allowOffer = ($fallback['intent'] ?? '') === 'search';
+            $enrollmentOffer = $allowOffer
+                ? $this->buildSingleCourseEnrollmentOffer($userMessage, $relevantCourses, $fallback['message'], $user)
+                : ['message' => $fallback['message'], 'pending_enrollment' => null, 'action_buttons' => []];
+
             return response()->json([
                 'success' => true,
-                'message' => $fallback['message'],
+                'message' => $enrollmentOffer['message'],
                 'source' => 'smart_fallback',
                 'intent' => $fallback['intent'],
                 'model' => 'Ctrl C+V LMS Intelligence',
                 'relevant_courses' => $relevantCourses,
+                'pending_enrollment' => $enrollmentOffer['pending_enrollment'],
+                'action_buttons' => $enrollmentOffer['action_buttons'],
                 'suggested_chips' => $fallback['suggested_chips'],
                 'offline_notice' => 'Đã kích hoạt cơ chế tra cứu dữ liệu nội bộ (Máy chủ AI tạm thời gián đoạn).',
             ]);
@@ -169,6 +233,8 @@ class AiChatController extends Controller
                 'message' => 'Hệ thống đang tạm thời xử lý dữ liệu. Bạn có thể xem danh sách khóa học tại [Tất cả khóa học]('.route('courses.index').') hoặc thử lại sau ít giây nhé!',
                 'source' => 'safety_fallback',
                 'relevant_courses' => [],
+                'pending_enrollment' => null,
+                'action_buttons' => [],
                 'suggested_chips' => ['Tất cả khóa học', 'Lộ trình học'],
             ]);
         }
@@ -195,6 +261,413 @@ class AiChatController extends Controller
                 'paid_courses' => $catalog['paid_courses_count'],
             ],
         ]);
+    }
+
+    /**
+     * Xác định ID khóa học đang chờ xác nhận đăng ký từ request hoặc từ lịch sử hội thoại gần nhất.
+     *
+     * @param  array<int, array<string, mixed>>  $history
+     */
+    protected function resolvePendingCourseId(?int $explicitCourseId, array $history): ?int
+    {
+        if ($explicitCourseId !== null && $explicitCourseId > 0) {
+            return Course::where('status', 'approved')->where('id', $explicitCourseId)->exists()
+                ? $explicitCourseId
+                : null;
+        }
+
+        // Tìm tin nhắn cuối cùng của trợ lý (ngay trước lượt nhắn hiện tại)
+        for ($i = count($history) - 1; $i >= 0; $i--) {
+            $turn = $history[$i];
+            if (($turn['role'] ?? '') !== 'assistant') {
+                continue;
+            }
+
+            $content = (string) ($turn['content'] ?? '');
+            if (! $this->hasEnrollmentOfferQuestion($content)) {
+                return null;
+            }
+
+            // 1. Kiểm tra link hoặc tên khóa học ngay trong tin nhắn đề nghị đăng ký
+            $course = $this->findCourseMentionedInText($content);
+            if ($course) {
+                return $course->id;
+            }
+
+            // 2. Nếu tin nhắn đề nghị dùng đại từ ("khóa học này"), dò ngược tối đa 4 lượt gần nhất để lấy khóa học
+            $checked = 0;
+            for ($j = $i - 1; $j >= 0 && $checked < 4; $j--) {
+                $checked++;
+                $prevContent = (string) ($history[$j]['content'] ?? '');
+                $prevCourse = $this->findCourseMentionedInText($prevContent);
+                if ($prevCourse) {
+                    return $prevCourse->id;
+                }
+            }
+
+            return null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Kiểm tra một đoạn văn bản có đang hỏi xác nhận đăng ký khóa học hay không (bỏ qua Markdown như **đăng ký**).
+     */
+    protected function hasEnrollmentOfferQuestion(string $content): bool
+    {
+        $plain = str_replace(['**', '*', '`', '_'], '', $content);
+        $ascii = Str::ascii(mb_strtolower($plain, 'UTF-8'));
+
+        return (bool) (
+            preg_match('/(dang ky|mua|tham gia).{0,55}(khong|ko)\s*\?/i', $ascii)
+            || preg_match('/(muon|co muon|san sang).{0,45}(dang ky|mua)\b/i', $ascii)
+        );
+    }
+
+    /**
+     * Trích xuất đúng khóa học đã duyệt được nhắc tới qua URL (/khoa-hoc/slug, /courses/id) hoặc tên khóa học trong văn bản.
+     */
+    protected function findCourseMentionedInText(string $text): ?Course
+    {
+        if (preg_match('/\/khoa-hoc\/([a-zA-Z0-9\-_]+)/', $text, $matches)) {
+            $course = Course::where('status', 'approved')->where('slug', $matches[1])->first();
+            if ($course) {
+                return $course;
+            }
+        }
+
+        if (preg_match('/\/courses\/(\d+)/', $text, $matches)) {
+            $course = Course::where('status', 'approved')->where('id', (int) $matches[1])->first();
+            if ($course) {
+                return $course;
+            }
+        }
+
+        $plainAscii = Str::ascii(mb_strtolower(str_replace(['**', '*', '`', '_'], '', $text), 'UTF-8'));
+        $courses = Course::where('status', 'approved')->select('id', 'title', 'slug', 'price')->get()
+            ->sortByDesc(fn (Course $c) => strlen($c->title));
+
+        foreach ($courses as $course) {
+            $titleAscii = Str::ascii(mb_strtolower($course->title, 'UTF-8'));
+            if (strlen($titleAscii) >= 6 && str_contains($plainAscii, $titleAscii)) {
+                return $course;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Kiểm tra tin nhắn có phải là xác nhận đồng ý đăng ký ("ok", "có", "đồng ý", "yes", "có, đăng ký giúp tôi"...) không.
+     */
+    protected function isEnrollmentConfirmation(string $message): bool
+    {
+        $ascii = trim(Str::ascii(mb_strtolower($message, 'UTF-8')));
+
+        return (bool) preg_match(
+            '/^(ok+|okie|oke|okay|co|co\s+a|co\s+nhe|dong\s+y|duoc|chot|yes|yep|yeah|u|uh|uhm|vang|da|dang\s+ky\s+ngay|dang\s+ky\s+di|dang\s+ky\s+luon|dang\s+ky\s+giup\s+toi|co[\s,]+dang\s+ky.*|ok[\s,]+dang\s+ky.*)$/i',
+            $ascii
+        );
+    }
+
+    /**
+     * Kiểm tra tin nhắn có phải là từ chối đăng ký ("không", "thôi", "để sau", "hủy", "no"...) không.
+     */
+    protected function isEnrollmentDecline(string $message): bool
+    {
+        $ascii = trim(Str::ascii(mb_strtolower($message, 'UTF-8')));
+
+        return (bool) preg_match(
+            '/^(khong|ko|thoi|huy|de\s+sau|no|nope|khong[\s,]+cam\s+on|khong[\s,]+de\s+sau.*)$/i',
+            $ascii
+        );
+    }
+
+    /**
+     * Gắn câu hỏi xác nhận đăng ký và 2 nút lựa chọn khi người dùng hỏi đúng 1 khóa học cụ thể.
+     *
+     * @param  array<int, array<string, mixed>>  $relevantCourses
+     * @return array{
+     *     message: string,
+     *     pending_enrollment: ?array<string, mixed>,
+     *     action_buttons: array<int, array<string, mixed>>
+     * }
+     */
+    protected function buildSingleCourseEnrollmentOffer(string $userMessage, array $relevantCourses, string $content, ?User $user = null): array
+    {
+        if ($this->contextService->isHeartbreakOrVenting($userMessage)
+            || $this->contextService->isGreetingOrCasual($userMessage)
+            || $this->contextService->isTeacherInquiry($userMessage)) {
+            return [
+                'message' => $content,
+                'pending_enrollment' => null,
+                'action_buttons' => [],
+            ];
+        }
+
+        $course = count($relevantCourses) === 1 ? $relevantCourses[0] : null;
+
+        // Fallback an toàn: nếu AI tự đề nghị đăng ký 1 khóa cụ thể trong câu trả lời, tự động gắn 2 nút xác nhận và pending_enrollment
+        if ($course === null && $this->hasEnrollmentOfferQuestion($content)) {
+            $detected = $this->findCourseMentionedInText($content);
+            if ($detected) {
+                $firstLesson = $detected->lessons()->orderBy('order_number')->first();
+                $course = [
+                    'id' => $detected->id,
+                    'title' => $detected->title,
+                    'url' => $detected->url,
+                    'price' => (int) $detected->price,
+                    'formatted_price' => $detected->formatted_price,
+                    'is_free' => (bool) $detected->is_free,
+                    'is_enrolled' => $user
+                        ? Enrollment::where('student_id', $user->id)->where('course_id', $detected->id)->exists()
+                        : false,
+                    'first_lesson_url' => $firstLesson
+                        ? route('student.lessons.friendly', ['courseId' => $detected->id, 'lessonId' => $firstLesson->id])
+                        : null,
+                ];
+            }
+        }
+
+        if ($course === null) {
+            return [
+                'message' => $content,
+                'pending_enrollment' => null,
+                'action_buttons' => [],
+            ];
+        }
+
+        $contentAscii = Str::ascii(mb_strtolower(str_replace(['**', '*', '`', '_'], '', $content), 'UTF-8'));
+
+        if (! empty($course['is_enrolled'])) {
+            $updatedMessage = $content;
+            if (! str_contains($contentAscii, 'da dang ky')) {
+                $learnUrl = $course['first_lesson_url'] ?: $course['url'];
+                $updatedMessage .= "\n\nBạn **đã đăng ký** khóa học này rồi! Bạn có thể [Vào học ngay]({$learnUrl}).";
+            }
+
+            return [
+                'message' => $updatedMessage,
+                'pending_enrollment' => null,
+                'action_buttons' => [],
+            ];
+        }
+
+        $updatedMessage = $content;
+        if (! $this->hasEnrollmentOfferQuestion($content)) {
+            $priceText = $course['formatted_price'] ?? 'Miễn phí';
+            $updatedMessage .= "\n\nBạn có muốn tôi giúp đăng ký khóa học **{$course['title']}** ({$priceText}) này không?";
+        }
+
+        return [
+            'message' => $updatedMessage,
+            'pending_enrollment' => [
+                'course_id' => $course['id'],
+                'course_title' => $course['title'],
+                'course_url' => $course['url'],
+                'price' => $course['price'],
+                'formatted_price' => $course['formatted_price'],
+                'is_free' => $course['is_free'],
+            ],
+            'action_buttons' => [
+                [
+                    'type' => 'enroll_confirm',
+                    'label' => 'Có, đăng ký ngay',
+                    'course_id' => $course['id'],
+                ],
+                [
+                    'type' => 'enroll_decline',
+                    'label' => 'Không, để sau',
+                    'course_id' => $course['id'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Thực hiện đăng ký (hoặc mua bằng số dư ví) khóa học trực tiếp cho người dùng từ AI Chatbox.
+     *
+     * @return array<string, mixed>
+     */
+    protected function executeCourseEnrollment(?User $user, int $courseId): array
+    {
+        $course = Course::where('id', $courseId)
+            ->where('status', 'approved')
+            ->with(['lessons' => fn ($q) => $q->orderBy('order_number')])
+            ->first();
+
+        if (! $course) {
+            return [
+                'success' => true,
+                'message' => 'Xin lỗi, khóa học bạn chọn hiện không khả dụng hoặc chưa được duyệt. Bạn có thể tìm khóa học khác tại [Tất cả khóa học]('.route('courses.index').').',
+                'source' => 'smart_fallback',
+                'intent' => 'enrollment_result',
+                'relevant_courses' => [],
+                'pending_enrollment' => null,
+                'action_buttons' => [],
+                'suggested_chips' => ['Lập trình Web', 'Khóa học miễn phí'],
+            ];
+        }
+
+        if (! $user) {
+            $loginUrl = route('login');
+            $registerUrl = route('register');
+
+            return [
+                'success' => true,
+                'message' => "Để tôi giúp bạn đăng ký khóa học **[{$course->title}]({$course->url})**, bạn vui lòng [Đăng nhập]({$loginUrl}) hoặc [Đăng ký tài khoản]({$registerUrl}) trước nhé. Sau khi đăng nhập xong, bạn nhắn lại để tôi thực hiện đăng ký ngay cho bạn!",
+                'source' => 'smart_fallback',
+                'intent' => 'enrollment_requires_auth',
+                'relevant_courses' => [],
+                'pending_enrollment' => null,
+                'action_buttons' => [],
+                'suggested_chips' => ['Lập trình Web', 'Kho tài liệu'],
+            ];
+        }
+
+        $firstLesson = $course->lessons->first();
+        $learnUrl = $firstLesson
+            ? route('student.lessons.friendly', ['courseId' => $course->id, 'lessonId' => $firstLesson->id])
+            : $course->url;
+
+        $alreadyEnrolled = Enrollment::where('student_id', $user->id)
+            ->where('course_id', $course->id)
+            ->exists();
+
+        if ($alreadyEnrolled) {
+            return [
+                'success' => true,
+                'message' => "Bạn **đã đăng ký** khóa học [{$course->title}]({$course->url}) trước đó rồi! Bạn có thể [Vào học ngay]({$learnUrl}) nhé.",
+                'source' => 'smart_fallback',
+                'intent' => 'enrollment_result',
+                'relevant_courses' => [],
+                'pending_enrollment' => null,
+                'action_buttons' => [],
+                'suggested_chips' => ['Khóa học của tôi', 'Bài kiểm tra trắc nghiệm'],
+            ];
+        }
+
+        if ($course->price > 0) {
+            $result = DB::transaction(function () use ($user, $course) {
+                /** @var User $lockedUser */
+                $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
+
+                $existsInTx = Enrollment::where('student_id', $lockedUser->id)
+                    ->where('course_id', $course->id)
+                    ->exists();
+
+                if ($existsInTx) {
+                    return ['status' => 'already_enrolled'];
+                }
+
+                $currentBalance = (int) ($lockedUser->balance ?? 0);
+                if ($currentBalance < $course->price) {
+                    return [
+                        'status' => 'insufficient_balance',
+                        'current_balance' => $currentBalance,
+                        'shortage' => $course->price - $currentBalance,
+                    ];
+                }
+
+                $lockedUser->decrement('balance', $course->price);
+                $balanceAfter = (int) $lockedUser->fresh()->balance;
+
+                WalletTransaction::create([
+                    'user_id' => $lockedUser->id,
+                    'code' => 'BUY'.$lockedUser->id.strtoupper(Str::random(4)),
+                    'type' => 'course_purchase',
+                    'amount' => $course->price,
+                    'balance_before' => $currentBalance,
+                    'balance_after' => $balanceAfter,
+                    'status' => 'completed',
+                    'description' => "Mua khóa học: {$course->title}",
+                    'reference_id' => $course->id,
+                    'payment_method' => 'wallet',
+                ]);
+
+                Enrollment::updateOrCreate(
+                    [
+                        'student_id' => $lockedUser->id,
+                        'course_id' => $course->id,
+                    ],
+                    [
+                        'price_paid' => $course->price,
+                    ]
+                );
+
+                return [
+                    'status' => 'enrolled',
+                    'balance_after' => $balanceAfter,
+                ];
+            });
+
+            if ($result['status'] === 'already_enrolled') {
+                return [
+                    'success' => true,
+                    'message' => "Bạn **đã đăng ký** khóa học [{$course->title}]({$course->url}) trước đó rồi! [Vào học ngay]({$learnUrl}).",
+                    'source' => 'smart_fallback',
+                    'intent' => 'enrollment_result',
+                    'relevant_courses' => [],
+                    'pending_enrollment' => null,
+                    'action_buttons' => [],
+                    'suggested_chips' => ['Khóa học của tôi', 'Kho tài liệu'],
+                ];
+            }
+
+            if ($result['status'] === 'insufficient_balance') {
+                $walletUrl = route('wallet.deposit');
+                $curFormatted = number_format($result['current_balance'], 0, ',', '.').' đ';
+                $shortFormatted = number_format($result['shortage'], 0, ',', '.').' đ';
+
+                return [
+                    'success' => true,
+                    'message' => "Số dư ví hiện tại của bạn (**{$curFormatted}**) chưa đủ để mua khóa học [{$course->title}]({$course->url}) (**{$course->formatted_price}**, còn thiếu **{$shortFormatted}**).\n\nBạn hãy nạp thêm tiền tại [Ví tiền & Nạp tiền VietQR]({$walletUrl}) rồi quay lại nhắn tôi xác nhận đăng ký nhé!",
+                    'source' => 'smart_fallback',
+                    'intent' => 'enrollment_insufficient_balance',
+                    'relevant_courses' => [],
+                    'pending_enrollment' => null,
+                    'action_buttons' => [],
+                    'suggested_chips' => ['Ví tiền VietQR', 'Khóa học miễn phí'],
+                ];
+            }
+
+            $balanceAfterFormatted = number_format($result['balance_after'], 0, ',', '.').' đ';
+
+            return [
+                'success' => true,
+                'message' => "Đăng ký và thanh toán khóa học **[{$course->title}]({$course->url})** thành công! Đã trừ **{$course->formatted_price}** từ ví của bạn (số dư còn lại: **{$balanceAfterFormatted}**).\n\nBắt đầu học ngay tại: [Vào học bài đầu tiên]({$learnUrl})",
+                'source' => 'smart_fallback',
+                'intent' => 'enrollment_success',
+                'enrolled_course_id' => $course->id,
+                'relevant_courses' => [],
+                'pending_enrollment' => null,
+                'action_buttons' => [],
+                'suggested_chips' => ['Khóa học của tôi', 'Kho tài liệu', 'Luyện thi trắc nghiệm'],
+            ];
+        }
+
+        Enrollment::updateOrCreate(
+            [
+                'student_id' => $user->id,
+                'course_id' => $course->id,
+            ],
+            [
+                'price_paid' => 0,
+            ]
+        );
+
+        return [
+            'success' => true,
+            'message' => "Đã đăng ký khóa học miễn phí **[{$course->title}]({$course->url})** thành công cho bạn!\n\nChúc bạn học tập hiệu quả. Bắt đầu ngay tại: [Vào học bài đầu tiên]({$learnUrl})",
+            'source' => 'smart_fallback',
+            'intent' => 'enrollment_success',
+            'enrolled_course_id' => $course->id,
+            'relevant_courses' => [],
+            'pending_enrollment' => null,
+            'action_buttons' => [],
+            'suggested_chips' => ['Khóa học của tôi', 'Kho tài liệu', 'Luyện thi trắc nghiệm'],
+        ];
     }
 
     /**
@@ -260,6 +733,31 @@ class AiChatController extends Controller
             ];
         }
 
+        if ($this->contextService->isDocumentInquiry($query)) {
+            return [
+                'Tài liệu Python',
+                'Tài liệu JavaScript',
+                'Lập trình Web',
+                'Random Gọi Tên',
+            ];
+        }
+
+        if ($this->contextService->isRandomPickerInquiry($query)) {
+            return [
+                'Minigame Gold Quest',
+                'Kho tài liệu',
+                'Lập trình Web',
+            ];
+        }
+
+        if ($this->contextService->isWalletInquiry($query)) {
+            return [
+                'Khóa học của tôi',
+                'Khóa học miễn phí',
+                'Kho tài liệu',
+            ];
+        }
+
         if ($this->contextService->isGeneralCatalogInquiry($query)) {
             return [
                 'Lập trình Web',
@@ -273,7 +771,7 @@ class AiChatController extends Controller
             return [
                 'Lộ trình học',
                 'Khóa học miễn phí',
-                'Luyện thi trắc nghiệm',
+                'Kho tài liệu',
             ];
         }
 
@@ -287,8 +785,9 @@ class AiChatController extends Controller
 
         return [
             'Lập trình Web',
-            'Lộ trình học',
-            'Khóa học của tôi',
+            'Kho tài liệu',
+            'Minigame Gold Quest',
+            'Random Gọi Tên',
         ];
     }
 }

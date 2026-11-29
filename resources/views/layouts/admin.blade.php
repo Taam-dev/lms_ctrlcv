@@ -77,6 +77,12 @@
                     'badgeWarn' => ($pendingQuizzesCount ?? 0) > 0,
                 ],
                 [
+                    'label' => 'Kho tài liệu',
+                    'href' => route('admin.documents.index'),
+                    'active' => request()->routeIs('admin.documents.*'),
+                    'badge' => ($totalDocumentsCount ?? \App\Models\Document::count()) ? (string) ($totalDocumentsCount ?? \App\Models\Document::count()) : null,
+                ],
+                [
                     'label' => 'Kết quả học viên',
                     'href' => route('admin.dashboard', ['tab' => 'attempts']),
                     'active' => ($onDashboard && $tab === 'attempts') || request()->routeIs('admin.quizzes.results*'),

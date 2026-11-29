@@ -111,7 +111,7 @@
              nickname: '{{ Auth::check() ? Auth::user()->name : '' }}',
              isShaking: false,
              activeTab: '{{ (Auth::check() && Auth::user()->canManageMinigames()) ? 'hub' : 'play' }}',
-             selectedBlook: 'king',
+             selectedBlook: 'avatar-1',
              hostModalOpen: false,
              jsonModalOpen: false,
              selectedDuration: '5',
@@ -156,12 +156,7 @@
                             </svg>
                         </div>
                         <div>
-                            <div class="flex items-center gap-2">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-pink-500/20 text-pink-400 border border-pink-500/30">
-                                    {{ Auth::user()->role_label }}
-                                </span>
-                                <h2 class="font-extrabold mg-text-white text-base sm:text-lg">Khu Vực Quản Lý Giảng Viên</h2>
-                            </div>
+                            <h2 class="font-extrabold mg-text-white text-base sm:text-lg">Khu Vực Quản Lý</h2>
                             <p class="text-xs mg-text-subtitle font-normal mt-0.5">Chuyển đổi linh hoạt giữa giao diện Tham gia và Quản lý phòng minigame</p>
                         </div>
                     </div>
@@ -204,11 +199,6 @@
 
                     <!-- Hero Left: Gamified Title & Persona Selector -->
                     <div class="lg:col-span-7 space-y-4 text-center lg:text-left">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-400 text-xs font-semibold">
-                            <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
-                            <span>Chế độ Gold Quest &bull; Đấu Trí Mở Rương</span>
-                        </div>
-
                         <div class="space-y-2.5">
                             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black mg-text-white leading-tight tracking-tight">
                                 Đại Chiến <span class="mg-text-pink">Mở Rương</span><br class="hidden sm:inline">
@@ -221,67 +211,54 @@
 
                         <!-- Mascot (Blook) Character Selector -->
                         <div class="p-3.5 mg-card-inner rounded-xl inline-block w-full sm:w-auto text-left">
-                            <div class="flex items-center justify-between sm:justify-start gap-3 mb-2.5">
-                                <span class="text-xs font-bold uppercase tracking-wider mg-text-subtitle">Chọn Linh Vật (Blook):</span>
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-pink-500/15 text-pink-400 border border-pink-500/30"
-                                      x-text="selectedBlook === 'king' ? 'Vua Vàng' : (selectedBlook === 'pirate' ? 'Hải Tặc' : (selectedBlook === 'wizard' ? 'Phù Thủy' : (selectedBlook === 'astro' ? 'Phi Hành Gia' : 'Cáo Tinh Nghịch')))">
-                                </span>
+                            <div class="mb-2.5">
+                                <span class="text-xs font-bold uppercase tracking-wider mg-text-subtitle">Chọn ảnh đại diện:</span>
                             </div>
 
-                            <div class="flex items-center gap-2 justify-center sm:justify-start">
-                                <!-- Blook 1: King -->
+                            <div class="flex items-center gap-2.5 justify-center sm:justify-start">
+                                <!-- Avatar 1: Mèo thè lưỡi -->
                                 <button type="button"
-                                        @click="selectedBlook = 'king'"
-                                        :class="selectedBlook === 'king' ? 'border-pink-500 bg-pink-500/20 text-white ring-2 ring-pink-500/40 shadow-[0_0_12px_rgba(236,72,153,0.35)]' : 'border-white/10 bg-[#141417] text-zinc-400 hover:text-white hover:border-white/30'"
-                                        class="w-10 h-10 rounded-xl border flex items-center justify-center transition"
-                                        title="King Blook">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l4 6 5-7 5 7 4-6v10H3V8z" />
-                                    </svg>
+                                        @click="selectedBlook = 'avatar-1'"
+                                        :class="selectedBlook === 'avatar-1' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
+                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
+                                        title="Mèo thè lưỡi">
+                                    <img src="{{ asset('images/avatars/avatar-1.jpg') }}" alt="Mèo thè lưỡi" class="w-full h-full object-cover rounded-[10px]">
                                 </button>
 
-                                <!-- Blook 2: Pirate -->
+                                <!-- Avatar 2: Chó liếc mắt -->
                                 <button type="button"
-                                        @click="selectedBlook = 'pirate'"
-                                        :class="selectedBlook === 'pirate' ? 'border-pink-500 bg-pink-500/20 text-white ring-2 ring-pink-500/40 shadow-[0_0_12px_rgba(236,72,153,0.35)]' : 'border-white/10 bg-[#141417] text-zinc-400 hover:text-white hover:border-white/30'"
-                                        class="w-10 h-10 rounded-xl border flex items-center justify-center transition"
-                                        title="Pirate Blook">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a5 5 0 00-5 5c0 2.21 1.43 4.09 3.42 4.75A7.002 7.002 0 004 18v1a1 1 0 001 1h14a1 1 0 001-1v-1a7.002 7.002 0 00-6.42-6.25C15.57 11.09 17 9.21 17 7a5 5 0 00-5-5zM9 7a3 3 0 116 0 3 3 0 01-6 0z" />
-                                    </svg>
+                                        @click="selectedBlook = 'avatar-2'"
+                                        :class="selectedBlook === 'avatar-2' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
+                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
+                                        title="Chó liếc mắt">
+                                    <img src="{{ asset('images/avatars/avatar-2.jpg') }}" alt="Chó liếc mắt" class="w-full h-full object-cover rounded-[10px]">
                                 </button>
 
-                                <!-- Blook 3: Wizard -->
+                                <!-- Avatar 3: Hamster mít ướt -->
                                 <button type="button"
-                                        @click="selectedBlook = 'wizard'"
-                                        :class="selectedBlook === 'wizard' ? 'border-pink-500 bg-pink-500/20 text-white ring-2 ring-pink-500/40 shadow-[0_0_12px_rgba(236,72,153,0.35)]' : 'border-white/10 bg-[#141417] text-zinc-400 hover:text-white hover:border-white/30'"
-                                        class="w-10 h-10 rounded-xl border flex items-center justify-center transition"
-                                        title="Wizard Blook">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                                    </svg>
+                                        @click="selectedBlook = 'avatar-3'"
+                                        :class="selectedBlook === 'avatar-3' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
+                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
+                                        title="Hamster mít ướt">
+                                    <img src="{{ asset('images/avatars/avatar-3.jpg') }}" alt="Hamster mít ướt" class="w-full h-full object-cover rounded-[10px]">
                                 </button>
 
-                                <!-- Blook 4: Astro -->
+                                <!-- Avatar 4: Husky cười ngáo -->
                                 <button type="button"
-                                        @click="selectedBlook = 'astro'"
-                                        :class="selectedBlook === 'astro' ? 'border-pink-500 bg-pink-500/20 text-white ring-2 ring-pink-500/40 shadow-[0_0_12px_rgba(236,72,153,0.35)]' : 'border-white/10 bg-[#141417] text-zinc-400 hover:text-white hover:border-white/30'"
-                                        class="w-10 h-10 rounded-xl border flex items-center justify-center transition"
-                                        title="Astro Blook">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                    </svg>
+                                        @click="selectedBlook = 'avatar-4'"
+                                        :class="selectedBlook === 'avatar-4' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
+                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
+                                        title="Husky cười ngáo">
+                                    <img src="{{ asset('images/avatars/avatar-4.jpg') }}" alt="Husky cười ngáo" class="w-full h-full object-cover rounded-[10px]">
                                 </button>
 
-                                <!-- Blook 5: Fox -->
+                                <!-- Avatar 5: Chim béo tròn xoe -->
                                 <button type="button"
-                                        @click="selectedBlook = 'fox'"
-                                        :class="selectedBlook === 'fox' ? 'border-pink-500 bg-pink-500/20 text-white ring-2 ring-pink-500/40 shadow-[0_0_12px_rgba(236,72,153,0.35)]' : 'border-white/10 bg-[#141417] text-zinc-400 hover:text-white hover:border-white/30'"
-                                        class="w-10 h-10 rounded-xl border flex items-center justify-center transition"
-                                        title="Fox Blook">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                    </svg>
+                                        @click="selectedBlook = 'avatar-5'"
+                                        :class="selectedBlook === 'avatar-5' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
+                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
+                                        title="Chim béo tròn xoe">
+                                    <img src="{{ asset('images/avatars/avatar-5.jpg') }}" alt="Chim béo tròn xoe" class="w-full h-full object-cover rounded-[10px]">
                                 </button>
                             </div>
                         </div>
@@ -305,10 +282,6 @@
                                         <p class="text-xs mg-text-subtitle">Nhập mã PIN 6 số do Giảng viên cung cấp</p>
                                     </div>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                    LIVE
-                                </span>
                             </div>
 
                             <!-- Join Form -->
@@ -401,9 +374,6 @@
                                                 <div class="text-xs font-bold mg-text-white truncate max-w-[170px] sm:max-w-[200px]">{{ Auth::user()->name }}</div>
                                             </div>
                                         </div>
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                                            Sẵn Sàng
-                                        </span>
                                     </div>
                                 @endauth
 
@@ -723,10 +693,26 @@
                                 @foreach($hostedRooms as $room)
                                     <div class="p-4 rounded-xl mg-card-secondary space-y-3">
                                         <div class="flex items-center justify-between">
-                                            <span class="text-xs font-bold uppercase tracking-wider mg-text-subtitle">MÃ PIN:</span>
-                                            <span class="font-mono text-lg font-bold mg-text-white tracking-wider mg-card-inner px-2.5 py-0.5 rounded-lg">
-                                                {{ $room->pin_code }}
-                                            </span>
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-xs font-bold uppercase tracking-wider mg-text-subtitle">MÃ PIN:</span>
+                                                <span class="font-mono text-lg font-bold mg-text-white tracking-wider mg-card-inner px-2.5 py-0.5 rounded-lg">
+                                                    {{ $room->pin_code }}
+                                                </span>
+                                            </div>
+
+                                            <form action="{{ route('minigame.rooms.destroy', $room->pin_code) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa phòng đấu PIN: {{ $room->pin_code }} này không?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="w-7 h-7 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 flex items-center justify-center transition cursor-pointer"
+                                                        title="Xóa phòng đấu">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                </button>
+                                            </form>
                                         </div>
 
                                         <div>
@@ -773,147 +759,122 @@
             @endif
 
             <!-- ============================================================== -->
-            <!-- 4. UPGRADED "GOLD QUEST RULES" MINI ROADMAP                    -->
+            <!-- 4. HƯỚNG DẪN LUẬT CHƠI (NGẮN GỌN & DỄ HIỂU)                    -->
             <!-- ============================================================== -->
-            <div class="pt-4 space-y-6">
-                <div class="text-center space-y-2 max-w-2xl mx-auto">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pink-500/15 text-pink-400 border border-pink-500/30 text-xs font-semibold">
-                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                        </svg>
-                        <span>Luật Chơi Chuẩn Blooket</span>
-                    </div>
-                    <h3 class="text-2xl sm:text-3xl font-black mg-text-white">
-                        Luật Chơi Chế Độ <span class="mg-text-pink">Gold Quest</span> Cực Cuốn
+            <div class="pt-6 space-y-5">
+                <div class="text-center max-w-xl mx-auto">
+                    <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight">
+                        Cách Chơi
                     </h3>
-                    <p class="text-xs sm:text-sm mg-text-subtitle font-normal">
-                        Hành trình 4 chặng đua đầy kịch tính từ lúc gõ bàn phím đến giây phút nâng cúp vinh quang!
-                    </p>
                 </div>
 
-                <!-- 4 Steps Interactive Mini Roadmap -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- 4 Steps Interactive Flow -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
-                    <!-- Step 1: Solo Answering -->
-                    <div class="mg-card-primary rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 group shadow-md hover:border-white/20">
-                        <div class="space-y-4">
+                    <!-- Step 1: Question -->
+                    <div class="bg-[#141417] border border-white/10 hover:border-pink-500/30 rounded-2xl p-5 flex flex-col justify-between transition group shadow-sm">
+                        <div class="space-y-3">
                             <div class="flex items-center justify-between">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/10 text-zinc-300 border border-white/15">
-                                    CHẶNG 1
+                                <span class="w-7 h-7 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-400 font-black text-xs flex items-center justify-center">
+                                    1
                                 </span>
-                                <span class="text-xs text-zinc-500 font-mono font-bold">01</span>
+                                <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-pink-400 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
                             </div>
-
-                            <div class="w-12 h-12 mx-auto rounded-xl mg-card-inner flex items-center justify-center text-white group-hover:border-pink-500/40 transition">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-
-                            <div class="text-center space-y-1.5">
-                                <h4 class="font-bold mg-text-white text-base">Trả Lời Độc Lập</h4>
-                                <p class="text-xs mg-text-subtitle leading-relaxed">
-                                    Mỗi học viên trả lời câu hỏi theo tốc độ riêng. Trả lời đúng nhận lượt mở rương; trả lời sai bị phạt đóng băng 3 giây để ôn tập đáp án đúng.
+                            <div>
+                                <h4 class="font-bold text-white text-sm">Trả lời câu hỏi</h4>
+                                <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                                    Chọn đúng để nhận lượt mở rương. Nếu chọn sai sẽ bị tạm dừng 3 giây.
                                 </p>
                             </div>
                         </div>
-
-                        <div class="pt-4 mt-3 border-t border-white/10 text-center">
-                            <span class="text-[11px] font-bold mg-text-pink uppercase tracking-wider">
-                                Tự Chủ Tốc Độ &bull; Không Chờ Đợi
+                        <div class="pt-3 mt-3 border-t border-white/5">
+                            <span class="inline-flex items-center text-[11px] font-semibold text-pink-400 bg-pink-500/10 px-2 py-0.5 rounded-md">
+                                +1 Lượt mở rương
                             </span>
                         </div>
                     </div>
 
-                    <!-- Step 2: Treasure Chests -->
-                    <div class="mg-card-primary rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 group shadow-md hover:border-white/20">
-                        <div class="space-y-4">
+                    <!-- Step 2: Chests -->
+                    <div class="bg-[#141417] border border-white/10 hover:border-amber-500/30 rounded-2xl p-5 flex flex-col justify-between transition group shadow-sm">
+                        <div class="space-y-3">
                             <div class="flex items-center justify-between">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/10 text-zinc-300 border border-white/15">
-                                    CHẶNG 2
+                                <span class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 font-black text-xs flex items-center justify-center">
+                                    2
                                 </span>
-                                <span class="text-xs text-zinc-500 font-mono font-bold">02</span>
+                                <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-amber-400 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                                    </svg>
+                                </div>
                             </div>
-
-                            <div class="w-12 h-12 mx-auto rounded-xl mg-card-inner flex items-center justify-center text-white group-hover:border-pink-500/40 transition">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                                </svg>
-                            </div>
-
-                            <div class="text-center space-y-1.5">
-                                <h4 class="font-bold mg-text-white text-base">Mở Rương Kho Báu</h4>
-                                <p class="text-xs mg-text-subtitle leading-relaxed">
-                                    Trả lời đúng sẽ mở ra 3 rương thần bí chứa vàng ngẫu nhiên (+50 đến +300 vàng) hoặc x2, x3 số vàng hiện có... hoặc rương rỗng bất ngờ!
+                            <div>
+                                <h4 class="font-bold text-white text-sm">Chọn 1 trong 3 rương</h4>
+                                <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                                    Mở rương nhận vàng ngẫu nhiên (+50 đến +300), nhân x2 hoặc rương rỗng.
                                 </p>
                             </div>
                         </div>
-
-                        <div class="pt-4 mt-3 border-t border-white/10 text-center">
-                            <span class="text-[11px] font-bold mg-text-pink uppercase tracking-wider">
-                                Vận May Rương Vàng &bull; Nhân Bội Số
+                        <div class="pt-3 mt-3 border-t border-white/5">
+                            <span class="inline-flex items-center text-[11px] font-semibold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">
+                                Tích lũy vàng & nhân đôi
                             </span>
                         </div>
                     </div>
 
-                    <!-- Step 3: Gold Steal & Swap -->
-                    <div class="mg-card-primary rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 group shadow-md hover:border-white/20">
-                        <div class="space-y-4">
+                    <!-- Step 3: Steal / Swap -->
+                    <div class="bg-[#141417] border border-white/10 hover:border-cyan-500/30 rounded-2xl p-5 flex flex-col justify-between transition group shadow-sm">
+                        <div class="space-y-3">
                             <div class="flex items-center justify-between">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/10 text-zinc-300 border border-white/15">
-                                    CHẶNG 3
+                                <span class="w-7 h-7 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 font-black text-xs flex items-center justify-center">
+                                    3
                                 </span>
-                                <span class="text-xs text-zinc-500 font-mono font-bold">03</span>
+                                <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-cyan-400 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                    </svg>
+                                </div>
                             </div>
-
-                            <div class="w-12 h-12 mx-auto rounded-xl mg-card-inner flex items-center justify-center text-white group-hover:border-pink-500/40 transition">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                                </svg>
-                            </div>
-
-                            <div class="text-center space-y-1.5">
-                                <h4 class="font-bold mg-text-white text-base">Cướp & Hoán Đổi Vàng</h4>
-                                <p class="text-xs mg-text-subtitle leading-relaxed">
-                                    Cướp 20% - 50% vàng từ đối thủ hoặc hoán đổi toàn bộ vàng với người chơi bất kỳ để lật ngược thế cờ chỉ trong 1 giây!
+                            <div>
+                                <h4 class="font-bold text-white text-sm">Cướp & Đổi vàng</h4>
+                                <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                                    Cướp 20% - 50% vàng hoặc đổi toàn bộ số vàng với đối thủ bất kỳ.
                                 </p>
                             </div>
                         </div>
-
-                        <div class="pt-4 mt-3 border-t border-white/10 text-center">
-                            <span class="text-[11px] font-bold mg-text-pink uppercase tracking-wider">
-                                Lật Kèo Ngoạn Mục &bull; Đột Phá
+                        <div class="pt-3 mt-3 border-t border-white/5">
+                            <span class="inline-flex items-center text-[11px] font-semibold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-md">
+                                Lật ngược thế cờ
                             </span>
                         </div>
                     </div>
 
-                    <!-- Step 4: Victory Podium -->
-                    <div class="mg-card-primary rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 group shadow-md hover:border-white/20">
-                        <div class="space-y-4">
+                    <!-- Step 4: Podium -->
+                    <div class="bg-[#141417] border border-white/10 hover:border-emerald-500/30 rounded-2xl p-5 flex flex-col justify-between transition group shadow-sm">
+                        <div class="space-y-3">
                             <div class="flex items-center justify-between">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/10 text-zinc-300 border border-white/15">
-                                    CHẶNG 4
+                                <span class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-black text-xs flex items-center justify-center">
+                                    4
                                 </span>
-                                <span class="text-xs text-zinc-500 font-mono font-bold">04</span>
+                                <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-emerald-400 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                                    </svg>
+                                </div>
                             </div>
-
-                            <div class="w-12 h-12 mx-auto rounded-xl mg-card-inner flex items-center justify-center text-white group-hover:border-pink-500/40 transition">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                                </svg>
-                            </div>
-
-                            <div class="text-center space-y-1.5">
-                                <h4 class="font-bold mg-text-white text-base">Bục Vinh Quang</h4>
-                                <p class="text-xs mg-text-subtitle leading-relaxed">
-                                    Khi hết giờ thi đấu, 3 người chơi có số vàng cao nhất sẽ bước lên bục vinh danh Top 1, 2, 3 cùng bảng tổng kết thành tích toàn lớp.
+                            <div>
+                                <h4 class="font-bold text-white text-sm">Đua Top bảng xếp hạng</h4>
+                                <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                                    Hết thời gian thi đấu, người chơi nhiều vàng nhất sẽ giành chiến thắng.
                                 </p>
                             </div>
                         </div>
-
-                        <div class="pt-4 mt-3 border-t border-white/10 text-center">
-                            <span class="text-[11px] font-bold mg-text-pink uppercase tracking-wider">
-                                Tôn Vinh Nhà Vô Địch &bull; Master
+                        <div class="pt-3 mt-3 border-t border-white/5">
+                            <span class="inline-flex items-center text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">
+                                Vinh danh Top 1 - 3
                             </span>
                         </div>
                     </div>

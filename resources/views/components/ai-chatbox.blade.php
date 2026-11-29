@@ -21,14 +21,14 @@
              x-transition:leave-start="opacity-100 translate-y-0 scale-100"
              x-transition:leave-end="opacity-0 translate-y-2 scale-95"
              @click="toggleChat()"
-             class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 bg-neutral-900 text-white border border-neutral-700 rounded-full shadow-lg text-xs font-semibold select-none cursor-pointer hover:bg-neutral-800 transition">
-            <svg class="w-3.5 h-3.5 text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+             class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 bg-[#dffbff] text-[#155e75] border border-[#a5f3fc] rounded-full shadow-[0_0_16px_rgba(56,189,248,0.4)] text-xs font-bold select-none cursor-pointer hover:bg-[#cff8fe] transition duration-200">
+            <svg class="w-3.5 h-3.5 text-[#0e7490]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
-            <span>Trợ lý AI</span>
+            <span class="font-bold text-[#155e75]">Trợ lý AI</span>
             <button @click.stop="showGreetingBadge = false"
-                    class="ml-1 text-neutral-400 hover:text-white text-xs leading-none"
+                    class="ml-1 text-[#0e7490]/70 hover:text-[#0e7490] text-xs font-bold leading-none cursor-pointer"
                     title="Đóng">&times;</button>
         </div>
 
@@ -36,7 +36,7 @@
         <button type="button"
                 @click="toggleChat()"
                 id="btn-ai-chat-toggle"
-                class="relative flex items-center justify-center w-14 h-14 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white shadow-xl shadow-neutral-950/30 hover:scale-105 active:scale-95 transition-all duration-200 border border-neutral-700 cursor-pointer select-none group"
+                class="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#87d6f2] hover:bg-[#78cef0] shadow-[0_0_22px_rgba(56,189,248,0.65)] hover:shadow-[0_0_28px_rgba(56,189,248,0.9)] hover:scale-105 active:scale-95 transition-all duration-200 border-2 border-white/90 cursor-pointer select-none group"
                 :class="{ 'rotate-90': isOpen }"
                 :aria-expanded="isOpen.toString()"
                 aria-label="Trợ lý AI Ctrl C+V">
@@ -47,15 +47,15 @@
                      alt="Ctrl C+V AI"
                      class="w-full h-full object-contain rounded-full group-hover:scale-105 transition-transform duration-200">
                 <!-- Chấm trạng thái nhỏ gọn -->
-                <span class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 border border-white"></span>
+                <span class="absolute -top-0.5 -right-0.5 flex h-3 w-3">
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-[#4ade80] border-2 border-white shadow-xs"></span>
                 </span>
             </span>
 
             <!-- Icon khi đang Mở: Dấu X đóng -->
-            <span x-show="isOpen" class="relative flex items-center justify-center">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <span x-show="isOpen" class="relative flex items-center justify-center w-10 h-10 rounded-full bg-white text-slate-900 shadow-xs">
+                <svg class="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </span>
         </button>
@@ -69,7 +69,7 @@
          x-transition:leave="transition ease-in duration-200"
          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
          x-transition:leave-end="opacity-0 translate-y-6 scale-95"
-         class="fixed z-[9999] flex flex-col bg-white rounded-2xl border border-slate-300 shadow-2xl shadow-neutral-950/20 overflow-hidden transition-all duration-300"
+         class="fixed z-[9999] flex flex-col bg-white rounded-2xl border border-sky-200/80 shadow-[0_15px_45px_rgba(56,189,248,0.22),0_10px_20px_rgba(0,0,0,0.18)] overflow-hidden transition-all duration-300"
          :class="isExpanded
             ? 'top-4 sm:top-6 bottom-20 sm:bottom-24 right-3 sm:right-6 w-[calc(100vw-1.5rem)] sm:w-[580px] max-w-[95vw]'
             : 'bottom-20 sm:bottom-24 right-3 sm:right-6 w-[calc(100vw-1.5rem)] sm:w-[400px] max-w-[95vw] h-[520px] max-h-[calc(100vh-7.5rem)]'"
@@ -188,6 +188,23 @@
                                         <span x-text="msg.time"></span>
                                     </div>
                                 </div>
+
+                                <!-- Action Choice Buttons (ví dụ: Đăng ký khóa học ngay / Để sau) -->
+                                <template x-if="msg.action_buttons && msg.action_buttons.length > 0 && !msg.actions_resolved">
+                                    <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                                        <template x-for="(btn, bIdx) in msg.action_buttons" :key="bIdx">
+                                            <button type="button"
+                                                    @click="handleActionButton(msg, btn)"
+                                                    :disabled="isLoading || isSending"
+                                                    :class="btn.type === 'enroll_confirm'
+                                                        ? 'bg-neutral-900 hover:bg-pink-600 text-white border-neutral-900 hover:border-pink-600 shadow-xs'
+                                                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'"
+                                                    class="px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                                                <span x-text="btn.label"></span>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </template>
                             </div>
                         </div>
                     </template>
@@ -235,9 +252,9 @@
                        x-ref="chatInput"
                        x-model="inputMessage"
                        :disabled="isLoading || isSending"
-                       placeholder="Nhập câu hỏi về khóa học, lộ trình..."
+                       placeholder="Hỏi về khóa học, tài liệu, minigame, random..."
                        maxlength="2000"
-                       class="w-full pl-3 pr-10 py-2 text-xs sm:text-sm border border-slate-200 focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 rounded-xl bg-slate-50/70 focus:bg-white text-slate-800 placeholder-slate-400 transition disabled:bg-slate-100">
+                       class="w-full pl-3 pr-10 py-2 text-xs sm:text-sm border border-slate-200 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 rounded-xl bg-slate-50/70 focus:bg-white text-slate-800 placeholder-slate-400 transition disabled:bg-slate-100">
 
                 <!-- Nút Gửi (Monochrome with strict disable on sending) -->
                 <button type="submit"
@@ -268,16 +285,18 @@
             inputMessage: '',
             isLoading: false,
             isSending: false,
+            pendingCourseId: null,
             statusSubtitle: 'Trực tuyến • Sẵn sàng hỗ trợ',
             coursesCountText: '...',
             suggestedChips: [
                 'Lập trình Web',
-                'Lộ trình học',
-                'Khóa học của tôi',
-                'Khóa học miễn phí',
+                'Kho tài liệu',
+                'Minigame Gold Quest',
+                'Random Gọi Tên',
+                'Ví tiền VietQR',
             ],
             messages: [],
-            storageKey: 'ctrlcv_lms_ai_chat_v3',
+            storageKey: 'ctrlcv_lms_ai_chat_v4',
 
             init() {
                 this.loadMessages();
@@ -299,6 +318,10 @@
                                 }
                             }
                             this.messages = deduplicated;
+                            const last = this.messages[this.messages.length - 1];
+                            if (last && last.role === 'assistant' && !last.actions_resolved && last.pending_enrollment && last.pending_enrollment.course_id) {
+                                this.pendingCourseId = last.pending_enrollment.course_id;
+                            }
                             return;
                         }
                     }
@@ -306,15 +329,18 @@
                     console.error('Error loading chat history:', e);
                 }
 
-                // Initial Welcome Greeting (Gọn gàng, dễ hiểu, không emoji)
+                // Initial Welcome Greeting (Gọn gàng, đầy đủ tính năng)
                 this.messages = [
                     {
                         id: 'welcome_' + Date.now(),
                         role: 'assistant',
-                        content: "**Xin chào!** Tôi là Trợ lý AI của **Ctrl C+V**.\n\nTôi có thể hỗ trợ bạn:\n- Tra cứu thông tin khóa học và học phí\n- Đề xuất lộ trình học tập phù hợp\n- Theo dõi tiến độ học tập cá nhân\n- Hướng dẫn làm bài thi trắc nghiệm\n\nBạn cần tìm khóa học hoặc thông tin gì?",
+                        content: "**Xin chào!** Tôi là Trợ lý AI của **Ctrl C+V LMS**.\n\nTôi có thể hỗ trợ bạn toàn bộ tính năng trên website:\n- Tra cứu & đăng ký khóa học trực tiếp ngay trong chat\n- Tìm giáo trình trong **Kho tài liệu** (PDF, OpenStax, VOER)\n- Hướng dẫn **Minigame Gold Quest**, **Random (Đua vịt, Gắp thú)** & **Thi trắc nghiệm**\n- Kiểm tra tiến độ học tập, **Ví tiền VietQR** & hỗ trợ giảng viên\n\nBạn cần tìm khóa học hoặc hỗ trợ tính năng nào?",
                         source: 'smart_fallback',
                         time: this.currentTime(),
-                        relevant_courses: []
+                        relevant_courses: [],
+                        action_buttons: [],
+                        pending_enrollment: null,
+                        actions_resolved: false
                     }
                 ];
                 this.saveMessages();
@@ -333,6 +359,7 @@
                 if (confirm('Xóa toàn bộ lịch sử trò chuyện này?')) {
                     localStorage.removeItem(this.storageKey);
                     this.messages = [];
+                    this.pendingCourseId = null;
                     this.loadMessages();
                 }
             },
@@ -361,8 +388,20 @@
                 this.sendMessage();
             },
 
-            async sendMessage() {
-                const text = this.inputMessage.trim();
+            handleActionButton(msg, btn) {
+                if (this.isLoading || this.isSending) return;
+                msg.actions_resolved = true;
+                this.saveMessages();
+
+                const replyText = btn.type === 'enroll_confirm'
+                    ? 'Có, đăng ký ngay'
+                    : 'Không, để sau';
+
+                this.sendMessage(replyText, btn.course_id || this.pendingCourseId);
+            },
+
+            async sendMessage(overrideText = null, explicitPendingCourseId = null) {
+                const text = (overrideText !== null ? String(overrideText) : this.inputMessage).trim();
                 // Strict check: if empty or already in flight, exit immediately
                 if (!text || this.isLoading || this.isSending) return;
 
@@ -371,6 +410,15 @@
                 if (lastMsg && lastMsg.role === 'user' && lastMsg.content.trim() === text) {
                     return;
                 }
+
+                // Resolve any previous unresolved action buttons on assistant messages
+                for (const m of this.messages) {
+                    if (m.role === 'assistant' && m.action_buttons && m.action_buttons.length > 0 && !m.actions_resolved) {
+                        m.actions_resolved = true;
+                    }
+                }
+
+                const pendingIdToSend = explicitPendingCourseId ?? this.pendingCourseId;
 
                 // Lock request state
                 this.isSending = true;
@@ -384,7 +432,9 @@
                 };
 
                 this.messages.push(userMsg);
-                this.inputMessage = '';
+                if (overrideText === null) {
+                    this.inputMessage = '';
+                }
                 this.saveMessages();
                 this.$nextTick(() => this.scrollToBottom());
 
@@ -414,7 +464,8 @@
                         },
                         body: JSON.stringify({
                             message: text,
-                            history: historyForApi
+                            history: historyForApi,
+                            pending_course_id: pendingIdToSend
                         })
                     });
 
@@ -424,6 +475,11 @@
 
                     const data = await response.json();
                     const replyText = data.message || 'Xin lỗi, chưa thể xử lý câu trả lời lúc này.';
+
+                    // Update active pending enrollment state
+                    this.pendingCourseId = (data.pending_enrollment && data.pending_enrollment.course_id)
+                        ? data.pending_enrollment.course_id
+                        : null;
 
                     // Anti-duplicate consecutive assistant response check
                     const currentLastMsg = this.messages[this.messages.length - 1];
@@ -436,7 +492,10 @@
                             provider: data.provider || '',
                             model: data.model || '',
                             time: this.currentTime(),
-                            relevant_courses: data.relevant_courses || []
+                            relevant_courses: data.relevant_courses || [],
+                            action_buttons: Array.isArray(data.action_buttons) ? data.action_buttons : [],
+                            pending_enrollment: data.pending_enrollment || null,
+                            actions_resolved: false
                         };
 
                         this.messages.push(assistantMsg);
@@ -458,7 +517,10 @@
                             content: errorMsgContent,
                             source: 'safety_fallback',
                             time: this.currentTime(),
-                            relevant_courses: []
+                            relevant_courses: [],
+                            action_buttons: [],
+                            pending_enrollment: null,
+                            actions_resolved: false
                         });
                         this.saveMessages();
                     }
@@ -532,9 +594,14 @@
                 safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
                 safe = safe.replace(/\*([^*]+)\*/g, '<em class="text-slate-700">$1</em>');
 
-                // Links
-                safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s\)]+|\/[^\s\)]+)\)/g, (match, text, url) => {
+                // Links (hỗ trợ cả tiêu đề có chứa ngoặc vuông như [MIT OCW], [OpenStax], [VOER])
+                safe = safe.replace(/\[((?:\[[^\]]*\]|[^\[\]])+)\]\((https?:\/\/[^\s\)]+|\/[^\s\)]+)\)/g, (match, text, url) => {
                     return `<a href="${url}" class="inline-flex items-center gap-1 text-slate-900 hover:text-pink-600 font-bold underline underline-offset-2 decoration-slate-300 hover:decoration-pink-600 transition">${text}<svg class="w-3 h-3 inline-block shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>`;
+                });
+
+                // Autolinks dạng <https://...> sau khi đã escape &lt; &gt;
+                safe = safe.replace(/&lt;(https?:\/\/[^&\s]+)&gt;/g, (match, url) => {
+                    return `<a href="${url}" class="inline-flex items-center gap-1 text-slate-900 hover:text-pink-600 font-bold underline underline-offset-2 decoration-slate-300 hover:decoration-pink-600 transition">${url}</a>`;
                 });
 
                 // Bullet Lists (Monochrome dot)

@@ -700,6 +700,25 @@ class MinigameController extends Controller
     }
 
     /**
+     * Xóa phòng đấu minigame
+     */
+    public function destroyRoom(string $pin): RedirectResponse
+    {
+        $this->ensureCanManage();
+
+        $room = MinigameRoom::where('pin_code', $pin)->firstOrFail();
+
+        if ($room->host_id !== Auth::id() && ! Auth::user()->isAdmin()) {
+            abort(403, 'Chỉ chủ phòng hoặc Quản trị viên mới có quyền xóa phòng đấu này.');
+        }
+
+        $pinCode = $room->pin_code;
+        $room->delete();
+
+        return redirect()->route('minigame.index')->with('success', "Đã xóa phòng đấu PIN: {$pinCode}.");
+    }
+
+    /**
      * Bục vinh danh và Bảng tổng kết kết quả (Podium Top 1, 2, 3)
      */
     public function podium(string $pin): View

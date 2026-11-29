@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Kinh Tế Lượng</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:900px;margin:2rem auto;padding:0 1.25rem;line-height:1.7;color:#1e293b;}h1{color:#0f172a;border-bottom:3px solid #ec4899;padding-bottom:.5rem;}img{max-width:100%;height:auto;}pre,code{background:#f1f5f9;padding:.2rem .4rem;border-radius:4px;}</style>
+</head>
+<body>
+<h1>Kinh Tế Lượng</h1>
+<p><strong>Nguồn:</strong> Tài nguyên Giáo dục Mở Việt Nam (VOER - CC BY) — <a href="https://voer.edu.vn/c/kinh-te-luong/2d2e6a46">https://voer.edu.vn/c/kinh-te-luong/2d2e6a46</a></p>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Hàm hồi quy tổng thể và hồi quy mẫu</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Hàm hồi quy tổng thể</h1>
+      
+      <div class="section"><h2 class="title">Hàm hồi quy tổng thể (PRF)</h2>
+        
+        <p class="para">Ví dụ 3.1. Hồi quy tiêu dùng Y theo thu nhậpX. </p>
+        <p class="para">Theo Keynes thì hàm tiêu dùng như sau </p><div class="footnote">  Damodar N Gujarati, Basic Economics-3<sup>rd</sup> Edidtion,p4.</div>: 
+        <p class="para">Y = 
+β size 12{β} {}<sub>1</sub> + 
+β size 12{β} {}<sub>2</sub>X , với 
+β size 12{β} {}<sub>2</sub> là xu hướng tiêu dùng biên, 0&lt;
+β size 12{β} {}<sub>2</sub>&lt;1.(3.1)</p>
+        <p class="para">Chúng ta kiểm chứng giả thiết trên với số liệu từ một nước giả định Z có dân số 30 người với số liệu tiêu dùng và thu nhậpcủa từng người như đồ thị phân tán sau.</p><div class="footnote">  Số liệu ở phụ lục 3.1.PL cuối chương 3.</div>
+        <p class="para">
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/47327531/42776.png" height="373" width="598" alt="42776.png">
+            </span>
+          </figure>
+        
+        <p class="para">Thu nhập X (XD)</p>
+        <p class="para">Hình 3.1. Đồ thị phân tán quan hệ giữa tiêu dùng và thu nhập khả dụng.</p>
+        <p class="para">Đồ thị 3.1. cho thấy có mối quan hệ đồng biến giữa tiêu dùng và thu nhập khả dụng, hay là thu nhậptăng sẽ làm tiêu dùng tăng. Tuy quan hệ giữa Y và X không chính xác như hàm bậc nhất (3.1).</p>
+        <p class="para">Trong phân tích hồi quy chúng ta xem biến độc lập X có giá trị xác định trong khi biến phụ thuộc Y là biến ngẫu nhiên. Điều này tưởng như bất hợp lý. Khi chúng ta chọn ngẫu nhiên người thứ i thì chúng ta thu được đồng thời hai giá trị: Xi là thu nhậpvà Yi là tiêu dùng của người đó. Vậy tại sao lại xem Yi là ngẫu nhiên? Câu trả như sau : Xét một mức thu nhậpX<sub>i</sub> xác định, cách lấy mẫu của chúng ta là chọn ngẫu nhiên trong số những người có thu nhậplà Xi. Thu nhậpgóp phần chính yếu quyết định tiêu dùng như thể hiện ở hàm số (1.3), tuy nhiên còn nhiều yếu tố khác cũng tác động lên tiêu dùng nên ứng với một cách lấy mẫu thì với nhiều lần lấy mẫu với tiêu chí X = Xi ta nhận được các giá trị Yi khác nhau. Vậy chính xác hơn biến phụ thuộc Y là một biến ngẫu nhiên có điều kiện theo biến độc lập X. Ước lượng tốt nhất cho Y trong trường hợp này là giá trị kỳ vọng của Y ứng với điều kiện X nhận giá trị Xi xác định. </p>
+        <p class="para">Hàm hồi quy tổng thể (PRF):</p>
+        <p class="para">E(Y/X=Xi) = 
+β size 12{β} {}<sub>1</sub> + 
+β size 12{β} {}<sub>2</sub>X (3.2)</p>
+        <p class="para">Đối với một quan sát cụ thể thì giá trị biến phụ thuộc lệch khỏi kỳ vọng toán, vậy:</p>
+        <p class="para">Y<sub>i </sub>= 
+β size 12{β} {}<sub>1</sub> + 
+β size 12{β} {}<sub>2</sub>X<sub>i</sub> + 
+β size 12{β} {}<sub>i</sub>(3.3)</p>
+        <p class="para">β size 12{β} {}<sub>1</sub> và 
+β size 12{β} {}<sub>2</sub> : các tham số của mô hình</p>
+        <p class="para">β size 12{β} {}<sub>1</sub> : tung độ gốc </p>
+        <p class="para">β size 12{β} {}<sub>2</sub>: độ dốc </p>
+        <p class="para">Giá trị ước lượng của Y<sub>i</sub></p>
+        <div class="equation">
+          
+            
+              
+                
+                  
+                    
+                      
+                        
+                          
+                            Y
+                            ˆ
+                          
+                          
+                            
+                              i
+                            
+                          
+                        
+                        =
+                        
+                          
+                            β
+                            
+                              
+                                1
+                              
+                            
+                          
+                          +
+                          
+                            β
+                            
+                              
+                                2
+                              
+                            
+                          
+                        
+                      
+                      
+                        X
+                        
+                          
+                            i
+                          
+                        
+                      
+                    
+                  
+                
+                
+              
+               size 12{ { hat  {Y}} rSub { size 8{i} } =β rSub { size 8{1} } +β rSub { size 8{2} } X rSub { size 8{i} } } {}
+            
+          
+        </div>
+        <p class="para">β size 12{β} {}<sub>i </sub>: Sai số của hồi quy hay còn được gọi là nhiễu ngẫu nhiên</p>
+        <p class="para">Nhiễu ngẫu nhiên hình thành từ nhiều nguyên nhân:</p>
+        <p class="para">Bỏ sót biến giải thích.</p>
+        <p class="para">Sai số khi đo lường biến phụ thuộc.</p>
+        <p class="para">Các tác động không tiên đoán được. </p>
+        <p class="para">Dạng hàm hồi quy không phù hợp. </p>
+        <p class="para">Dạng hàm hồi quy (3.2) được gọi là hồi quy tổng thể tuyến tính. Chúng ta sẽ thảo luận chi tiết về thuật ngữ hồi quy tuyến tính ở cuối chương. Hình 3.2 cho ta cái nhìn trực quan về hồi quy tổng thể tuyến tính và sai số của hồi quy.</p>
+        <p class="para">
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/47327531/42775.png" height="371" width="585" alt="42775.png">
+            </span>
+          </figure>
+        
+        <p class="para">Thu nhập X (XD)</p>
+        <p class="para">Hình 3.2. Hàm hồi quy tổng thể tuyến tính</p>
+      </div>
+      <div class="section"><h2 class="title">Hàm hồi quy mẫu (SRF)</h2>
+        
+        <p class="para">Trong thực tế hiếm khi chúng có số liệu của tổng thể mà chỉ có số liệu mẫu. Chúng ta phải sử dụng dữ liệu mẫu để ước lượng hàm hồi quy tổng thể.</p>
+        <p class="para">Hàm hồi quy mẫu:</p>
+        <p class="para">Yˆi=βˆ1+βˆ2Xi size 12{ { hat  {Y}} rSub { size 8{i} } = { hat  {β}} rSub { size 8{1} } + { hat  {β}} rSub { size 8{2} } X rSub { size 8{i} } } {}(3.4)</p>
+        <p class="para">Trong đó </p>
+        <p class="para">βˆ1 size 12{ { hat  {β}} rSub { size 8{1} } } {}: ước lượng cho 
+β size 12{β} {}<sub>1</sub>.</p>
+        <p class="para">βˆ2 size 12{ { hat  {β}} rSub { size 8{2} } } {}: Ước lượng cho 
+β size 12{β} {}<sub>2</sub>.</p>
+        <p class="para">Đối với quan sát thứ i :</p>
+        <p class="para">Y<sub>i </sub>= 
+βˆ1 size 12{ { hat  {β}} rSub { size 8{1} } } {} + 
+βˆ2 size 12{ { hat  {β}} rSub { size 8{2} } } {}X<sub>i</sub> + e<sub>i</sub>(3.5)</p>
+        <p class="para">Hình 3.3 cho thấy sự xấp xỉ của hàm hồi quy mẫu (SRF) và hàm hồi quy tổng thể (PRF).</p>
+        <p class="para">
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/47327531/42777.png" height="383" width="611" alt="42777.png">
+            </span>
+          </figure>
+        
+        <p class="para">Thu nhập X (XD)</p>
+        <p class="para">Hình 3.3. Hồi quy mẫu và hồi quy tổng thể </p>
+      </div>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Xác Suất</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+              <div class="section"><h1 class="title">Xác suất biến ngẫu nhiên nhận được một giá trị cụ thể </h1>
+        
+        <p class="para">Chúng ta thường quan tâm đến xác suất biến ngẫu nhiên nhận được một giá trị xác định. Ví dụ khi ta sắp tung một súc sắc và ta muốn biết xác suất xuất hiện Xi = 4 là bao nhiêu. </p>
+        <p class="para">Do con súc sắc có 6 mặt và nếu không có gian lận thì khả năng xuất hiện của mỗi mặt đều như nhau nên chúng ta có thể suy ra ngay xác suất để X= 4 là: P(X=4) = 1/6. </p>
+        <p class="para">Nguyên tắc lý do không đầy đủ(the principle of insufficient reason): Nếu có K kết quả có khả năng xảy ra như nhau thì xác suất xảy ra một kết quả là 1/K.</p>
+        <p class="para">Không gian mẫu: Một không gian mẫu là một tập hợp tất cả các khả năng xảy ra của một phép thử, ký hiệu cho không gian mẫu là S. Mỗi khả năng xảy ra là một điểm mẫu.</p>
+        <p class="para">Biến cố : Biến cố là một tập con của không gian mẫu.</p>
+        <p class="para">Ví dụ 2.3. Gọi Z là tổng số điểm phép thử tung hai con súc sắc. </p>
+        <p class="para">Không gian mẫu là S = {2;3;4;5;6;7;8;9;10;11;12}</p>
+        <p class="para">A = {7;11}Tổng số điểm là 7 hoặc 11</p>
+        <p class="para">B = {2;3;12}Tổng số điểm là 2 hoặc 3 hoặc 12</p>
+        <p class="para">C = {4;5;6;8;9;10}</p>
+        <p class="para">D = {4;5;6;7}</p>
+        <p class="para">Là các biến cố.</p>
+        <p class="para">Hợp của các biến cố </p>
+        <p class="para">E = A hoặc B = 
+A∪B size 12{A union B} {} = {2;3;7;11;12}</p>
+        <p class="para">Giao của các biến cố:</p>
+        <p class="para">F = C và D = 
+C∩D size 12{C intersection D} {} = {4;5;6}</p>
+        <p class="para">Các tính chất của xác suất</p>
+        <p class="para">P(S) =1</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35508.png" height="48" width="297" alt="35508.png">
+          </span>
+        </figure>
+        <p class="para">Tần suất</p>
+        <p class="para">Khảo sát biến X là số điểm khi tung súc sắc. Giả sử chúng ta tung n lần thì số lần xuất hiện giá trị xi là ni. Tần suất xuất hiện kết quả xi là </p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35535.png" height="45" width="55" alt="35535.png">
+          </span>
+        </figure>
+        <p class="para">Nếu số phép thử đủ lớn thì tần suất xuất hiện xi tiến đến xác suất xuất hiện xi.</p>
+        <p class="para">Định nghĩa xác suất </p>
+        <p class="para">Xác suất biến X nhận giá trị xi là </p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35512.png" height="45" width="133" alt="35512.png">
+          </span>
+        </figure>
+      </div>
+      <div class="section"><h1 class="title">Hàm mật độ xác suất (phân phối xác suất)</h1>
+        
+        <p class="para">Hàm mật độ xác suất-Biến ngẫu nhiên rời rạc</p>
+        <p class="para">X nhận các giá trị xi riêng rẽ x<sub>1</sub>, x<sub>2</sub>,…, x<sub>n</sub>. Hàm số </p>
+        <p class="para">f(x) = P(X=xi) , với i = 1;2;..;n</p>
+        <p class="para">= 0 , với x 
+ size 12{ &lt;&gt; } {} xi</p>
+        <p class="para">được gọi là hàm mật độ xác suất rời rạc của X. P(X=xi) là xác suất biến X nhận giá trị xi.</p>
+        <p class="para">Xét biến ngẫu nhiên X là số điểm của phép thử tung một con súc sắc. Hàm mật độ xác suất được biểu diễn dạng bảng như sau.</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35496.png" height="89" width="517" alt="35496.png">
+          </span>
+        </figure>
+        <p class="para">Bảng 2.1. Mật độ xác suất của biến ngẫu nhiên rời rạc X </p>
+        <p class="para">Xét biến Z là tổng số điểm của phép thử tung 2 con súc sắc. Hàm mật độ xác suất được biểu diễn dưới dạng bảng như sau.</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/13478705/35522.png" height="72" width="650" alt="35522.png"></span></figure>Bảng 2.2. Mật độ xác suất của biến ngẫu nhiên rời rạc Z
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35502.png" height="321" width="470" alt="35502.png">
+          </span>
+        </figure>
+        <p class="para">Hình 2.1. Biểu đồ tần suất của biến ngẫu nhiên Z.</p>
+        <p class="para">Hàm mật độ xác suất(pdf)-Biến ngẫu nhiên liên tục. </p>
+        <p class="para">Ví dụ 2.4. Chúng ta xét biến R là con số xuất hiện khi bấm nút Rand trên máy tính cầm tay dạng tiêu biểu như Casio fx-500. R là một biến ngẫu nhiên liên tục nhận giá trị bất kỳ từ 0 đến 1. Các nhà sản xuất máy tính cam kết rằng khả năng xảy ra một giá trị cụ thể là như nhau. Chúng ta có một dạng phân phối xác suất có mật độ xác suất đều.</p>
+        <p class="para">Hàm mật độ xác suất đều được định nghĩa như sau:f(r) = </p><figure><span class="media"><img src="/post-file/13478705/35533.png" height="45" width="48" alt="35533.png"></span></figure>
+        <p class="para">Với L : Giá trị thấp nhất của phân phối</p>
+        <p class="para">U: Giá trị cao nhất của phân phối</p>
+        <p class="para">
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/13478705/35507.png" height="311" width="468" alt="35507.png">
+            </span>
+          </figure>
+        
+        <p class="para">Hình 2.2. Hàm mật độ xác suất đều R.</p>
+        <p class="para">Xác suất để R rơi vào khoảng (a; b) là P(a &lt;r&lt;b) = </p><figure><span class="media"><img src="/post-file/13478705/35517.png" height="45" width="47" alt="35517.png"></span></figure> .
+        <p class="para">Cụ thể xác suất để R nhận giá trị trong khoảng (0,2; 0,4) là:</p>
+        <p class="para">P(0,2 &lt; r &lt; 0,4) =</p><figure><span class="media"><img src="/post-file/13478705/35534.png" height="45" width="115" alt="35534.png"></span></figure>, đây chính là diện tích được gạch chéo trên hình 2.1. 
+        <p class="para">Tổng quát, hàm mật độ xác suất của một biến ngẫu nhiên liên tục có tính chất như sau:</p>
+        <p class="para">f(x) ≥ 0</p>
+        <p class="para">P(a&lt;X&lt;b) = Diện tích nằm dưới đường pdf </p>
+        <p class="para">P(a&lt;X&lt;b) = </p><figure><span class="media"><img src="/post-file/13478705/35506.png" height="54" width="64" alt="35506.png"></span></figure>
+        <p class="para">
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/13478705/35519.png" height="43" width="85" alt="35519.png">
+            </span>
+          </figure>
+        
+        <p class="para">Hàm đồng mật độ xác suất -Biến ngẫu nhiên rời rạc</p>
+        <p class="para">Ví dụ 2.5. Xét hai biến ngẫu nhiên rời rạc X và Y có xác suất đồng xảy ra X = xi và Y = yi như sau. </p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35511.png" height="207" width="488" alt="35511.png">
+          </span>
+        </figure>
+        <p class="para">Bảng 2.3. Phân phối đồng mật độ xác xuất của X và Y.</p>
+        <p class="para">Định nghĩa :Gọi X và Y là hai biến ngẫu nhiên rời rạc. Hàm số</p>
+        <p class="para">f(x,y) = P(X=x và Y=y)</p>
+        <p class="para">= 0 khi X
+ size 12{ &lt;&gt; } {} x và Y
+ size 12{ &lt;&gt; } {}y</p>
+        <p class="para">được gọi là hàm đồng mật độ xác suất, nó cho ta xác xuất đồng thời xảy ra X=x và Y=y.</p>
+        <p class="para">Hàm mật độ xác suất biên</p>
+        <p class="para">f(x) = 
+∑yf(x,y) size 12{ Sum cSub { size 8{y} }  {f \( x,y \) } } {} hàm mật độ xác suất biên của X</p>
+        <p class="para">f(y) = 
+∑xf(x,y) size 12{ Sum cSub { size 8{x} }  {f \( x,y \) } } {} hàm mật độ xác suất biên của Y</p>
+        <p class="para">Ví dụ 2.6. Ta tính hàm mật độ xác suất biên đối với số liệu cho ở ví dụ 2.5.</p>
+        <p class="para">f(x=2) = 
+∑yf(x=2,y) size 12{ Sum cSub { size 8{y} }  {f \( x=2,y \) } } {}=0,3 + 0,3 = 0,5</p>
+        <p class="para">f(x=3) = 
+∑yf(x=3,y) size 12{ Sum cSub { size 8{y} }  {f \( x=3,y \) } } {}=0,1 + 0,4 = 0,5</p>
+        <p class="para">f(y=1) = 
+∑xf(x,y=1) size 12{ Sum cSub { size 8{x} }  {f \( x,y=1 \) } } {}=0,2 + 0,4 = 0,6</p>
+        <p class="para">f(y=2) = 
+∑xf(x,y=2) size 12{ Sum cSub { size 8{x} }  {f \( x,y=2 \) } } {}=0,3 +0,1 = 0,4</p>
+        <p class="para">Xác suất có điều kiện</p>
+        <p class="para">Hàm số </p>
+        <p class="para">f(x | y) = P(X=x | Y=y) , xác suất X nhận giá trị x với điều kiện Y nhận giá trị y, </p>
+        <p class="para">được gọi là xác suất có điều kiện của X.</p>
+        <p class="para">Hàm số</p>
+        <p class="para">f(y | x) = P(Y=y | X=x) , xác suất Y nhận giá trị y với điều kiện X nhận giá trị x, </p>
+        <p class="para">được gọi là xác suất có điều kiện của Y.</p>
+        <p class="para">Xác suất có điều kiện được tính như sau</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/13478705/35526.png" height="47" width="118" alt="35526.png"></span></figure>, hàm mật độ xác suất có điều kiện của X
+        <p class="para"></p><figure><span class="media"><img src="/post-file/13478705/35520.png" height="47" width="118" alt="35520.png"></span></figure>, hàm mật độ xác suất có điều kiện của Y
+        <p class="para">Như vậy hàm mật độ xác suất có điều kiện của một biến có thể tính được từ hàm đồng mật độ xác suất và hàm mật độ xác suất biên của biến kia.</p>
+        <p class="para">Ví dụ 2.7. Tiếp tục ví dụ 2.5 và ví dụ 2.6. </p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35493.png" height="47" width="288" alt="35493.png">
+          </span>
+        </figure>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35500.png" height="47" width="293" alt="35500.png">
+          </span>
+        </figure>
+        <p class="para">Độc lập về thống kê</p>
+        <p class="para">Hai biến ngẫu nhiên X và Y độc lập về thống kê khi và chỉ khi </p>
+        <p class="para">f(x,y)=f(x)f(y)</p>
+        <p class="para">tức là hàm đồng mật độ xác suất bằng tích của các hàm mật độ xác suất biên.</p>
+        <p class="para">Hàm đồng mật độ xác suất cho biến ngẫu nhiên liên tục </p>
+        <p class="para">Hàm đồng mật độ xác suất của biến ngẫu nhiên liên tục X và Y là f(x,y) thỏa mãn </p>
+        <p class="para">f(x,y) ≥ 0</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35498.png" height="106" width="267" alt="35498.png">
+          </span>
+        </figure>
+        <p class="para">Hàm mật độ xác suất biên được tính như sau</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/13478705/35531.png" height="52" width="130" alt="35531.png"></span></figure>, hàm mật độ xác suất biên của X
+        <p class="para"></p><figure><span class="media"><img src="/post-file/13478705/35505.png" height="52" width="131" alt="35505.png"></span></figure>, hàm mật độ xác suất biên của Y
+      </div>
+      <div class="section"><h1 class="title">Một số đặc trưng của phân phối xác suất</h1>
+        
+        <p class="para">Giá trị kỳ vọng hay giá trị trung bình</p>
+        <p class="para">Giá trị kỳ vọng của một biến ngẫu nhiên rời rạc</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35528.png" height="39" width="117" alt="35528.png">
+          </span>
+        </figure>
+        <p class="para">Giá trị kỳ vọng của một biến ngẫu nhiên liên tục</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35532.png" height="41" width="124" alt="35532.png">
+          </span>
+        </figure>
+        <p class="para">Ví dụ 2.8. Tính giá trị kỳ vọng biến X là số điểm của phép thử tung 1 con súc sắc</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35530.png" height="45" width="371" alt="35530.png">
+          </span>
+        </figure>
+        <p class="para">Một số tính chất của giá trị kỳ vọng</p>
+        <p class="para">E(a) = avới a là hằng số</p>
+        <p class="para">E(a+bX) = a + bE(X)với a và b là hằng số</p>
+        <p class="para">Nếu X và Y là độc lập thống kê thì E(XY) = E(X)E(Y)</p>
+        <p class="para">Nếu X là một biến ngẫu nhiên có hàm mật độ xác suất f(x) thì</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/13478705/35523.png" height="39" width="168" alt="35523.png"></span></figure>, nếu X rời rạc
+        <p class="para"></p><figure><span class="media"><img src="/post-file/13478705/35513.png" height="52" width="176" alt="35513.png"></span></figure>, nếu X liên tục
+        <p class="para">Người ta thường ký hiệu kỳ vọng là 
+μ size 12{μ} {} : 
+μ size 12{μ} {} = E(X)</p>
+        <p class="para">Phương sai </p>
+        <p class="para">X là một biến ngẫu nhiên và 
+μ size 12{μ} {} = E(X). Độ phân tán của dữ liệu xung quanh giá trị trung bình được thể hiện bằng phương sai theo định nghĩa như sau:</p>
+        <div class="equation">
+          
+            
+              
+                
+                  
+                    
+                      var
+                      (
+                      X
+                      
+                        
+                          )
+                          =
+                          
+                            σ
+                            
+                              
+                                X
+                              
+                            
+                            
+                              
+                                2
+                              
+                            
+                          
+                        
+                        =
+                        E
+                      
+                      (
+                      
+                        X
+                        −
+                        μ
+                      
+                      
+                        )
+                        
+                          
+                            2
+                          
+                        
+                      
+                    
+                  
+                
+                
+              
+               size 12{"var" \( X \) =σ rSub { size 8{X} }  rSup { size 8{2} } =E \( X - μ \)  rSup { size 8{2} } } {}
+            
+          
+        </div>
+        <p class="para">Độ lệch chuẩn của X là căn bậc hai dương của 
+σX2 size 12{σ rSub { size 8{X} }  rSup { size 8{2} } } {}, ký hiệu là 
+σX size 12{σ rSub { size 8{X} } } {}.</p>
+        <p class="para">Ta có thể tính phương sai theo định nghĩa như sau</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/13478705/35509.png" height="39" width="180" alt="35509.png"></span></figure>, nếu X là biến ngẫu nhiên rời rạc
+        <p class="para"></p><figure><span class="media"><img src="/post-file/13478705/35529.png" height="52" width="141" alt="35529.png"></span></figure>, nếu X là biến ngẫu nhiên liên tục
+        <p class="para">Trong tính toán chúng ta sử dụng công thức sau</p>
+        <p class="para">var(X)=E(X<sup>2</sup>)-[E(X)]<sup>2</sup></p>
+        <p class="para">Ví dụ 2.9. Tiếp tục ví dụ 2.8. Tính var(X)</p>
+        <p class="para">Ta đã có E(X) = 3,5</p>
+        <p class="para">Tính E(X<sup>2</sup>) bằng cách áp dụng tính chất (4).</p>
+        <p class="para">E(X<sup>2</sup>) =</p><figure><span class="media"><img src="/post-file/13478705/35525.png" height="45" width="338" alt="35525.png"></span></figure>15,17
+        <p class="para">var(X)=E(X<sup>2</sup>)-[E(X)]<sup>2</sup> = 15,17 – 3,5<sup>2</sup> = 2,92</p>
+        <p class="para">Các tính chất của phương sai</p>
+        <p class="para">E(X-
+μ size 12{μ} {})<sup>2 </sup>=E(X<sup>2 </sup>)<sup>2 </sup>-
+μ size 12{μ} {}<sup>2</sup></p>
+        <p class="para">var(a) = 0 với a là hằng số</p>
+        <p class="para">var(a+bX) = b<sup>2</sup>var(X)với a và b là hằng số</p>
+        <p class="para">Nếu X và Y là các biến ngẫu nhiên độc lập thì </p>
+        <p class="para">var(X+Y) = var(X) + var(Y)</p>
+        <p class="para">var(X-Y) = var(X) + var(Y)</p>
+        <p class="para">Nếu X và Y là các biến độc lập, a và b là hằng số thì </p>
+        <p class="para">var(aX+bY) = a<sup>2</sup>var(X) + b<sup>2</sup>var(Y)</p>
+        <p class="para">Hiệp phương sai</p>
+        <p class="para">X và Y là hai biến ngẫu nhiên với kỳ vọng tương ứng là 
+μ size 12{μ} {}<sub>x</sub> và 
+μ size 12{μ} {}<sub>y</sub>. Hiệp phương sai của hai biến là</p>
+        <p class="para">cov(X,Y) = E[(X-
+μ size 12{μ} {}<sub>x</sub>)(Y-
+μ size 12{μ} {}<sub>y</sub>)] = E(XY) - 
+μ size 12{μ} {}<sub>x</sub>μ size 12{μ} {}<sub>y</sub></p>
+        <p class="para">Chúng ta có thể tính toán trực tiếp hiệp phương sai như sau</p>
+        <p class="para">Đối với biến ngẫu nhiên rời rạc</p>
+        <p class="para">
+          
+            
+              
+                
+                  
+                    
+                      cov
+                      (
+                      X
+                      ,
+                      Y
+                      )
+                    
+                  
+                
+                
+              
+               size 12{"cov" \( X,Y \) } {}
+            
+          
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/13478705/35504.png" height="41" width="220" alt="35504.png">
+            </span>
+          </figure>
+        
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35518.png" height="41" width="176" alt="35518.png">
+          </span>
+        </figure>
+        <p class="para">Đối với biến ngẫu nhiên liên tục</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35521.png" height="53" width="550" alt="35521.png">
+          </span>
+        </figure>
+        <p class="para">Tính chất của hiệp phương sai</p>
+        <p class="para">Nếu X và Y độc lập thống kê thì hiệp phương sai của chúng bằng 0. </p>
+        <p class="para">cov(X,Y) = E(XY) –
+μ size 12{μ} {}<sub>x</sub>μ size 12{μ} {}<sub>y</sub></p>
+        <p class="para">=
+μ size 12{μ} {}<sub>x</sub>μ size 12{μ} {}<sub>y</sub>–
+μ size 12{μ} {}<sub>x</sub>μ size 12{μ} {}<sub>y </sub></p>
+        <p class="para">=<sub></sub>0</p>
+        <p class="para">cov(<em>a</em>+<em>b</em>X,<em>c</em>+<em>d</em>Y)=<em>bd</em>cov(X,Y)với a,b,c,d là các hằng số</p>
+        <p class="para">Nhược điểm của hiệp phương sai là nó phụ thuộc đơn vị đo lường.</p>
+        <p class="para">Hệ số tương quan </p>
+        <p class="para">Để khắc phục nhược điểm của hiệp phương sai là phụ thuộc vào đơn vị đo lường, người ta sử dụng hệ số tương quan được định nghĩa như sau:</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35495.png" height="50" width="241" alt="35495.png">
+          </span>
+        </figure>
+        <p class="para">Hệ số tương quan đo lường mối quan hệ tuyến tính giữa hai biến. 
+ρ size 12{ρ} {} sẽ nhận giá trị nằm giữa -1 và 1. Nếu 
+ρ size 12{ρ} {}=-1 thì mối quan hệ là nghịch biến hoàn hảo, nếu 
+ρ size 12{ρ} {}=1 thì mối quan hệ là đồng biến hoàn hảo.</p>
+        <p class="para">Từ định nghĩa ta có </p>
+        <p class="para">cov(X,Y) =
+ρ size 12{ρ} {}σ size 12{σ} {}<sub>x</sub>σ size 12{σ} {}<sub>y</sub></p>
+      </div>
+      <div class="section"><h1 class="title">Tính chất của biến tương quan</h1>
+        
+        <p class="para">Gọi X và Y là hai biến có tương quan </p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35527.png" height="102" width="550" alt="35527.png">
+          </span>
+        </figure>
+        <p class="para">Mô men của phân phối xác suất</p>
+        <p class="para">Phương sai của biến ngẫu nhiên X là mô men bậc 2 của phân phối xác suất của X. </p>
+        <p class="para">Tổng quát mô men bậc k của phân phối xác suất của X là </p>
+        <p class="para">E(X-
+μ size 12{μ} {})<sup>k</sup></p>
+        <p class="para">Mô men bậc 3 và bậc 4 của phân phối được sử dụng trong hai số đo hình dạng của phân phối xác suất là skewness(độ bất cân xứng) và kurtosis(độ nhọn) mà chúng ta sẽ xem xét ở phần sau.</p>
+      </div>
+      <div class="section"><h1 class="title">Một số phân phối xác suất quan trọng</h1>
+        
+        <p class="para">Phân phối chuẩn</p>
+        <p class="para">Biến ngẫu nhiên X có kỳ vọng là 
+μ size 12{μ} {}, phương sai là 
+σ size 12{σ} {}<sup>2</sup>. Nếu X có phân phối chuẩn thì nó được ký hiệu như sau</p>
+        <div class="equation">
+          
+            
+              
+                
+                  
+                    
+                      X
+                      ~
+                      N
+                      (
+                      μ
+                      ,
+                      
+                        σ
+                        
+                          
+                            2
+                          
+                        
+                      
+                      )
+                    
+                  
+                
+                
+              
+               size 12{X "~" N \( μ,σ rSup { size 8{2} }  \) } {}
+            
+          
+        </div>
+        <p class="para">Dạng hàm mật độ xác xuất của phân phối chuẩn như sau</p>
+        <p class="para">
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/13478705/35501.png" height="54" width="224" alt="35501.png">
+            </span>
+          </figure>
+        
+        <p class="para">μ- σ μ σ               μ        σ                                        μ   σ                 μ   σ                 μ  σμXấp xỉ 68%Xấp xỉ 95%</p><figure><span class="media"><img src="/post-file/13478705/35510.png" height="534" width="650" alt="35510.png"></span></figure>
+        <p class="para">Hình 2.3. Hàm mật độ xác suất phân phối chuẩn</p>
+        <p class="para">Tính chất của phân phối chuẩn</p>
+        <p class="para">Hàm mật độ xác suất của đối xứng quanh giá trị trung bình.</p>
+        <p class="para">Xấp xỉ 68% diện tích dưới đường pdf nằm trong khoảng 
+μ±σ size 12{μ +- σ} {} xấp xỉ 95% diện tích nằm dưới đường pdf nằm trong khoảng 
+μ±2σ size 12{μ +- 2σ} {}và xấp xỉ 99,7% diện tích nằm dưới đường pdf nằm trong khoảng 
+μ±3σ size 12{μ +- 3σ} {}</p>
+        <p class="para">Nếu đặt Z = </p><figure><span class="media"><img src="/post-file/13478705/35499.png" height="25" width="76" alt="35499.png"></span></figure> thì ta có Z~N(0,1). Z gọi là biến chuẩn hoá và N(0,1) được gọi là phân phối chuẩn hoá. 
+        <p class="para">Định lý giớí hạn trung tâm 1: Một kết hợp tuyến tính các biến có phân phối chuẩn,, trong một số điều kiện xác định cũng là một phân phối chuẩn. Ví dụ 
+X1~N(μ1,σ12) size 12{X rSub { size 8{1} }  "~" N \( μ rSub { size 8{1} } ,σ rSub { size 8{1} }  rSup { size 8{2} }  \) } {} và 
+X2~N(μ2,σ22) size 12{X rSub { size 8{2} }  "~" N \( μ rSub { size 8{2} } ,σ rSub { size 8{2} }  rSup { size 8{2} }  \) } {} thì Y =aX<sub>1</sub>+bX<sub>2</sub> với a và b là hằng số có phân phối Y~N[(a
+μ size 12{μ} {}<sub>1</sub>+b
+μ size 12{μ} {}<sub>2</sub>),(
+a2σ12+b2σ22) size 12{a rSup { size 8{2} } σ rSub { size 8{1} }  rSup { size 8{2} } +b rSup { size 8{2} } σ rSub { size 8{2} }  rSup { size 8{2} }  \) } {}]. </p>
+        <p class="para">Định lý giới hạn trung tâm 2: Dưới một số điều kiện xác định, giá trị trung bình mẫu của các một biến ngẫu nhiên sẽ gần như tuân theo phân phối chuẩn.</p>
+        <p class="para">Mô men của phân phối chuẩn</p>
+        <p class="para">Mô men bậc ba: E[(X-
+μ size 12{μ} {})<sup>3</sup>]=0</p>
+        <p class="para">Mô men bậc bốn : E[(X-
+μ size 12{μ} {})<sup>4</sup>]=3
+σ size 12{σ} {}<sup>4</sup></p>
+        <p class="para">Đối với một phân phối chuẩn </p>
+        <p class="para">Độ trôi (skewness):</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35514.png" height="59" width="150" alt="35514.png">
+          </span>
+        </figure>
+        <p class="para">Độ nhọn(kurtosis):</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35515.png" height="59" width="152" alt="35515.png">
+          </span>
+        </figure>
+        <p class="para">Dựa vào kết quả ở mục (6), người có thể kiểm định xem một biến ngẫu nhiên có tuân theo phân phối chuẩn hay không bằng cách kiểm định xem S có gần 0 và K có gần 3 hay không. Đây là nguyên tắc xây dựng kiểm định quy luật chuẩn Jarque-Bera.</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/13478705/35497.png" height="54" width="164" alt="35497.png">
+          </span>
+        </figure>
+        <p class="para">JB tuân theo phân phối x<sup>2</sup><sub></sub>với hai bậc tự do(df =2).</p>
+        <p class="para">Phân phối x<sup>2</sup></p>
+        <p class="para">Định lý : Nếu X<sub>1</sub>, X<sub>2</sub>,…, X<sub>k</sub> là các biến ngẫu nhiên độc lập có phân phối chuẩn hoá thì
+χk2=∑i=1kXi2 size 12{χ rSub { size 8{k} }  rSup { size 8{2} } = Sum cSub { size 8{i=1} }  cSup { size 8{k} }  {X rSub { size 8{i} }  rSup { size 8{2} } } } {} tuân theo phân phối Chi-bình phương với k bậc tự do.</p>
+        <p class="para">Tính chất của x<sup>2</sup></p>
+        <p class="para">Phân phối x<sup>2</sup> là phân phối lệch về bên trái, khi bậc tự do tăng dần thì phân phối x<sup>2 </sup>tiến gần đến phân phối chuẩn.</p>
+        <p class="para">μ= size 12{μ={}} {} k và 
+σ size 12{σ} {}<sup>2</sup> = 2k</p>
+        <p class="para">χk12+χk22=χk1+k22 size 12{χ rSub { size 8{k1} }  rSup { size 8{2} } +χ rSub { size 8{k2} }  rSup { size 8{2} } =χ rSub { size 8{k1+k2} }  rSup { size 8{2} } } {}, hay tổng của hai biến có phân phối x<sup>2</sup>cũng có phân phối x<sup>2 </sup>với số bậc tự do bằng tổng các bậc tự do.</p>
+        <p class="para">Phân phối Student t</p>
+        <p class="para">Định lý: Nếu Z~N(0,1) và 
+χk2 size 12{χ rSub { size 8{k} }  rSup { size 8{2} } } {} là độc lập thống kê thì </p><figure><span class="media"><img src="/post-file/13478705/35503.png" height="52" width="98" alt="35503.png"></span></figure> tuân theo phân phối Student hay nói gọn là phân phối t với k bậc tự do.
+        <p class="para">Tính chất của phân phối t</p>
+        <p class="para">Phân phối t cũng đối xứng quanh 0 như phân phối chuẩn hoá nhưng thấp hơn. Khi bậc tự do càng lớn thì phân phối t tiệm cận đến phân phối chuẩn hoá. Trong thực hành. Khi bậc tự do lớn hơn 30 người ta thay phân phối t bằng phân phối chuẩn hoá.</p>
+        <p class="para">μ size 12{μ} {} = 0 và 
+σ size 12{σ} {} = k/(k-2)</p>
+        <p class="para">Phân phối F</p>
+        <p class="para">Định lý : Nếu 
+χk12 size 12{χ rSub { size 8{k1} }  rSup { size 8{2} } } {} và 
+χk22 size 12{χ rSub { size 8{k2} }  rSup { size 8{2} } } {} là độc lập thống kê thì </p><figure><span class="media"><img src="/post-file/13478705/35524.png" height="84" width="113" alt="35524.png"></span></figure> tuân theo phân phối F với (k<sub>1</sub>,k<sub>2</sub>) bậc tự do.
+        <p class="para">Tính chất của phân phối F</p>
+        <p class="para">Phân phối F lệch về bên trái, khi bậc tự do k<sub>1</sub> và k<sub>2</sub> đủ lớn, phân phối F tiến đến phân phối chuẩn.</p>
+        <p class="para">μ size 12{μ} {} = k<sub>2</sub>/(k<sub>2</sub>-2) với điều kiện k<sub>2</sub>&gt;2 và </p><figure><span class="media"><img src="/post-file/13478705/35516.png" height="51" width="169" alt="35516.png"></span></figure> với điều kiện k<sub>2</sub>&gt;4.
+        <p class="para">Bình phương của một phân phối t với k bậc tự do là một phân phối F với 1 và k bậc tự do 
+tk2=F(1,k) size 12{t rSub { size 8{k} }  rSup { size 8{2} } =F rSub { size 8{ \( 1,k \) } } } {}</p>
+        <p class="para">Nếu bậc tự do mẫu k<sub>2 </sub>khá lớn thì</p><figure><span class="media"><img src="/post-file/13478705/35494.png" height="29" width="96" alt="35494.png"></span></figure>.
+        <p class="para">Lưu ý : Khi bậc tự do đủ lớn thì các phân phối x<sup>2</sup>, phân phối t và phân phối F tiến đến phân phối chuẩn. Các phân phối này được gọi là phân phối có liên quan đến phân phối chuẩn</p>
+      </div>
+   
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Dự báo với mô hình hồi quy</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">DỰ BÁO VỚI MÔ HÌNH HỒI QUY (Đọc thêm)PHÂN LOẠI CÁC PHƯƠNG PHÁP DỰ BÁO</h1>
+      
+      <p class="para">Có hai nhóm phương pháp dự báo chính là nhóm định tính và nhóm định lượng. Trong giáo trình này chúng ta chủ yếu sử dụng phương pháp định lượng có kết hợp với các phán đoán định tính để dự báo.</p>
+      <p class="para">Các phương pháp dự báo định tính</p>
+      <p class="para">Các phương pháp dự báo định tính dựa vào phán đoán chủ quan và trực giác để đưa ra dự báo thay cho vì dựa vào các số liệu quá khứ. Phương pháp dự báo định tính hữu ích cho việc dự báo toàn cục và một số trường hợp mà số liệu quá khứ không hữu ích cho dự báo. </p>
+      <p class="para">Các phương pháp dự báo định lượng</p>
+      <p class="para">Các kỹ thuật dự báo định lượng dựa vào việc phân tích số liệu quá khứ để đưa ra dự báo. Giả định của phương pháp này là các nhân tố từng tác động lên biến được dự báo trong quá khứ vẫn tiếp tục ảnh hưởng đến biến này trong tương lai. Vậy dựa vào diễn biến dữ liệu trong quá khứ ta có thể dự báo cho tương lai. Các phương pháp dự báo định lượng lại được chia thành hai nhóm chính: dự báo định lượng mang tính nhân quả và dự báo định lượng mang tính thống kê.</p>
+      <p class="para">Các phương pháp dự báo định lượng mang tính nhân quả</p>
+      <p class="para">Đại diện của nhóm phương pháp này là phân tích hồi quy. Mô hình dự báo có hai nhóm biến số: các biến số được dự báo được gọi là biến độc lập, các biến số dùng để dự báo được gọi là biến phụ thuộc. Chúng ta đã nghiên cứu mô hình hồi quy ở phần 1, nay chúng ta tiếp tục nghiên cứu việc áp dụng mô hình hồi quy cho dự báo và một số kỹ thuật phân tích hồi quy với dữ liệu chuỗi thời gian.</p>
+      <p class="para">Các phương pháp dự báo định lượng mang tính thống kê</p>
+      <p class="para">Nhóm các phương pháp dự báo mang tính thống kê chỉ quan tâm đến quy luật biến thiên của biến cần dự báo trong quá khứ để dưa ra dự báo. Biến thiên của một biến số kinh tế được chia thành các thành phần: xu hướng, chu kỳ, thời vụ và ngẫu nhiên. </p>
+      <p class="para">Nhóm các phương pháp dự báo mang tính thống kê lại chia thành hai nhóm chính.</p>
+      <p class="para">Nhóm thứ nhất phân tích một thành phần hoặc kết hợp một số thành phần riêng biệt nêu trên như: đường xu hướng, san bằng số mũ, trung bình động. </p>
+      <p class="para">Nhóm thứ hai sử dụng các khái niệm thống kê về dữ liệu chuỗi thời gian mà không chia biến động của dữ liệu thành các thành phần riêng biệt như ở phương pháp luận Box-Jenkins.</p>
+      <div class="section"><h2 class="title">Dự báo với mô hình hồi quy thông thường</h2>
+        
+        <p class="para">Mô hình hồi quy </p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31495.png" height="27" width="230" alt="31495.png"></span></figure>(6.1)
+        <p class="para">Chỉ số t chỉ thời kỳ thứ t.</p>
+        <p class="para">Giả sử mô hình này thoả mãn các điều kiện của phương pháp ước lượng theo bình phương tối thiểu. Các tham số ước lượng từ mô hình tương ứng là</p><figure><span class="media"><img src="/post-file/94c706b8/31493.png" height="27" width="82" alt="31493.png"></span></figure>. 
+        <p class="para">Ước đoán tốt nhất cho Y<sub>t+1</sub> khi biết các X<sub>i,t+1</sub> là:</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31490.png" height="30" width="245" alt="31490.png"></span></figure>(6.2)
+        <p class="para">Độ lệch chuẩn của ước lượng là </p>
+        <p class="para">Đối với hồi quy hai biến</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31470.png" height="101" width="233" alt="31470.png"></span></figure>(6.3)
+        <p class="para">Đối với hồi quy bội: công thức rất phức tạp và nằm ngoài phạm vi giáo trình này. </p>
+      </div>
+      <div class="section"><h2 class="title">Tính chất “trễ” của dữ liệu chuỗi thời gian và hệ quả của nó đến mô hình </h2>
+        
+        <p class="para">Khi chúng ta sử dụng mô hình (6.1) chúng ta giả định rằng các biến độc lập tác động tức thì lên biến phụ thuộc và biến phụ thuộc chỉ chịu tác động của biến độc lập. Đối với các biến số kinh tế các giả định này thường không đúng. Tác động của biến độc lập có thành phần tác động tức thời và có thành phần tác động trễ. Mặt khác, đôi khi bản thân biến phụ thuộc cũng có “quán tính” hay “sức ỳ” của nó. Có ba nguyên nhân gây ra “độ trễ” hay “sức ỳ” trong kinh tế là</p>
+        <p class="para">Nguyên nhân tâm lý</p>
+        <p class="para">Khi thu nhập của một người giảm tiêu dùng của người đó có thể không giảm ngay lập tức do thói quen duy trì mức sống cao. Nếu tình hình thu nhập vẫn không phục hồi trong thời gian dài, anh ta phải học cách chi tiêu tiết kiệm hơn. </p>
+        <p class="para">Nguyên nhân kỹ thuật</p>
+        <p class="para">Giả sử cầu nội địa đối với một mặt hàng tăng lên làm giá một mặt hàng này tăng. Sản lượng nội địa có thể không tăng tức thời vì để tăng sản lượng cần phải có thời gian xây dựng nhà máy, đầu tư máy móc thiết bị và đào tạo công nhân. Doanh nghiệp còn phải phân tích xem sự tăng cầu nội địa này có mang tính chất lâu dài hay chỉ là tức thời. </p>
+        <p class="para">Nguyên nhân định chế</p>
+        <p class="para">Các ràng buộc pháp lý là nguyên nhân của một số hiện tượng tác động trễ. Ví dụ nếu hợp đồng tài trợ Giải bóng đá chuyên nghiệp Việt Nam đã được ký kết có hiệu lực 2 năm thì Liên đoàn Bóng đá Việt Nam không thể huỷ hợp đồng để ký lại với một đối tác khác có số tiền tài trợ cao hơn. Giả sử số tiền tài trợ phụ thuộc tầm ảnh hưởng của giải đấu lên công chúng thể hiện qua số lượt khán giả đến sân và số lượt khán giả theo dõi qua truyền hình. Số khán giả đến sân tăng lên chỉ có thể tác động làm tăng số tiền tài trợ của lần ký kết ở 2 năm sau. </p>
+        <p class="para">Khi có tính chất “trễ” nêu trên của dữ liệu chuỗi thời gian, mô hình (6.1) có sai số hồi quy không thỏa mãn các điều kiện của mô hình hồi quy tuyến tính cổ điển.(Tại sao?). Từ đó dự báo theo (6.2) sẽ không chính xác.</p>
+      </div>
+      <div class="section"><h2 class="title">Mô hình tự hồi quy</h2>
+        
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31480.png" height="26" width="185" alt="31480.png"></span></figure> (6.4)
+        <p class="para">Mô hình (6.4) còn được gọi là mô hình động vì nó thể hiện mối liên hệ giữa giá trị của biến phụ thuộc với giá trị quá khứ của nó. </p>
+      </div>
+      <div class="section"><h2 class="title">Mô hình có độ trễ phân phối</h2>
+        
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31473.png" height="26" width="272" alt="31473.png"></span></figure> (6.5)
+        <p class="para">Trong mô hình này k được gọi là độ trễ. Chúng ta phải xác định độ trễ k. </p>
+        <div class="section"><h3 class="title">Cách tiếp cận của Alt và Tinberger1F.F.Alt, “Distribution Lags”, Economitrica, quyển 10,1942, trang 113-128. (Theo D.N.Gujarati, Basis Econometrics 3rd Edition, 1995, trang 591).:</h3>
+          
+          <p class="para">Vì X<sub>t</sub> là xác định và không tương quan với 
+ε size 12{ε} {}<sub>t</sub> nên X<sub>t-1</sub>,X<sub>t-2</sub>, …, X<sub>t-k</sub> đều xác định và không tương quan với 
+ε size 12{ε} {}<sub>t</sub>. Do đó chúng ta có thể áp dụng OLS để ước lượng tham số cho mô hình (6.5). Chúng ta sẽ xác định k bằng cách tăng dần độ trễ như sau:</p>
+          <p class="para">Hồi quy Y<sub>t</sub> theo X<sub>t</sub></p>
+          <p class="para">Hồi quy Y<sub>t</sub> theo X<sub>t</sub> và X<sub>t-1</sub>…</p>
+          <p class="para">(k) Hồi quy Y<sub>t</sub> theo X<sub>t</sub>, X<sub>t-1</sub>, …, X<sub>t-k</sub></p>
+          <p class="para">(k+1) Hồi quy Y<sub>t</sub> theo X<sub>t</sub>, X<sub>t-1</sub>, …, X<sub>t-(k+1)</sub></p>
+          <p class="para">Quá trình này dừng ở độ trễ (k+1) hoặc (k+2) khi chúng ta nhận thấy các hệ số ứng với các biến trễ không có ý nghĩa thống kê hoặc đổi dấu. </p>
+          <p class="para">Quá trình trên vướng phải bốn nhược điểm như sau:</p>
+          <p class="para">Không có tiên liệu trước là độ trễ sẽ là bao nhiêu.</p>
+          <p class="para">Mô hình có thêm một độ trễ thì mất đi một bậc tự do, nếu dữ liệu chuỗi thời gian không đủ dài thì ý nghĩa thống kê của mô hình ngày càng kém.</p>
+          <p class="para">Các biến giải thích thực chất là giá trị của một biến X theo thời gian, điều này gây ra sự tương quan giữa các biến giải thích trong mô hình, tức là có hiện tượng đa cộng tuyến. Ước lượng các tham số của mô hình trong trường hợp có đa cộng tuyến sẽ cho kết quả kém chính xác. </p>
+          <p class="para">Việc xác định độ trễ k của mô hình (6.5) theo cách thức trên là một dạng của “đào mỏ dữ liệu”.</p>
+        </div>
+        <div class="section"><h3 class="title">Mô hình Koyck</h3>
+          
+          <p class="para">Giả định:</p>
+          <p class="para">Tất cả các hệ số ứng với biến trễ có cùng dấu</p>
+          <p class="para">Các hệ số tuân theo cấp số nhân giảm dần: </p><figure><span class="media"><img src="/post-file/94c706b8/31491.png" height="27" width="68" alt="31491.png"></span></figure>với 0 &lt; 
+λ size 12{λ} {} &lt; 1.
+          <p class="para">Chúng ta viết lại mô hình (6.5) như sau</p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31496.png" height="27" width="296" alt="31496.png"></span></figure>(6.6)
+          <p class="para">Tương tự</p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31476.png" height="27" width="331" alt="31476.png"></span></figure>(6.7)
+          <p class="para">Nhân (6.7) với 
+λ size 12{λ} {}</p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31478.png" height="27" width="363" alt="31478.png"></span></figure> (6.8)
+          <p class="para">Lấy (6.6) trừ (6.7)</p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31492.png" height="26" width="282" alt="31492.png"></span></figure>(6.9)
+          <p class="para">Kết quả cuối cùng </p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31497.png" height="26" width="220" alt="31497.png"></span></figure> (6.10)
+          <p class="para">Với</p><figure><span class="media"><img src="/post-file/94c706b8/31482.png" height="26" width="96" alt="31482.png"></span></figure>, 
+γt size 12{γ rSub { size 8{t} } } {} còn được gọi là trung bình trượt của 
+λ size 12{λ} {}<sub>t</sub> và 
+λ size 12{λ} {}<sub>t-1</sub>.
+          <p class="para">Mô hình (6.10) được gọi là mô hình chuyển dạng Koyck. Chúng ta đã chuyển mô hình trễ phân phối thành mô hình tự hồi quy. </p>
+        </div>
+        <div class="section"><h3 class="title">Mô hình kỳ vọng thích nghi</h3>
+          
+          <p class="para">Giả sử mô hình xác định cầu tiền có dạng như sau</p><div class="footnote">P.Cagan, “The Monetary Dynamics of Hyperinflations”, in M.Friedman (ed.), “<em>Studies in the Quantity Theory of Money”</em>, University of Chicago Press, 1956.</div>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31485.png" height="27" width="130" alt="31485.png"></span></figure> (6.11)
+          <p class="para">Y : Cầu tiền </p>
+          <p class="para">X*: Giá trị kỳ vọng</p><div class="footnote">Giá trị kỳ vọng ở đây mang ý nghĩa giá trị được mong đợi, không mang ý nghĩa giá trị trung bình thực.</div> của lãi suất danh nghĩa
+          <p class="para">λ size 12{λ} {}: Sai số hồi quy</p>
+          <p class="para">Lãi suất kỳ vọng của năm nay(năm t) không thể quan sát được một cách trực tiếp mà được xác định như sau</p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31481.png" height="27" width="165" alt="31481.png"></span></figure>với 0 &lt; 
+λ size 12{λ} {} ≤ 1.
+          <p class="para">Biểu thức này hàm ý kỳ vọng của người ta thay đổi(thích hợp) theo lãi suất thực tế, hay nói cách khác người ta học hỏi từ sai lầm. </p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31469.png" height="27" width="151" alt="31469.png"></span></figure>(6.12)
+          <p class="para">Thay (6.12) vào (6.11)</p>
+          <figure>
+            <span class="media">
+              <img src="/post-file/94c706b8/31472.png" height="27" width="226" alt="31472.png">
+            </span>
+          </figure>
+          <p class="para">Qua một số phép biến đổi tương tự như mô hình Koyck ta có</p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31471.png" height="26" width="226" alt="31471.png"></span></figure>(6.13)
+          <p class="para">Với </p><figure><span class="media"><img src="/post-file/94c706b8/31475.png" height="26" width="126" alt="31475.png"></span></figure>
+        </div>
+        <div class="section"><h3 class="title">Mô hình hiệu chỉnh từng phần</h3>
+          
+          <p class="para">Mô hình hiệu chỉnh từng phần phù hợp với phân tích hồi quy có độ trễ do lý do kỹ thuật và định chế. </p>
+          <p class="para">Giả sử mức đầu tư tư bản tối ưu ứng với một mức sản lượng X cho trước là Y*. Mô hình hồi quy đơn giản Y* theo X như sau:</p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31487.png" height="27" width="131" alt="31487.png"></span></figure> (6.14)
+          <p class="para">Thực tế chúng ta không trực tiếp quan sát được 
+Yt size 12{Y rSub { size 8{t} }  rSup { size 8{*} } } {}. </p>
+          <p class="para">Giả định 
+Yt size 12{Y rSub { size 8{t} }  rSup { size 8{*} } } {} được xác định như sau:</p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31484.png" height="27" width="159" alt="31484.png"></span></figure>với 0 &lt; 
+λ size 12{λ} {} ≤ 1. (6.15)
+          <p class="para">Trong đó </p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31494.png" height="26" width="85" alt="31494.png"></span></figure>: Thay đổi lượng tư bản thực tế, cũng chính là đầu tư trong kỳ
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31474.png" height="27" width="64" alt="31474.png"></span></figure>: Thay đổi lượng tư bản mong muốn
+          <p class="para">Từ (6.14) và(6.15) sau một vài phép biến đổi chúng ta nhận được</p>
+          <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31479.png" height="26" width="241" alt="31479.png"></span></figure>(6.17)
+          <p class="para">Một lần nữa chúng ta lại nhận được mô hình tự hồi quy.</p>
+        </div>
+      </div>
+      <div class="section"><h2 class="title">Ước lượng mô hình tự hồi quy</h2>
+        
+        <p class="para">Trong cả ba mô hình vừa xét, chúng ta đều nhận được mô hình cuối cùng có dạng tự hồi quy.</p>
+        <p class="para">Koyck:</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31489.png" height="26" width="275" alt="31489.png"></span></figure> (6.18)
+        <p class="para">Kỳ vọng thích nghi</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31498.png" height="26" width="310" alt="31498.png"></span></figure> (6.19)
+        <p class="para">Hiệu chỉnh từng phần</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31483.png" height="26" width="241" alt="31483.png"></span></figure>(6.20)
+        <p class="para">Dạng chung của ba mô hình này là </p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31486.png" height="26" width="193" alt="31486.png"></span></figure>(6.21)
+        <p class="para">Có hai vấn đề cần lưu tâm đối với mô hình (6.21):</p>
+        <p class="para">Thứ nhất, có sự hiện diện của biến ngẫu nhiên trong các biến độc lập, đó là Y<sub>t-1</sub>. Điều này vi phạm điều kiện của mô hình hồi quy tuyến tính cổ điển.</p>
+        <p class="para">Thứ hai, có khả năng xảy ra hiện tượng tương quan chuỗi.</p>
+        <p class="para">Để tránh các hệ quả bất lợi do Y<sub>t-1</sub> gây ra người ta sử dụng một biến thay thế cho Y<sub>t-1</sub> với đặc tính biến này tương quan mạnh với Y<sub>t-1</sub> nhưng không tương quan với X<sub>t</sub>. Biến độc lập có đặc tính vừa kể được gọi là biến công cụ</p><div class="footnote">N.Levitan có đề xuất dùng X<sub>t-1</sub> làm biến công cụ cho Y<sub>t-1</sub> và dề xuất một hệ phương trình chuẩn đặc biệt cho ước lượng hệ số, nhưng vấn đề đa cộng tuyến của mô hình cũng không được khắc phục triệt để. (Theo Gujarati, Basic Econometrics, 3<sup>rd</sup> Edition,Mc Graw-Hill Inc,1995, trang 604-605).</div>. 
+        <p class="para">6.6. Phát hiện tự tương quan trong mô hình tự hồi quy</p>
+        <p class="para">Trị thống kê h</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31488.png" height="54" width="146" alt="31488.png"></span></figure>(6.22)
+        <p class="para">Trong đó: n = cỡ mẫu; 
+varαˆ2 size 12{"var" left ( { hat  {α}} rSub { size 8{2} }  right )} {} = phương sai hệ số ước lượng của Y<sub>t-1</sub>. </p>
+        <p class="para"></p><figure><span class="media"><img src="Picture%201.wmf" height="23" width="14" alt="Picture 1.wmf"></span></figure> là hệ số tự tương quan mẫu bậc nhất được xác định từ công thức
+        <p class="para"></p><figure><span class="media"><img src="/post-file/94c706b8/31477.png" height="93" width="89" alt="31477.png"></span></figure>(6.23)
+        <p class="para">h có phân phối chuẩn hoá tiệm cận. Từ phân phối chuẩn hoá chúng ta có </p>
+        <p class="para">P(-1,96 &lt; h &lt; 1,96) = 0,95</p>
+        <p class="para">Quy tắc quyết định:</p>
+        <p class="para">Nếu h &lt; -1,96, chúng ta bác bỏ H<sub>0</sub> cho rằng mô hình không có tự tương quan bậc 1 nghịch. </p>
+        <p class="para">Nếu h &gt; 1,96, chúng ta bác bỏ H<sub>0</sub> cho rằng mô hình không có tự tương quan bậc 1 thuận. </p>
+        <p class="para">Nếu -1,96 &lt; h &lt; 1,96: chúng ta không thể bác bỏ H<sub>0</sub> cho rằng không có tự tương quan bậc nhất.</p>
+      </div>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Bài tập kinh tế lương</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Bài tập</h1>
+      
+      <p class="para">1. Kết quả ước lượng được có phù hợp với lí thuyết kinh tế hay không?</p>
+      <p class="para">Khi thu nhập tăng thì nhu cầu tăng. Mô hình phù hợp với lí thuyết kinh tế.</p>
+      <p class="para">2. Cho biết ý nghĩa của 0</p>
+      <p class="para">β1 size 12{β rSub { size 8{1} } } {} và 1 
+β2 size 12{β rSub { size 8{2} } } {}</p>
+      <p class="para">3. Khi thu nhập tăng 10.000 đồng (10 đơn vị) thì nhu cầu (trung bình) tăng ít nhất bao</p>
+      <p class="para">nhiêu.</p>
+      <p class="para">- Theo yêu cầu của bài toán ta phải tìm khoảng tin cậy tối thiểu với độ tin cậy (1 - 
+α size 12{α} {}) =</p>
+      <p class="para">0,95 cho tham số 
+β1 size 12{β rSub { size 8{1} } } {}. Khoảng tin cậy đó là:</p>
+      <p class="para">β1 size 12{β rSub { size 8{1} } } {} size 12{ &gt;= {}} {}β1ˆ size 12{ {β rSub { size 8{1} } }  cSup { size 8{ widehat } } } {} - 
+tαn−k size 12{t rSub { size 8{α}   rSup { size 8{n - k} } } } {}Se(
+β1ˆ size 12{ {β rSub { size 8{1} } }  cSup { size 8{ widehat } } } {})</p>
+      <p class="para">Khi thu nhập tăng 10.000 đồng/tháng thì nhu cầu (trung bình) tăng ít nhất 0,4635</p>
+      <p class="para">lít/tháng.</p>
+      <p class="para">4. Hãy ước lượng mức tăng nhu cầu về bia băng khoảng tin cậy 95% khi thu nhập tăng</p>
+      <p class="para">100.000 đồng (10 đơn vị).</p>
+    </div><p class="para">Xem chi tiết <a href="Bai%20tap%20kinh%20te%20luong.pdf">tại đây</a></p>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Giới thiệu mô hình ARIMA</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    
+    <div class="section"><h1 class="title">Tính dừng của dữ liệu</h1>
+      
+      <p class="para">Quá trình ngẫu nhiên(Stochastic process)</p>
+      <p class="para">Bất cứ dữ liệu chuỗi thời gian nào cũng được tạo ra bằng một quá trình ngẫu nhiên. Một dãy số liệu thực tế cụ thể như giá bắp cải từng tháng ở hình 7.1 là kết quả của một quá trình ngẫu nhiên. Đối với dữ liệu chuỗi thời gian, chúng ta có những khái niệm về tổng thể và mẫu như sau:</p>
+      <p class="para">Quá trình ngẫu nhiên là một tổng thể.</p>
+      <p class="para">Số liệu thực tế sinh ra từ quá trình ngẫu nhiên là mẫu.</p>
+      <p class="para">Tính dừng(Stationary)</p>
+      <p class="para">Một quá trình ngẫu nhiên được gọi là có tính dừng khi nó có các tính chất sau:</p>
+      <p class="para">Kỳ vọng không đổi theo thời gian, E(Y<sub>t</sub>) =
+μ size 12{μ} {}.</p>
+      <p class="para">Phương sai không đổi theo thời gian, Var(Y<sub>t</sub>) = E(Y<sub>t</sub>-
+μ size 12{μ} {}) = 
+σ size 12{σ} {}<sup>2</sup>.</p>
+      <p class="para">Đồng phương sai chỉ phụ thuộc khoảng cách của độ trễ mà không phụ thuộc thời điểm tính đồng phương sai đó, v<sub>k</sub> = E[(Y<sub>t</sub>-
+μ size 12{μ} {})(Y<sub>t-k</sub>-
+μ size 12{μ} {})] không phụ thuộc t.</p>
+      <p class="para">Lưu ý: Chúng ta có thể biến dữ liệu chuỗi thời gian từ không có tính dừng thành có tính dừng bằng cách lấy sai phân của nó.</p>
+      <p class="para">w<sub>t</sub> = Y<sub>t</sub>-Y<sub>t-1</sub>: Sai phân bậc nhất</p>
+      <p class="para">wt2=wt−wt−1 size 12{w rSub { size 8{t} }  rSup { size 8{2} } =w rSub { size 8{t} }  - w rSub { size 8{t - 1} } } {}: Sai phân bậc hai…</p>
+    </div>
+    <div class="section"><h1 class="title">Hàm tự tương quan và hàm tự tương quan mẫu</h1>
+      
+      <p class="para">Hàm tự tương quan(ACF) ở độ trễ k được ký hiệu là 
+ρk size 12{ρ rSub { size 8{k} } } {} được định nghĩa như sau:</p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/a9eeacbb/29051.png" height="50" width="209" alt="29051.png"></span></figure> (7.11)
+      <p class="para">Tính chất của ACF</p>
+      <p class="para">ρk size 12{ρ rSub { size 8{k} } } {} không có thứ nguyên.</p>
+      <p class="para">Giá trị của 
+ρk size 12{ρ rSub { size 8{k} } } {} nằm giữa -1 và 1.</p>
+      <p class="para">Trong thực tế chúng ta chỉ có thể có số liệu thực tế là kết quả của quá trình ngẫu nhiên, do đó chúng chỉ có thể tính toán được hàm tự tương quan mẫu(SAC), ký hiệu là 
+rk size 12{r rSub { size 8{k} } } {}.</p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/a9eeacbb/29043.png" height="48" width="54" alt="29043.png"></span></figure>với 
+      <p class="para"></p><figure><span class="media"><img src="/post-file/a9eeacbb/29057.png" height="48" width="189" alt="29057.png"></span></figure>và <figure><span class="media"><img src="/post-file/a9eeacbb/29036.png" height="48" width="127" alt="29036.png"></span></figure>
+      <p class="para">Độ lệch chuẩn hệ số tự tương quan mẫu</p>
+      <p class="para">s(r<sub>j</sub>) = </p><figure><span class="media"><img src="/post-file/a9eeacbb/29048.png" height="76" width="85" alt="29048.png"></span></figure>(7.12)
+      <p class="para">Trị thống kê t</p>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29038.png" height="50" width="550" alt="29038.png">
+        </span>
+      </figure>
+      <p class="para">Với cỡ mẫu lớn thì t<sub>k</sub> ~ Z nên với t &gt; 1,96 thì r<sub>k</sub> khác không có ý nghĩa thống kê, khi đó người ta gọi r<sub>k</sub> là 1 đỉnh.</p>
+      <p class="para">Các phần mềm kinh tế lượng sẽ tính toán cho chúng ta kết quả của SAC và các giá trị đến hạn(hoặc trị thống kê t) của nó ứng với mức ý nghĩa 
+α size 12{α} {} = 5%.</p>
+      <p class="para">Thống kê Ljung-Box</p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/a9eeacbb/29044.png" height="54" width="202" alt="29044.png"></span></figure> (7.14)
+      <p class="para">n là cỡ mẫu </p>
+      <p class="para">m là chiều dài của độ trễ</p>
+      <p class="para">H<sub>0</sub>: Tất cả các 
+rk size 12{r rSub { size 8{k} } } {} đều bằng 0.</p>
+      <p class="para">H<sub>1</sub>: Không phải tất cả các 
+rk size 12{r rSub { size 8{k} } } {} đều bằng 0.</p>
+      <p class="para">Nếu LB &gt; 
+χm,1−α2 size 12{χ rSub { size 8{m,1 - α} }  rSup { size 8{2} } } {} thì ta bác bỏ H<sub>0</sub>.</p>
+      <p class="para">Một số phần mềm kinh tế lượng có tính toán trị thống kê LB.</p>
+    </div>
+    <div class="section"><h1 class="title">Hàm tự tương quan riêng phần (PACF)</h1>
+      
+      <p class="para">Hệ số tự tương quan riêng phần với độ trễ k đo lường tương quan của Y<sub>t-k</sub> với Y<sub>t</sub> sau khi loại trừ tác động tương quan của tất các các độ trễ trung gian. Công thức tính PACF như sau</p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/a9eeacbb/29056.png" height="98" width="142" alt="29056.png"></span></figure> (7.15)
+      <p class="para">Độ lệch chuẩn của r<sub>kk</sub></p><div class="footnote">Công thức tính độ lệch chuẩn của r<sub>kk</sub> phụ thuộc vào bậc của sai phân. Công thức trình bày ở trên là công thức gần đúng với số quan sát đủ lớn.</div>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29041.png" height="49" width="550" alt="29041.png">
+        </span>
+      </figure>
+      <p class="para">Trị thống kê t</p>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29042.png" height="50" width="550" alt="29042.png">
+        </span>
+      </figure>
+      <p class="para">Với cỡ mẫu lớn thì t<sub>kk</sub>~ Z nên với t<sub>kk</sub>&gt; 1,96 thì r<sub>kk</sub> khác không có ý nghĩa thống kê, khi đó người ta gọi r<sub>kk</sub> là 1 đỉnh.</p>
+      <p class="para">Các chương trình kinh tế lượng có thể tính toán cho chúng ta các giá trị PACF, các giá trị tới hạn hay trị thống kê t.</p>
+      <p class="para">Mô hình AR, MA và ARMA</p>
+      <p class="para">Xét quá trình ngẫu nhiên có tính dừng với dữ liệu chuỗi thời gian Y<sub>t</sub> có E(Y<sub>t</sub>) = 
+μ size 12{μ} {} và sai số ngẫu nhiên 
+μ size 12{μ} {}<sub>t</sub> có trung bình bằng 0 và phương sai 
+σ size 12{σ} {}<sup>2</sup>(nhiễu trắng).</p>
+      <p class="para">Mô hình tự hồi quy (AR-<u>A</u>uto<u>r</u>egressive Model)</p>
+      <p class="para">Mô hình tự hồi quy bậc p được ký hiệu là AR(p) có dạng</p>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29052.png" height="61" width="550" alt="29052.png">
+        </span>
+      </figure>
+      <p class="para"><em>Nhận dạng mô hình AR(p):</em> PACF có đỉnh đến độ trễ p và SAC suy giảm nhanh ngay sau độ trễ thứ nhất thì mô hình dự báo có dạng tự hồi quy bậc p.</p>
+      <p class="para">Mô hình trung bình trượt(MA-<u>M</u>oving <u>a</u>verage Model)</p>
+      <p class="para">Mô hình trung bình trượt bậc q được ký hiệu là MA(q) có dạng</p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/a9eeacbb/29053.png" height="27" width="218" alt="29053.png"></span></figure> (7.18)
+      <p class="para">với 
+μ size 12{μ} {} là hằng số, 
+ε size 12{ε} {}<sub>t </sub>là nhiễu trắng.</p>
+      <p class="para">Nhận dạng mô hình MA(q): SAC có đỉnh đến độ trễ q và SPAC suy giảm nhanh ngay sau độ trễ thứ nhất.</p>
+      <p class="para">Mô hình kết hợp tự hồi quy kết hợp trung bình trượt(ARMA)</p>
+      <p class="para">Mô hình có tự hồi quy bậc p và trung bình trượt bậc q được ký hiệu là ARMA(p,q) có dạng</p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/a9eeacbb/29054.png" height="27" width="427" alt="29054.png"></span></figure> (7.19)
+      <p class="para">Nhận dạng mô hình ARMA(p,q): cả SAC và SPAC đều có giá trị giảm dần theo hàm mũ. Nhận dạng đúng p và q đòi hỏi phải có nhiều kinh nghiệm. Trong thực hành người ta chọn một vài mô hình ARMA và lựa chọn mô hình tốt nhất. </p>
+      <p class="para">Mô hình ARIMA và SARIMA</p>
+      <p class="para">ARIMA</p>
+      <p class="para">Đa số dữ liệu kinh tế theo chuỗi thời gian không có tính dừng(stationary) mà có tính kết hợp(integrated). Để nhận được dữ liệu có tính dừng, chúng ta phải sử dụng sai phân của dữ liệu. </p>
+      <p class="para">Các bậc sai phân</p>
+      <p class="para">Sai phân bậc 0 là I(0): chính là dữ liệu gốc Y<sub>t</sub>.</p>
+      <p class="para">Sai phân bậc 1 là I(1): w<sub>t</sub> = Y<sub>t</sub> – Y<sub>t-1</sub>.</p>
+      <p class="para">Sai phân bậc 2 là I(2): w<sup>2</sup><sub>t</sub> = w<sub>t</sub> – w<sub>t-1</sub>…</p>
+      <p class="para">Sai phân bậc d ký hiệu I(d).</p>
+      <p class="para">Mô hình ARMA(p,q) áp dụng cho I(d) được gọi là mô hình ARIMA(p,d,q).</p>
+      <p class="para">SARIMA</p>
+      <p class="para">Trong mô hình ARIMA nếu chúng ta tính toán sai phân bậc nhất với độ trễ lớn hơn 1 để khử tính mùa vụ như sau w<sub>t </sub>= Y<sub>t </sub>– Y<sub>t-s</sub>, với s là số kỳ giữa các mùa thì mô hình được gọi là SARIMA hay ARIMA có tính mùa vụ.</p>
+      <p class="para">Phương pháp luận Box-Jenkins</p>
+      <p class="para">Phương pháp luận Box-Jenkins cho mô hình ARIMA có bốn bước như sau:</p>
+      <p class="para">Bước 1: Xác lập mô hình ARIMA(p,d,q)</p>
+      <p class="para">Dùng các đồ thị để xác định bậc sai phân cần thiết để đồ thị có tính dừng. Giả sử dữ liệu dùng ở I(d). Dùng đồ thị SAC và SPAC của I(d) để xác định p và q. </p>
+      <p class="para">Triển khai dạng của mô hình.</p>
+      <p class="para">Bước 2: Tính toán các tham số của mô hình.</p>
+      <p class="para">Trong một số dạng ARIMA đơn giản chúng ta có thể dùng phương pháp bình phương tối thiểu. Một số dạng ARIMA phức tạp đòi hỏi phải sử dụng các ước lượng phi tuyến. Chúng ta không phải lo lắng về việc ước lượng tham số vì các phần mềm kinh tế lượng sẽ tính giúp chúng ta. Quay lại bước 1 xây dựng mô hình với cặp (p,q) khác dường như cũng phù hợp. Giả sử chúng ta ước lượng được m mô hình ARIMA. </p>
+      <p class="para">Bước 3: Kiểm tra chẩn đoán</p>
+      <p class="para">So sánh các mô hình ARIMA đã ước lượng với các mô hình truyền thống(tuyến tính, đường xu hướng, san bằng số mũ,…) và giữa các mô hình ARIMA với nhau để chọn mô hình tốt nhất. </p>
+      <p class="para">Bước 4: Dự báo</p>
+      <p class="para">Trong đa số trường hợp mô hình ARIMA cho kết quả dự báo ngắn hạn đáng tin cậy nhất trong các phương pháp dự báo. Tuy nhiên giới hạn của của ARIMA là:</p>
+      <p class="para">Số quan sát cần cho dự báo phải lớn. </p>
+      <p class="para">Chỉ dùng để dự báo ngắn hạn</p>
+      <p class="para">Không thể đưa các yếu tố thay đổi có ảnh hưởng đến biến số cần dự báo của thời kỳ cần dự báo vào mô hình.</p>
+      <p class="para">Xây dựng mô hình ARIMA theo phương pháp luận Box-Jenkins có tính chất nghệ thuật hơn là khoa học, hơn nữa kỹ thuật và khối lượng tính toán khá lớn nên đòi hỏi phải có phần mềm kinh tế lượng chuyên dùng. </p>
+      <p class="para">MỘT SỐ GIÁ TRỊ Z THƯỜNG ĐƯỢC SỬ DỤNG</p>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29049.png" height="227" width="436" alt="29049.png">
+        </span>
+      </figure>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29055.png" height="229" width="441" alt="29055.png">
+        </span>
+      </figure>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29050.png" height="224" width="324" alt="29050.png">
+        </span>
+      </figure>
+      <p class="para">Nguồn: hàm Normsinv của Excel.</p>
+      <p class="para"></p>
+      <p class="para">MỘT SỐ GIÁ TRỊ t THƯỜNG ĐƯỢC SỬ DỤNG</p>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29037.png" height="244" width="468" alt="29037.png">
+        </span>
+      </figure>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29046.png" height="297" width="468" alt="29046.png">
+        </span>
+      </figure>
+      <p class="para">Nguồn: hàm Tinv của Excel.</p>
+      <p class="para">MỘT SỐ GIÁ TRỊ F TỚI HẠN TRÊN THƯỜNG ĐƯỢC SỬ DỤNG</p>
+      <p class="para">Mức ý nghĩa 
+α size 12{α} {} = 5%</p>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29039.png" height="202" width="543" alt="29039.png">
+        </span>
+      </figure>
+      <p class="para">
+        </p><figure>
+          <span class="media">
+            <img src="/post-file/a9eeacbb/29040.png" height="899" width="450" alt="29040.png">
+          </span>
+        </figure>
+      
+      <p class="para">Nguồn: hàm Finv của Excel.</p>
+      <p class="para">MỘT SỐ GIÁ TRỊ TỚI HẠN TRÊN THƯỜNG ĐƯỢC SỬ DỤNG</p>
+      <p class="para">Mức ý nghĩa 
+α size 12{α} {} = 5%</p>
+      <figure>
+        <span class="media">
+          <img src="/post-file/a9eeacbb/29045.png" height="202" width="460" alt="29045.png">
+        </span>
+      </figure>
+      <p class="para">
+        </p><figure>
+          <span class="media">
+            <img src="/post-file/a9eeacbb/29047.png" height="952" width="523" alt="29047.png">
+          </span>
+        </figure>
+      
+      <p class="para">Nguồn: Hàm Chiinv của Excel</p>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Xây dựng mô hình hồi quy tuyến tính bội</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Xây dựng mô hình</h1>
+      
+      <p class="para">Giới thiệu</p>
+      <p class="para">Mô hình hồi quy hai biến mà chúng ta đã nghiên cứu ở chương 3 thường không đủ khả năng giải thích hành vi của biến phụ thuộc. Ở chương 3 chúng ta nói tiêu dùng phụ thuộc vào thu nhập khả dụng, tuy nhiên có nhiều yếu tố khác cũng tác động lên tiêu dùng, ví dụ độ tuổi, mức độ lạc quan vào nền kinh tế, nghề nghiệp… Vì thế chúng ta cần bổ sung thêm biến giải thích(biến độc lập) vào mô hình hồi quy. Mô hình với một biến phụ thuộc với hai hoặc nhiều biến độc lập được gọi là hồi quy bội. </p>
+      <p class="para">Chúng ta chỉ xem xét hồi quy tuyến tính bội với mô hình tuyến tính với trong tham số, không nhất thiết tuyến tính trong biến số. </p>
+      <p class="para">Mô hình hồi quy bội cho tổng thể </p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27968.png" height="27" width="268" alt="27968.png"></span></figure> (4.1)
+      <p class="para">Với X<sub>2,i</sub>, X<sub>3,i</sub>,…,X<sub>k,i</sub> là giá trị các biến độc lập ứng với quan sát i</p>
+      <p class="para">β1 size 12{β rSub { size 8{1} } } {}﹐ 
+β2 size 12{β rSub { size 8{2} } } {}﹐ 
+β3 size 12{β rSub { size 8{3} } } {}﹐…﹐ 
+βk size 12{β rSub { size 8{k} } } {}là các tham số của hồi quy</p>
+      <p class="para">βi size 12{β rSub { size 8{i} } } {}là sai số của hồi quy</p>
+      <p class="para">Với một quan sát i, chúng ta xác định giá trị kỳ vọng của Yi</p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27984.png" height="29" width="296" alt="27984.png"></span></figure> (4.2)
+      <p class="para">Ý nghĩa của tham số</p>
+      <p class="para">Các hệ số 
+β size 12{β} {} được gọi là các hệ số hồi quy riêng</p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27971.png" height="51" width="97" alt="27971.png"></span></figure> (4.3)
+      <p class="para">β size 12{β} {}<sub>k </sub>đo lường tác động riêng phần của biến X<sub>m</sub> lên Y với điều kiện các biến số khác trong mô hình không đổi. Cụ thể hơn nếu các biến khác trong mô hình không đổi, giá trị kỳ vọng của Y sẽ tăng 
+β size 12{β} {}<sub>m</sub> đơn vị nếu X<sub>m</sub> tăng 1 đơn vị.</p>
+      <p class="para">Giả định của mô hình</p>
+      <p class="para">Sử dụng các giả định của mô hình hồi quy hai biến, chúng ta bổ sung thêm giả định sau:</p>
+      <p class="para">Các biến độc lập của mô hình không có sự phụ thuộc tuyến tính hoàn hảo, nghĩa là không thể tìm được bộ số thực (
+β size 12{β} {}<sub></sub>﹐
+β size 12{β} {}<sub>2</sub>﹐...﹐
+β size 12{β} {}<sub>k</sub>) sao cho </p>
+      <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27960.png" height="27" width="241" alt="27960.png"></span></figure>với mọi i.
+      <p class="para">Giả định này còn được được phát biểu là “ không có sự đa cộng tuyến hoàn hảo trong mô hình”.</p>
+      <p class="para">Số quan sát n phải lớn hơn số tham số cần ước lượng k.</p>
+      <p class="para">Biến độc lập X<sub>i</sub> phải có sự biến thiên từ quan sát này qua quan sát khác hay Var(X<sub>i</sub>)&gt;0.</p>
+      <p class="para">Ước lượng tham số của mô hình hồi quy bội</p>
+      <div class="section"><h2 class="title">Hàm hồi quy mẫu và ước lượng tham số theo phương pháp bình phương tối thiểu</h2>
+        
+        <p class="para">Trong thực tế chúng ta thường chỉ có dữ liệu từ mẫu. Từ số liệu mẫu chúng ta ước lượng hồi quy tổng thể.</p>
+        <p class="para">Hàm hồi quy mẫu </p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/5c899605/27975.png" height="67" width="550" alt="27975.png">
+          </span>
+        </figure>
+        <p class="para">Với các 
+βˆm size 12{ { hat  {β}} rSub { size 8{m} } } {} là ước lượng của tham số 
+β size 12{β} {}<sub>m</sub>. Chúng ta trông đợi 
+βˆm size 12{ { hat  {β}} rSub { size 8{m} } } {} là ước lượng không chệch của 
+β size 12{β} {}<sub>m</sub>, hơn nữa phải là một ước lượng hiệu quả. Với một số giả định chặt chẽ như ở mục 3.3.1 chương 3 và phần bổ sung ở 4.1, thì phương pháp tối thiểu tổng bình phương phần dư cho kết quả ước lượng hiệu quả 
+β size 12{β} {}<sub>m.</sub></p>
+        <p class="para">Phương pháp bình phương tối thiểu</p>
+        <p class="para">Chọn 
+β size 12{β} {}<sub>1</sub>﹐
+β size 12{β} {}<sub>2</sub>﹐ …﹐ 
+β size 12{β} {}<sub>k</sub> sao cho </p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27964.png" height="51" width="341" alt="27964.png"></span></figure>(4.5)
+        <p class="para">đạt cực tiểu.</p>
+        <p class="para">Điều kiện cực trị của (4.5)</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/5c899605/27990.png" height="215" width="550" alt="27990.png">
+          </span>
+        </figure>
+        <p class="para">Hệ phương trình (4.6) được gọi là hệ phương trình chuẩn của hồi quy mẫu (4.4).</p>
+        <p class="para">Cách giải hệ phương trình (4.4) gọn gàng nhất là dùng ma trận. Do giới hạn của chương trình, bài giảng này không trình bày thuật toán ma trận mà chỉ trình bày kết quả tính toán cho hồi quy bội đơn giản nhất là hồi quy ba biến với hai biến độc lập. Một số tính chất của hồi quy ta thấy được ở hồi quy hai biến độc lập có thể áp dụng cho hồi quy bội tổng quát. </p>
+      </div>
+      <div class="section"><h2 class="title">Ước lượng tham số cho mô hình hồi quy ba biến</h2>
+        
+        <p class="para">Hàm hồi quy tổng thể </p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27979.png" height="27" width="194" alt="27979.png"></span></figure> (4.7)
+        <p class="para">Hàm hồi quy mẫu</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27967.png" height="30" width="194" alt="27967.png"></span></figure> (4.8)
+        <p class="para">Nhắc lại các giả định</p>
+        <p class="para">Kỳ vọng của sai số hồi quy bằng 0: </p><figure><span class="media"><img src="/post-file/5c899605/27987.png" height="31" width="122" alt="27987.png"></span></figure>
+        <p class="para">Không tự tương quan:</p><figure><span class="media"><img src="/post-file/5c899605/27991.png" height="27" width="96" alt="27991.png"></span></figure>, i≠j
+        <p class="para">Phương sai đồng nhất: </p><figure><span class="media"><img src="/post-file/5c899605/27988.png" height="26" width="84" alt="27988.png"></span></figure>
+        <p class="para">Không có tương quan giữa sai số và từng X<sub>m</sub>: </p><figure><span class="media"><img src="/post-file/5c899605/27970.png" height="27" width="203" alt="27970.png"></span></figure>
+        <p class="para">Không có sự đa cộng tuyến hoàn hảo giữa X<sub>2</sub> và X<sub>3</sub>.</p>
+        <p class="para">Dạng hàm của mô hình được xác định một cách đúng đắn.</p>
+        <p class="para">Với các giả định này, dùng phương pháp bình phương tối thiểu ta nhận được ước lượng các hệ số như sau.</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/5c899605/27978.png" height="220" width="550" alt="27978.png">
+          </span>
+        </figure>
+      </div>
+      <div class="section"><h2 class="title">Phân phối của ước lượng tham số</h2>
+        
+        <p class="para">Trong phần này chúng ta chỉ quan tâm đến phân phối của các hệ số ước lựơng </p><figure><span class="media"><img src="/post-file/5c899605/27969.png" height="27" width="20" alt="27969.png"></span></figure> và<figure><span class="media"><img src="/post-file/5c899605/27958.png" height="29" width="21" alt="27958.png"></span></figure>. Hơn nữa vì sự tương tự trong công thức xác định các hệ số ước lượng nên chúng ta chỉ khảo sát<figure><span class="media"><img src="/post-file/5c899605/27962.png" height="27" width="20" alt="27962.png"></span></figure>. Ở đây chỉ trình bày kết quả<div class="footnote">Các thao tác chứng minh khá phức tạp, để tự chứng minh độc giả hãy nhớ lại các định nghĩa và tính chất của giá trị kỳ vọng, phương sai và hiệp phương sai của biến ngẫu nhiên.</div>.
+        <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27961.png" height="27" width="21" alt="27961.png"></span></figure>là một ước lượng không chệch : <figure><span class="media"><img src="/post-file/5c899605/27966.png" height="27" width="73" alt="27966.png"></span></figure>(4.13)
+        <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27983.png" height="99" width="306" alt="27983.png"></span></figure> (4.14)
+        <p class="para">Nhắc lại hệ số tương quan giữa X<sub>2</sub> và X<sub>3 </sub>: </p><figure><span class="media"><img src="/post-file/5c899605/27980.png" height="101" width="199" alt="27980.png"></span></figure>
+        <p class="para">Đặt 
+rX2X3 size 12{r rSub { size 8{X rSub { size 6{2} } X rSub { size 6{3} } } } } {}= r<sub>23</sub> biến đổi đại số (4.14) ta được</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27985.png" height="69" width="177" alt="27985.png"></span></figure> (4.15)
+        <p class="para">Từ các biểu thức (4.13) và (4.15) chúng ta có thể rút ra một số kết luận như sau: </p>
+        <p class="para">Nếu X2 và X3 có tương quan tuyến tính hoàn hảo thì </p><figure><span class="media"><img src="/post-file/5c899605/27965.png" height="27" width="21" alt="27965.png"></span></figure> =1. Hệ quả là <figure><span class="media"><img src="/post-file/5c899605/27974.png" height="27" width="52" alt="27974.png"></span></figure> vô cùng lớn hay ta không thể xác định được hệ số của mô hình hồi quy. 
+        <p class="para">Nếu X2 và X3 không tương quan tuyến tính hoàn hảo nhưng có tương quan tuyến tính cao thì ước lượng </p><figure><span class="media"><img src="Picture%2011.wmf" height="26" width="19" alt="Picture 11.wmf"></span></figure> vẫn không chệch nhưng không hiệu quả. 
+        <p class="para">Những nhận định trên đúng cho cả hồi quy nhiều hơn ba biến.</p>
+        <p class="para">R2 size 12{R rSup { size 8{2} } } {} và </p><figure><span class="media"><img src="Picture%2010.wmf" height="21" width="23" alt="Picture 10.wmf"></span></figure><sup></sup>hiệu chỉnh
+        <p class="para">Nhắc lại khái niệm về </p><figure><span class="media"><img src="Picture%209.wmf" height="21" width="23" alt="Picture 9.wmf"></span></figure>: <figure><span class="media"><img src="/post-file/5c899605/27972.png" height="45" width="147" alt="27972.png"></span></figure>
+        <p class="para">Một mô hình có </p><figure><span class="media"><img src="Picture%208.wmf" height="21" width="23" alt="Picture 8.wmf"></span></figure>lớn thì tổng bình phương sai số dự báo nhỏ hay nói cách khác độ phù hợp của mô hình đối với dữ liệu càng lớn. Tuy nhiên một tính chất đặc trưng quan trọng của là nó có xu hướng tăng khi số biến giải thích trong mô hình tăng lên. Nếu chỉ đơn thuần chọn tiêu chí là chọn mô hình có <figure><span class="media"><img src="Picture%207.wmf" height="21" width="23" alt="Picture 7.wmf"></span></figure>cao, người ta có xu hướng đưa rất nhiều biến độc lập vào mô hình trong khi tác động riêng phần của các biến đưa vào đối với biến phụ thuộc không có ý nghĩa thống kê.
+        <p class="para">Để hiệu chỉnh phạt việc đưa thêm biến vào mô hình, người ra đưa ra trị thống kê </p><figure><span class="media"><img src="Picture%206.wmf" height="21" width="23" alt="Picture 6.wmf"></span></figure>hiệu chỉnh(Adjusted 
+R2 size 12{R rSup { size 8{2} } } {} )<div class="footnote">Công thức của Theil, được sử dụng ở đa số các phần mềm kinh tế lượng. Một công thức khác do Goldberger đề xuất là Modified<figure><span class="media"><img src="/post-file/5c899605/27989.png" height="35" width="83" alt="27989.png"></span></figure>. (Theo Gujarati, Basic Econometrics-3<sup>rd</sup>, trang 208).</div>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27981.png" height="45" width="154" alt="27981.png"></span></figure> (4.16)
+        <p class="para">Với n là số quan sát và k là số hệ số cần ước lượng trong mô hình.</p>
+        <p class="para">Qua thao tác hiệu chỉnh này thì chỉ những biến thực sự làm tăng khả năng giải thích của mô hình mới xứng đáng được đưa vào mô hình.</p>
+      </div>
+      <div class="section"><h2 class="title">Kiểm định mức ý nghĩa chung của mô hình</h2>
+        
+        <p class="para">Trong hồi quy bội, mô hình được cho là không có sức mạnh giải thích khi toàn bộ các hệ số hồi quy riêng phần đều bằng không.</p>
+        <p class="para">Giả thiết </p>
+        <p class="para">H<sub>0</sub>: 
+β size 12{β} {}<sub>2</sub> = 
+β size 12{β} {}<sub>3</sub> = <sup>…</sup> = 
+β size 12{β} {}<sub>k </sub>= 0</p>
+        <p class="para">H<sub>1</sub>: Không phải tất cả các hệ số đồng thời bằng không.</p>
+        <p class="para">Trị thống kê kiểm định H<sub>0</sub>:</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/5c899605/27973.png" height="71" width="172" alt="27973.png">
+          </span>
+        </figure>
+        <p class="para">Quy tắc quyết định</p>
+        <p class="para">Nếu F<sub>tt</sub> &gt; F<sub>(k-1,n-k,</sub>β size 12{β} {}<sub>)</sub> thì bác bỏ H<sub>0</sub>.</p>
+        <p class="para">Nếu F<sub>tt</sub> ≤ F<sub>(k-1,n-k,</sub>β size 12{β} {}<sub>)</sub> thì không thể bác bỏ H<sub>0</sub>.</p>
+      </div>
+      <div class="section"><h2 class="title">Quan hệ giữa R2 và F</h2>
+        
+        <figure>
+          <span class="media">
+            <img src="/post-file/5c899605/27982.png" height="126" width="327" alt="27982.png">
+          </span>
+        </figure>
+      </div>
+      <div class="section"><h2 class="title">Ước lượng khoảng và kiểm định giả thiết thống kê cho hệ số hồi quy</h2>
+        
+        <p class="para">Ước lượng phương sai của sai số</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27986.png" height="68" width="75" alt="27986.png"></span></figure> (4.17)
+        <p class="para">Người ta chứng minh được </p><figure><span class="media"><img src="Picture%204.wmf" height="26" width="18" alt="Picture 4.wmf"></span></figure> là ước lượng không chệch của 
+σ size 12{σ} {}<sup>2</sup>, hay <figure><span class="media"><img src="Picture%203.wmf" height="26" width="70" alt="Picture 3.wmf"></span></figure>.
+        <p class="para">Nếu các sai số tuân theo phân phối chuẩn thì</p><figure><span class="media"><img src="/post-file/5c899605/27976.png" height="47" width="122" alt="27976.png"></span></figure>.
+        <p class="para">Ký hiệu</p><figure><span class="media"><img src="/post-file/5c899605/27959.png" height="33" width="130" alt="27959.png"></span></figure>. Ta có trị thống kê<figure><span class="media"><img src="/post-file/5c899605/27977.png" height="54" width="113" alt="27977.png"></span></figure>
+        <p class="para">Ước lượng khoảng cho 
+β size 12{β} {}<sub>m</sub> với mức ý nghĩa 
+β size 12{β} {} là</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/5c899605/27963.png" height="30" width="343" alt="27963.png"></span></figure> (4.18)
+        <p class="para">Thông thường chúng ta muốn kiểm định giả thiết H<sub>0</sub> là biến X<sub>m</sub> không có tác động riêng phần lên Y.</p>
+        <p class="para">H<sub>0 </sub>: 
+β size 12{β} {}<sub>m </sub>= 0</p>
+        <p class="para">H<sub>1 </sub>: 
+β size 12{β} {}<sub>m </sub>≠ 0</p>
+        <p class="para">Quy tắc quyết định </p>
+        <p class="para">Nếu /t-stat/ &gt; t<sub>(n-k,</sub>β size 12{β} {}<sub>/2)</sub> thì ta bác bỏ H<sub>0</sub>.</p>
+        <p class="para">Nếu /t-stat/≤ t<sub>(n-k,</sub>β size 12{β} {}<sub>/2)</sub> thì ta không thể bác bỏ H<sub>0</sub>.</p>
+      </div>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Dự báo theo đường xu hướng dài hạn</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+              <div class="section"><h1 class="title">Mô hình xu hướng tuyến tính</h1>
+        
+        <p class="para">Chúng ta sử dụng mô hình xu hướng tuyến tính nếu tin rằng biến Y tăng một lượng không đổi trong một đơn vị thời gian.</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/20fe8966/26894.png" height="29" width="92" alt="26894.png"></span></figure> (7.1)
+        <p class="para">hoặc dạng</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/20fe8966/26893.png" height="27" width="110" alt="26893.png"></span></figure> (7.2)
+        <p class="para">Ứng với dữ liệu ở hình 7.2, phương trình đường xu hướng là </p>
+        <p class="para">g<sub>t </sub>= 3,6544- 0,029t</p>
+        <p class="para">Với g<sub>t</sub> = tốc độ tăng trưởng GDP của Hoa Kỳ, tính bằng %.</p>
+        <p class="para">t = năm đang xét- 1991.</p>
+        <p class="para">Dự báo tốc độ tăng trưởng kinh tế cho năm 2000 là </p>
+        <p class="para">g<sub>2000 </sub>= 3,6544 – 0,029*(2000 – 1961) = 2,52 %</p>
+      </div>
+      <div class="section"><h1 class="title">Mô hình xu hướng dạng mũ</h1>
+        
+        <p class="para">Chúng ta sử dụng hàm mũ khi cho rằng có tỷ lệ tăng trưởng cố định trong một đơn vị thời gian. </p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/20fe8966/26895.png" height="29" width="68" alt="26895.png"></span></figure> (7.3)
+        <p class="para">chuyển dạng</p>
+        <p class="para"></p><figure><span class="media"><img src="/post-file/20fe8966/26891.png" height="29" width="145" alt="26891.png"></span></figure> (7.4)
+        <p class="para">Mô hình xu hướng dạng mũ dùng để dự báo dân số, sản lượng, nhu cầu năng lượng…Hình 7.3 cho thấy dân số của Việt Nam có dạng hàm mũ với phương trình ước lượng như sau:</p>
+        <p class="para">Y<sub>t</sub> = 33,933e<sup>0,0214n</sup></p>
+        <p class="para">Từ dạng hàm (7.3), kết quả (7.4) cho thấy tốc độ tăng dân số của Việt Nam trong thời kỳ 1960-1999 khoảng 2,14 %.</p>
+        <p class="para">
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/20fe8966/26896.png" height="373" width="544" alt="26896.png">
+            </span>
+          </figure>
+        
+        <p class="para">Hình 7.3. Dân số Việt Nam giai đoạn 1960-1999</p>
+        <p class="para">Nguồn : World Development Indicator CD-Rom 2000, World Bank.</p>
+      </div>
+      <div class="section"><h1 class="title">Mô hình xu hướng dạng bậc hai</h1>
+        
+        <p class="para"></p><figure><span class="media"><img src="/post-file/20fe8966/26892.png" height="29" width="130" alt="26892.png"></span></figure> (7.5)
+        <p class="para">Dấu của các tham số quyết định dạng đường xu hướng như sau:</p>
+        <p class="para">Nếu 
+β size 12{β} {}<sub>2</sub> và 
+β size 12{β} {}<sub>3</sub> đều dương: Y tăng nhanh dần theo thời gian. </p>
+        <p class="para">Nếu 
+β size 12{β} {}<sub>2</sub> âm và 
+β size 12{β} {}<sub>3</sub> dương: Y giảm sau đó tăng</p>
+        <p class="para">Nếu 
+β size 12{β} {}<sub>2</sub> dương và 
+β size 12{β} {}<sub>3</sub> âm: Y tăng nhưng tốc độ tăng giảm dần sau đó đạt cực trị và bắt đầu giảm.</p>
+      </div>
+     
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Ước lượng các hệ số của mô hình hồi quy theo phương pháp bình phương tối thiểu</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+         <div class="section"><h1 class="title">Các giả định của mô hình hồi quy tuyến tính cổ điển </h1>
+        
+        <p class="para">Các giả định về sai số hồi quy như sau đảm bảo cho các ước lượng hệ số hàm hồi quy tổng thể dựa trên mẫu theo phương pháp bình phương tối thiểu là ước lượng tuyến tính không chệch tốt nhất(BLUE).</p>
+        <p class="para">Giá trị kỳ vọng bằng 0: </p><figure><span class="media"><img src="/post-file/54bb21d8/25991.png" height="29" width="84" alt="25991.png"></span></figure>
+        <p class="para">Phương sai không đổi: </p><figure><span class="media"><img src="/post-file/54bb21d8/25987.png" height="29" width="178" alt="25987.png"></span></figure>
+        <p class="para">Không tự tương quan: </p><figure><span class="media"><img src="/post-file/54bb21d8/25997.png" height="31" width="245" alt="25997.png"></span></figure>
+        <p class="para">Không tương quan với X: </p><figure><span class="media"><img src="/post-file/54bb21d8/25980.png" height="31" width="254" alt="25980.png"></span></figure>
+        <p class="para">Có phân phối chuẩn: </p><figure><span class="media"><img src="/post-file/54bb21d8/25996.png" height="26" width="94" alt="25996.png"></span></figure>
+        <p class="para">Ở chương 5 chúng ta sẽ khảo sát hậu quả khi các giả thiết trên bị vi phạm.</p>
+      </div>
+      <div class="section"><h1 class="title">Phương pháp bình phương tối thiểu: </h1>
+        
+        <p class="para">Ý tưởng của phương pháp bình phương tối thiểu là tìm 
+βˆ1 size 12{ { hat  {β}} rSub { size 8{1} } } {} và 
+βˆ2 size 12{ { hat  {β}} rSub { size 8{2} } } {} sao cho tổng bình phương phần dư có giá trị nhỏ nhất.</p>
+        <p class="para">Từ hàm hồi quy (3.5)</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/54bb21d8/25983.png" height="27" width="198" alt="25983.png">
+          </span>
+        </figure>
+        <p class="para">Vậy </p><figure><span class="media"><img src="/post-file/54bb21d8/25988.png" height="51" width="192" alt="25988.png"></span></figure>(3.6)
+        <p class="para">Điều kiện để (3.6) đạt cực trị là:</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/54bb21d8/25992.png" height="144" width="550" alt="25992.png">
+          </span>
+        </figure>
+        <p class="para">Từ (3.7) và (3.8) chúng ta rút ra</p>
+        <p class="para">
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/54bb21d8/25985.png" height="67" width="550" alt="25985.png">
+            </span>
+          </figure>
+        
+        <p class="para">Các phương trình (3.9) và (3.10) được gọi là các phương trình chuẩn. Giải hệ phương trình chuẩn ta được</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/54bb21d8/25986.png" height="32" width="550" alt="25986.png">
+          </span>
+        </figure>
+        <p class="para">Thay (3.9) vào (3.8) và biến đổi đại số chúng ta có </p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/54bb21d8/25993.png" height="88" width="550" alt="25993.png">
+          </span>
+        </figure>
+        <p class="para">Đặt 
+xi=Xi−Xˉ size 12{x rSub { size 8{i} } =X rSub { size 8{i} }  -  { bar  {X}}} {} và 
+yi=Yi−Yˉ size 12{y rSub { size 8{i} } =Y rSub { size 8{i} }  -  { bar  {Y}}} {} ta nhận được</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/54bb21d8/25994.png" height="88" width="550" alt="25994.png">
+          </span>
+        </figure>
+      </div>
+      <div class="section"><h1 class="title">Tính chất của hàm hồi quy mẫu theo OLS</h1>
+        
+        <p class="para">Tính chất của tham số ước lượng</p>
+        <p class="para">βˆ1 size 12{ { hat  {β}} rSub { size 8{1} } } {} và 
+βˆ2 size 12{ { hat  {β}} rSub { size 8{2} } } {} là duy nhất ứng với một mẫu xác định gồm n quan sát (Xi,Yi). </p>
+        <p class="para">βˆ1 size 12{ { hat  {β}} rSub { size 8{1} } } {} và 
+βˆ2 size 12{ { hat  {β}} rSub { size 8{2} } } {} là các ước lượng điểm của 
+βˆ size 12{ { hat  {β}}} {}<sub>1</sub> và 
+βˆ2 size 12{ { hat  {β}} rSub { size 8{2} } } {} . Giá trị của 
+βˆ1 size 12{ { hat  {β}} rSub { size 8{1} } } {} và 
+βˆ2 size 12{ { hat  {β}} rSub { size 8{2} } } {} thay đổi theo mẫu dùng để ước lượng. </p>
+        <p class="para">Tính chất của hàm hồi quy mẫu<strong></strong></p><div class="footnote"><strong>Phần chứng minh các tính chất ở phần này có thể tìm đọc ở Gujarati, Basic Econometrics,3<sup>rd</sup> Edition, p56-59.</strong></div><strong></strong>
+        <p class="para">Hàm hồi quy mẫu đi qua giá trị trung bình của dữ liệu</p>
+        <p class="para">Thật vậy, từ (3.11) ta có 
+Yˉ=βˆ1−βˆ2Xˉ size 12{ { bar  {Y}}= { hat  {β}} rSub { size 8{1} }  -  { hat  {β}} rSub { size 8{2} }  { bar  {X}}} {}</p>
+        <p class="para">
+          </p><figure>
+            <span class="media">
+              <img src="/post-file/54bb21d8/25998.png" height="383" width="611" alt="25998.png">
+            </span>
+          </figure>
+        
+        <p class="para">Thu nhập X (XD)</p>
+        <p class="para">Hình 3.4. Đường hồi quy mẫu đi qua giá trị trung bình của dữ liệu</p>
+        <p class="para">Giá trị trung bình của ước lượng bằng giá trị trung bình của quan sát đối với biến phụ thuộc:
+EYˆ=Yˉ size 12{E left ( { hat  {Y}} right )= { bar  {Y}}} {}. </p>
+        <p class="para">Giá trị trung bình của phần dư bằng 0:
+Eei=0 size 12{E left (e rSub { size 8{i} }  right )=0} {}</p>
+        <p class="para">Các phần dư e<sub>i</sub> và Y<sub>i </sub>không tương quan với nhau: </p><figure><span class="media"><img src="/post-file/54bb21d8/25989.png" height="40" width="67" alt="25989.png"></span></figure>
+        <p class="para">Các phần dư e<sub>i </sub>và X<sub>i </sub>không tương quan với nhau:</p><figure><span class="media"><img src="/post-file/54bb21d8/25995.png" height="50" width="550" alt="25995.png"></span></figure>
+        <p class="para">Phân phối của 
+βˆ1 size 12{ { hat  {β}} rSub { size 8{1} } } {} và 
+βˆ2 size 12{ { hat  {β}} rSub { size 8{2} } } {}</p><div class="footnote">Có thể tính toán chứng minh các biểu thức này dựa vào các định nghĩa và định lý về kỳ vọng và phương sai. Tham khảoVũ Thiếu và đồng sự, Kinh tế lượng, PL chương 2, trang 61.</div>
+        <p class="para">Ước lượng 
+βˆ1 size 12{ { hat  {β}} rSub { size 8{1} } } {}βˆ2 size 12{ { hat  {β}} rSub { size 8{2} } } {}</p>
+        <p class="para">Kỳ vọng 
+Eβˆ1=β1 size 12{E left ( { hat  {β}} rSub { size 8{1} }  right )=β rSub { size 8{1} } } {}Eβˆ2=β2 size 12{E left ( { hat  {β}} rSub { size 8{2} }  right )=β rSub { size 8{2} } } {}</p>
+        <p class="para">Phương sai</p><figure><span class="media"><img src="/post-file/54bb21d8/25979.png" height="93" width="138" alt="25979.png"></span></figure><figure><span class="media"><img src="/post-file/54bb21d8/25982.png" height="72" width="108" alt="25982.png"></span></figure>
+        <p class="para">Sai số chuẩn</p><figure><span class="media"><img src="/post-file/54bb21d8/25981.png" height="96" width="550" alt="25981.png"></span></figure>
+        <p class="para">Phân phối </p><figure><span class="media"><img src="/post-file/54bb21d8/25984.png" height="91" width="550" alt="25984.png"></span></figure>
+        <p class="para">Hiệp phương sai của hai hệ số ước lượng</p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/54bb21d8/25990.png" height="79" width="221" alt="25990.png">
+          </span>
+        </figure>
+        <p class="para">Trong các biểu thức trên 
+σ2=varεi size 12{σ rSup { size 8{2} } ="var" left (ε rSub { size 8{i} }  right )} {} với giả định 
+εi~N(0,σ2) size 12{ε rSub { size 8{i} }  "~" N \( 0,σ rSup { size 8{2} }  \) } {}</p>
+      </div>
+    
+                        </div>
+                        
+                    </div>
+</section>
+
+</body>
+</html>

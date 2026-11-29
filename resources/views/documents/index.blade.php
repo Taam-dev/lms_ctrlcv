@@ -26,6 +26,79 @@
     </script>
     @endpush
 
+    @push('styles')
+    <style>
+        /* Form controls overrides for Kho Tài Liệu */
+        .doc-search-input {
+            background-color: #141417 !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            padding-left: 3rem !important; /* 48px to keep text clear of the search icon */
+            padding-right: 2.75rem !important;
+        }
+
+        .doc-search-input::placeholder {
+            color: #71717a !important;
+            opacity: 1 !important;
+        }
+
+        .doc-search-input:focus {
+            border-color: #ec4899 !important;
+            box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.35) !important;
+            outline: none !important;
+            background-color: #18181b !important;
+        }
+
+        .doc-select-filter {
+            background-color: #141417 !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23f43f5e' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+            background-position: right 0.75rem center !important;
+            background-repeat: no-repeat !important;
+            background-size: 1.25rem 1.25rem !important;
+            padding-left: 1rem !important;
+            padding-right: 2.75rem !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            cursor: pointer !important;
+        }
+
+        .doc-select-filter:focus {
+            border-color: #ec4899 !important;
+            box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.35) !important;
+            outline: none !important;
+        }
+
+        .doc-select-filter option {
+            background-color: #18181b !important;
+            color: #ffffff !important;
+            padding: 8px 12px !important;
+        }
+
+        /* Category pills scrollbar */
+        .doc-categories-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(236, 72, 153, 0.35) transparent;
+        }
+        .doc-categories-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+        .doc-categories-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 9999px;
+        }
+        .doc-categories-scroll::-webkit-scrollbar-thumb {
+            background: rgba(236, 72, 153, 0.4);
+            border-radius: 9999px;
+        }
+        .doc-categories-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(236, 72, 153, 0.75);
+        }
+    </style>
+    @endpush
+
     <!-- Hero Header Banner -->
     <section class="bg-neutral-950 text-white border-b border-white/10 relative overflow-hidden">
         <!-- Subtle Glow Background -->
@@ -37,10 +110,6 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div class="space-y-3 max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-[0.2em] bg-pink-500/10 text-pink-400 border border-pink-500/20">
-                        <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
-                        Thư Viện Tài Nguyên Tri Thức
-                    </div>
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
                         Kho Tài Liệu Học Tập
                     </h1>
@@ -70,7 +139,16 @@
                     </div>
 
                     @auth
-                        @if(Auth::user()->canManageDocuments())
+                        @if(Auth::user()->isAdmin())
+                            <a href="{{ route('admin.documents.index') }}"
+                               class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-white/10 hover:bg-white/20 text-white border border-white/15 transition duration-150 transform hover:-translate-y-0.5 shadow-lg">
+                                <svg class="w-4 h-4 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <span>Quản lý Kho tài liệu (Admin)</span>
+                            </a>
+                        @elseif(Auth::user()->isTeacher())
                             <a href="{{ route('documents.create') }}"
                                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white shadow-lg shadow-pink-600/30 hover:shadow-pink-600/50 transition duration-150 transform hover:-translate-y-0.5">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -95,8 +173,8 @@
                     <div class="flex flex-col md:flex-row gap-3">
                         <!-- Search Input -->
                         <div class="relative flex-grow">
-                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-neutral-400 z-10">
+                                <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                 </svg>
                             </div>
@@ -104,10 +182,11 @@
                                    name="search"
                                    value="{{ $search }}"
                                    placeholder="Tìm kiếm tài liệu, tên file, giảng viên hoặc mô tả..."
-                                   class="w-full pl-11 pr-10 py-3 bg-neutral-900/80 border border-white/10 rounded-xl text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition">
+                                   class="doc-search-input w-full py-3 rounded-xl text-sm transition"
+                                   style="background-color: #141417 !important; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.15) !important; padding-left: 3.25rem !important; padding-right: 2.75rem !important;">
                             @if($search)
                                 <a href="{{ route('documents.index', array_merge(request()->except('search'), ['category' => $selectedCategory])) }}"
-                                   class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-400 hover:text-white"
+                                   class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-400 hover:text-white z-10"
                                    title="Xóa tìm kiếm">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -120,22 +199,23 @@
                         <div class="flex items-center gap-2 shrink-0">
                             <select name="sort"
                                     onchange="this.form.submit()"
-                                    class="w-full md:w-auto py-3 px-4 bg-neutral-900/80 border border-white/10 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 cursor-pointer">
-                                <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>Mới nhất</option>
-                                <option value="downloads" {{ $sort === 'downloads' ? 'selected' : '' }}>Tải nhiều nhất</option>
-                                <option value="views" {{ $sort === 'views' ? 'selected' : '' }}>Xem nhiều nhất</option>
-                                <option value="name" {{ $sort === 'name' ? 'selected' : '' }}>Theo tên (A-Z)</option>
+                                    class="doc-select-filter w-full md:w-auto py-3 rounded-xl text-xs font-bold transition"
+                                    style="background-color: #141417 !important; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.15) !important;">
+                                <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }} style="background-color: #18181b; color: #ffffff;">Mới nhất</option>
+                                <option value="downloads" {{ $sort === 'downloads' ? 'selected' : '' }} style="background-color: #18181b; color: #ffffff;">Tải nhiều nhất</option>
+                                <option value="views" {{ $sort === 'views' ? 'selected' : '' }} style="background-color: #18181b; color: #ffffff;">Xem nhiều nhất</option>
+                                <option value="name" {{ $sort === 'name' ? 'selected' : '' }} style="background-color: #18181b; color: #ffffff;">Theo tên (A-Z)</option>
                             </select>
 
                             <button type="submit"
-                                    class="px-5 py-3 bg-pink-600 hover:bg-pink-500 text-white font-black text-xs uppercase tracking-wider rounded-xl transition duration-150 shrink-0">
+                                    class="px-5 py-3 bg-pink-600 hover:bg-pink-500 text-white font-black text-xs uppercase tracking-wider rounded-xl transition duration-150 shrink-0 shadow-lg shadow-pink-600/20">
                                 Lọc
                             </button>
                         </div>
                     </div>
 
                     <!-- Category Pills Filter -->
-                    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+                    <div class="flex items-center gap-2 overflow-x-auto pb-2 doc-categories-scroll">
                         <a href="{{ route('documents.index', array_filter(['search' => $search, 'sort' => $sort])) }}"
                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition {{ empty($selectedCategory) ? 'bg-pink-600 text-white shadow-md shadow-pink-600/30' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800 hover:text-white border border-white/5' }}">
                             <span>Tất cả</span>
@@ -265,7 +345,15 @@
 
                                 <div class="flex items-center gap-1.5">
                                     @auth
-                                        @if($doc->canEditBy(Auth::user()))
+                                        @if(Auth::user()->isAdmin())
+                                            <a href="{{ route('admin.documents.edit', $doc->id) }}"
+                                               class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition"
+                                               title="Chỉnh sửa trong Admin Panel">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                </svg>
+                                            </a>
+                                        @elseif($doc->user_id === Auth::id() && Auth::user()->isTeacher())
                                             <a href="{{ route('documents.edit', $doc->slug ?: $doc->id) }}"
                                                class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition"
                                                title="Chỉnh sửa tài liệu">
