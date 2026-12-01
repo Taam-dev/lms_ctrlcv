@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Phân tích và thiết kế Hệ thống thông tin với UML</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:900px;margin:2rem auto;padding:0 1.25rem;line-height:1.7;color:#1e293b;}h1{color:#0f172a;border-bottom:3px solid #ec4899;padding-bottom:.5rem;}img{max-width:100%;height:auto;}pre,code{background:#f1f5f9;padding:.2rem .4rem;border-radius:4px;}</style>
+</head>
+<body>
+<h1>Phân tích và thiết kế Hệ thống thông tin với UML</h1>
+<p><strong>Nguồn:</strong> Tài nguyên Giáo dục Mở Việt Nam (VOER - CC BY) — <a href="https://voer.edu.vn/c/phan-tich-va-thiet-ke-he-thong-thong-tin-voi-uml/01f46fc2">https://voer.edu.vn/c/phan-tich-va-thiet-ke-he-thong-thong-tin-voi-uml/01f46fc2</a></p>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Giới thiệu Use Case</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Giới thiệu Use Case</h1>
+      
+      <p class="para">Trong giai đoạn phân tích, người sử dụng cộng tác cùng nhóm phát triển phần mềm tạo nên một tổ hợp thông tin quan trọng về yêu cầu đối với hệ thống. Không chỉ là người cung cấp thông tin, bản thân người sử dụng còn là một thành phần hết sức quan trọng trong bức tranh toàn cảnh đó và nhóm phát triển cần phải chỉ ra được phương thức hoạt động của hệ thống tương lai theo hướng nhìn của người sử dụng. Hiểu được điểm quan trọng này là chìa khóa để tạo dựng được những hệ thống vừa thoả mãn các yêu cầu đặt ra vừa dễ dàng sử dụng, thậm chí tạo niềm vui thích trong sử dụng.</p>
+      <p class="para">Như vậy công cụ giúp ta mô hình hoá hệ thống từ hướng nhìn của người sử dụng gọi là Use Case. Và để trả lời rõ hơn về Use Case ta xét một trường hợp sau:</p>
+      <p class="para">Giả sử tôi quyết định mua một chiếc máy fax mới. Khi đến cửa hàng máy văn phòng, tôi mới nhận ra là phải chọn lựa trong một danh sách máy móc rất phong phú. Loại máy nào sẽ được chọn đây? Tôi tự hỏi thật chính xác mình muốn làm gì với chiếc máy fax sẽ mua? Tôi muốn có những tính năng nào? Tôi muốn dùng bằng giấy thường hay giấy thermal ? Tôi muốn copy bằng cái máy đó? Tôi muốn nối nó với máy tính của mình? Tôi muốn dùng nó vừa làm máy fax vừa làm scanner? Tôi có cần phải gởi fax thật nhanh đến mức độ cần một chức năng chọn số tăng tốc? Liệu tôi có muốn sử dụng máy fax này để phân biệt giữa một cú điện thoại gọi tới và một bản fax gởi tới ?.</p>
+      <p class="para">Tất cả chúng ta đều trải qua những kinh nghiệm như vậy khi quyết định mua một món hàng nào đó không phải vì niềm vui bộc phát. Việc chúng ta sẽ làm trong những trường hợp như vậy là một dạng phân tích Use Case: Chúng ta tự hỏi mình sẽ sử dụng sản phẩm (hay hệ thống) sắp bắt ta bỏ ra một khoản tiền đáng kể đó ra sao? Trả lời xong câu hỏi trên ta mới có khả năng chọn ra sản phẩm thoả mãn những đòi hỏi của mình. Điều quan trọng ở đây là phải biết những đòi hỏi đó là gì.</p>
+      <p class="para">Loại quy trình này đóng vai trò rất quan trọng đối với giai đoạn phân tích của một nhóm phát triển hệ thống. Người dùng muốn sử dụng hệ thống tương lai, hệ thống mà bạn sắp thiết kế và xây dựng, như thế nào?</p>
+      <p class="para">Use Case là một công cụ trợ giúp cho công việc của nhà phân tích cùng người sử dụng quyết định tính năng của hệ thống. Một tập hợp các Use Case sẽ làm nổi bật một hệ thống theo phương diện những người dùng định làm gì với hệ thống này.</p>
+      <p class="para">Để làm rõ hơn, ta hãy xét một ví dụ nhà băng lẻ. Hệ thống tương lai trong trường hợp này sẽ só nhiều người sử dụng, mỗi người sẽ giao tiếp với hệ thống cho một mục đích khác biệt: </p>
+      <p class="para">- Quản trị gia sử dụng hệ thống cho mục đích thống kê </p>
+      <p class="para">- Nhân viên tiếp khách sử dụng hệ thống để thực hiện các dịch vụ phục vụ khách hàng.</p>
+      <p class="para">- Nhân viên phòng đầu tư sử dụng hệ thống để thực hiện các giao dịch liên quan đến đầu tư. </p>
+      <p class="para">- Nhân viên thẩm tra chữ ký sử dụng hệ thống cho mục đích xác nhận chữ ký và bảo trì thông tin liên quan đến khách hàng. </p>
+      <p class="para">- Khách hàng giao tiếp với hệ thống (nhà băng) cho các hoạt động sử dụng dịch vụ như mở tài khoản, gửi tiền vào, rút tiền mặt, …</p>
+      <p class="para">Quá trình tương tác giữa người sử dụng và hệ thống trong mỗi một tình huống kể trên sẽ khác nhau và phụ thuộc vào chức năng mà người sử dụng muốn thực thi cùng hệ thống. </p>
+      <p class="para">Nhóm phát triển hệ thống cần phải xây dựng nên một kịch bản nêu bật sự tương tác cần thiết giữa người sử dụng và hệ thống trong mỗi khả năng hoạt động. Ví dụ như kịch bản cho sự tương tác giữa nhân viên thu ngân và hệ thống của bộ phận tiết kiệm trong suốt tiến trình của một giao dịch. Một kịch bản khác ví dụ là chuỗi tương tác xảy ra giữa bộ phận tiết kiệm và bộ phận đầu tư trong một giao dịch chuyển tiền. </p>
+      <p class="para">Nhìn chung, có thể coi một Use case như là tập hợp của một loạt các cảnh kịch về việc sử dụng hệ thống. Mỗi cảnh kịch mô tả một chuỗi các sự kiện. Mỗi một chuỗi này sẽ được kích hoạt bởi một người nào đó, một hệ thống khác hay là một phần trang thiết bị nào đó, hoặc là một chuỗi thời gian. Những thực thể kích hoạt nên các chuỗi sự kiện như thế được gọi là các <strong>Tác Nhân (Actor)</strong>. Kết quả của chuỗi này phải có giá trị sử dụng đối với hoặc là tác nhân đã gây nên nó hoặc là một tác nhân khác.</p>
+    </div>
+    <div class="section"><h1 class="title">Một số ví dụ Use Case</h1>
+      
+      <p class="para">Trong ví dụ nhà băng lẻ ở trên, một số những Use Case dễ thấy nhất là: </p>
+      <p class="para">- Một khách hàng mở một tài khoản mới.</p>
+      <p class="para">- Phòng đầu tư tính toán tiền lãi cho các tài khoản đầu tư.</p>
+      <p class="para">- Một chương trình đầu tư mới được đưa vào áp dụng.</p>
+      <p class="para">- Yêu cầu chuyển tiền của khách hàng được thực hiện.</p>
+      <p class="para">- Chuyển tiền theo kỳ hạn từ một tài khoản đầu tư sang một tài khoản tiết kiệm.</p>
+    </div>
+    <div class="section"><h1 class="title">Sự cần thiết phải có Use Case</h1>
+      
+      <p class="para">Use Case là một công cụ xuất sắc để khuyến khích những người dùng tiềm năng nói về hệ thống từ hướng nhìn của họ. Đối với người dùng, chẳng phải bao giờ việc thể hiện và mô tả những ý định trong việc sử dụng hệ thống cũng là chuyện dễ dàng. Một hiện thực có thật là người sử dụng thường biết nhiều hơn những gì mà họ có thể diễn tả ra: Công cụ Use Case sẽ giúp cho nhóm phát triển bẻ gãy "lớp băng" đó, ngoài ra một sự trình bày trực quan cũng cho phép bạn kết hợp các biểu đồ Use Case với các loại biểu đồ khác.</p>
+      <p class="para">Sáng kiến chủ đạo là lôi cuốn được người dùng tham gia vào những giai đoạn đầu tiên của quá trình phân tích và thiết kế hệ thống. Việc này sẽ nâng cao xác suất cho việc hệ thống chung cuộc trở thành một công cụ quen thuộc đối với các người dùng mà nó dự định sẽ trợ giúp – thay vì là một tập hợp khó hiểu và rối rắm của các khái niệm máy tính mà người dùng trong giới doanh thương có cảm giác không bao giờ hiểu được và không thể làm việc cùng.</p>
+      <p class="para">Công tác lôi kéo người sử dụng tham gia tích cực vào quá trình phân tích là nền tảng quan trọng cho việc tạo dựng một mô hình "thành công", một mô hình dễ được người sử dụng hiểu và chấp nhận sau khi đã thẩm xác các nhiệm vụ căn bản. Ngoài ra, Use Case còn giúp nhóm phát triển quyết định các lớp mà hệ thống phải triển khai.</p>
+    </div>
+    <div class="section"><h1 class="title">Mô hình hóa Use Case</h1>
+      
+      <p class="para">Trường hợp sử dụng là một kỹ thuật mô hình hóa được sử dụng để mô tả một hệ thống mới sẽ phải làm gì hoặc một hệ thống đang tồn tại làm gì. Một mô hình Use Case được xây dựng qua một quá trình mang tính vòng lặp (interative), trong đó những cuộc hội thảo bàn luận giữa nhóm phát triển hệ thống và khách hàng (hoặc/và người sử dụng cuối) sẽ dẫn tới một đặc tả yêu cầu được tất cả mọi người chấp nhận. Người cha tinh thần của mô hình hóa Use Case là Ivar Jacobson, ông đã tạo nên kỹ thuật mô hình hóa dựa trên những kinh nghiệm thu thập được trong quá trình tạo hệ thống AXE của hãng Erisson. Use Case đã nhận được một sự quan tâm đặc biệt lớn lao từ phía cộng đồng hướng đối tượng và đã tác động lên rất nhiều phương pháp hướng đối tượng khác nhau.</p>
+      <p class="para">Những thành phần quan trọng nhất của một mô hình Use Case là Use Case, tác nhân và hệ thống. Ranh giới của hệ thống được định nghĩa qua chức năng tổng thể mà hệ thống sẽ thực thi. Chức năng tổng thể được thể hiện qua một loạt các Use Case và mỗi một Use Case đặc tả một chức năng trọn vẹn, có nghĩa là Use Case phải thực thi toàn bộ chức năng đó, từ sự kiện được kích hoạt đầu tiên bởi một tác nhân ngoại cảnh cho tới khi chức năng đòi hỏi được thực hiện hoàn tất. Một Use Case luôn luôn phải cung cấp một giá trị nào đó cho một tác nhân, giá trị này là những gì mà tác nhân mong muốn từ phía hệ thống. Tác nhân là bất kỳ một thực thể ngoại cảnh nào mong muốn tương tác với hệ thống. Thường thường, đó là một người sử dụng của hệ thống, nhưng nhiều khi cũng có thể là một hệ thống khác hoặc là một dạng máy móc thiết bị phần cứng nào đó cần tương tác với hệ thống.</p>
+      <p class="para">Trong kỹ thuật mô hình hóa Use Case, hệ thống sẽ có hình dạng của một "hộp đen" và cung cấp các Use Case. Hệ thống làm điều đó như thế nào, các Use Case được thực thi ra sao, đó là những khía cạnh chưa được đề cập tới trong giai đoạn này. Trong thực tế, nếu mô hình hóa Use Case được thực hiện trong những giai đoạn đầu của dự án thì thường nhà phát triển sẽ không biết Use Case sau này sẽ được thực thi (tức là biến thành những dòng code thật sự) như thế nào. </p>
+      <p class="para">Mục tiêu chính yếu đối với các Use Case là:</p>
+      <p class="para">- Để quyết định và mô tả các yêu cầu về mặt chức năng của hệ thống, đây là kết quả rút ra từ sự thỏa thuận giữa khách hàng (và/hoặc người sử dụng cuối) và nhóm phát triển phần mềm.</p>
+      <p class="para">- Để tạo nên một lời mô tả rõ ràng và nhất quán về việc hệ thống cần phải làm gì, làm sao để mô hình có thể được sử dụng nhất quán suốt toàn bộ quá trình phát triển, được sử dụng làm công cụ giao tiếp cho tất cả những người phát triển nên các yêu cầu này, và để tạo nên một nền tảng cho việc tạo nên các mô hình thiết kế cung cấp các chức năng được yêu cầu.</p>
+      <p class="para">- Để tạo nên một nền tảng cho các bước thử nghiệm hệ thống, đảm bảo hệ thống thỏa mãn đúng những yêu cầu do người sử dụng đưa ra. Trong thực tế thường là để trả lời câu hỏi: Liệu hệ thống cuối cùng có thực hiện những chức năng mà khởi đầu khách hàng đã đề nghị?</p>
+      <p class="para">- Để cung cấp khả năng theo dõi các yêu cầu về mặt chức năng được chuyển thành các lớp cụ thể cũng như các thủ tục cụ thể trong hệ thống. </p>
+      <p class="para">- Để đơn giản hóa việc thay đổi và mở rộng hệ thống qua việc thay đổi và mở rộng mô hình Use Case, sau đó chỉ theo dõi riêng những Use Case đã bị thay đổi cùng những hiệu ứng của chúng trong thiết kế hệ thống và xây dựng hệ thống.</p>
+      <p class="para">Những công việc cụ thể cần thiết để tạo nên một mô hình Use Case bao gồm: </p>
+      <p class="para">1. Định nghĩa hệ thống (xác định phạm vi hệ thống) </p>
+      <p class="para">2. Tìm ra các tác nhân cũng như các Use Case</p>
+      <p class="para">3. Mô tả Use Case </p>
+      <p class="para">4. Định nghĩa mối quan hệ giữa các Use Case</p>
+      <p class="para">5. Kiểm tra và phê chuẩn mô hình. </p>
+      <p class="para">Đây là một công việc mang tính tương tác rất cao, bao gồm những cuộc thảo luận với khách hàng và những người đại diện cho các loại tác nhân. Mô hình Use Case bao gồm các biểu đồ Use Case chỉ ra các tác nhân, Use Case và mối quan hệ của chúng với nhau. Các biểu đồ này cho ta một cái nhìn tổng thể về mô hình, nhưng những lời mô tả thực sự của từng Use Case thường lại là văn bản. Vì các mô hình trực quan không thể cung cấp tất cả các thông tin cần thiết, nên cần thiết phải dùng cả hai kỹ thuật trình bày đó.</p>
+      <p class="para">Có rất nhiều người quan tâm đến việc sử dụng các mô hình Use Case. Khách hàng (và/hoặc người sử dụng cuối) quan tâm đến chúng vì mô hình Use Case đặc tả chức năng của hệ thống và mô tả xem hệ thống có thể và sẽ được sử dụng ra sao. Các Use Case vì vậy phải được mô tả trong những thuật ngữ và ngôn ngữ của khách hàng/người sử dụng. </p>
+      <p class="para">Nhà phát triển cần đến các mô hình Use Case để hiểu hệ thống cần phải làm gì, và qua đó có được một nền tảng cho những công việc tương lai (các mô hình khác, các cấu trúc thiết kế và việc thực thi xây dựng hệ thống bằng code). </p>
+      <p class="para">Các nhóm chuyên gia thử nghiệm tích hợp và thử nghiệm hệ thống cần đến Use Case để thử nghiệm và kiểm tra xem hệ thống có đảm bảo sẽ thực hiện đúng chức năng đã được đặc tả trong giai đoạn đầu. </p>
+      <p class="para">Và cuối cùng, bất kỳ người nào liên quan đến những hoạt động liên kết đến chức năng của hệ thống đều có thể quan tâm đến các mô hình Use Case; ví dụ như các nhóm tiếp thị, bán hàng, hỗ trợ khách hàng và các nhóm soạn thảo tài liệu.</p>
+      <p class="para">Mô hình Use Case mô tả hướng nhìn Use Case của hệ thống. Hướng nhìn này là rất quan trọng, bởi nó ảnh hưởng đến tất cả các hướng nhìn khác của hệ thống. Cả cấu trúc logic lẫn cấu trúc physic đều chịu ảnh hưởng từ các Use Case, bởi chức năng được đặc tả trong mô hình này chính là những chức năng được thực thi trong các cấu trúc kia. Mục đích cuối cùng là thiết kế ra một giải pháp thỏa mãn các yêu cầu đó.</p>
+      <p class="para">Mô hình hóa các Use Case chẳng phải chỉ được dùng để nắm bắt các yêu cầu của hệ thống mới; nó cũng còn được sử dụng để hỗ trợ cho việc phát triển một phiên bản mới của hệ thống. Khi phát triển một phiên bản mới của hệ thống đang tồn tại, người ta sẽ bổ sung thêm các chức năng mới vào mô hình Use Case đã có bằng cách thêm vào các tác nhân mới cũng như các Use Case mới, hoặc là thay đổi đặc tả của các Use Case đã có. Khi bổ sung thêm vào mô hình Use Case đang tồn tại, hãy chú ý để không bỏ ra bất kỳ một chức năng nào vẫn còn được cần tới.</p>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Công cụ (Tool)</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Công cụ (Tool)</h1>
+      
+      <p class="para">Sử dụng một ngôn ngữ mô hình hóa phức tạp và rộng mở như UML cần thiết sự trợ giúp của công cụ. Mặc dù phác thảo đầu tiên của một mô hình có thể được thực hiện bằng bảng trắng cùng giấy và mực, nhưng công việc bảo trì, đồng bộ hóa và đảm bảo sự nhất quán trong một loạt các biểu đồ khác nhau thường lại không thể trở thành khả thi nếu không có công cụ.</p>
+      <p class="para">Thị trường công cụ mô hình hóa đã dừng trong mức độ sơ khởi suốt một thời gian dài kể từ khi xuất hiện ý tưởng đầu tiên về các chương trình trợ giúp cho việc tạo chương trình. Rất nhiều công cụ trong thực tế chỉ thông minh hơn các chương trình vẽ một chút, sử dụng một vài quy chế kiểm tra tính nhất quán hoặc một vài kiến thức về phương pháp và ngôn ngữ mô hình hóa. Mặc dù đã có một vài bước tiến nhất định và nhiều công cụ hôm nay đã tới gần sáng kiến khởi thủy kia nhiều hơn (Rational Rose), nhưng thị trường vẫn còn không ít công cụ chưa được gọt giũa, vẫn còn chứa lỗi hoặc những nét kỳ quặc, kể cả những vấn đề đơn giản như copy và dán. Những công cụ này còn hạn chế ở phương diện rằng tất cả bọn chúng đều có ngôn ngữ mô hình hóa riêng, hay ít nhất thì cũng có những định nghĩa riêng của chúng về ngôn ngữ này. </p>
+      <p class="para">Cùng với sự ra đời của ngôn ngữ UML, các nhà cung cấp công cụ mô hình hóa giờ đây có thể dành nhiều thời gian hơn cho việc nâng cấp công cụ, bởi họ không cần phải dồn tâm dồn sức cho việc định nghĩa các phương pháp mới cũng như các ngôn ngữ mới.</p>
+      <p class="para">Một công cụ mô hình hóa hịên đại cần phải cung cấp các chức năng sau:</p>
+      <p class="para"><em>Vẽ biểu đồ</em><strong>:</strong> cần phải tạo điều kiện dễ dàng vẽ ra các biểu đồ trong ngôn ngữ mô hình hóa. Công cụ cần phải đủ khả năng thông minh để hiểu mục đích của các biểu đồ và biết được những ngữ nghĩa cũng như các quy tắc đơn giản, đủ để nó có thể cảnh báo hoặc ngăn chặn việc sử dụng không thích hợp các phần tử mô hình.</p>
+      <p class="para"><em>Hoạt động như một nhà kho</em><strong> (</strong><em>Repository</em><strong>):</strong> công cụ cần phải hỗ trợ một nhà kho trung tâm để tất cả các thông tin về mô hình được lưu trữ trong cùng một chỗ. Nếu ví dụ tên của một lớp bị thay đổi trong một biểu đồ, thì sự thay đổi này cần phải xảy ra trong tất cả các biểu đồ khác có sử dụng lớp này.</p>
+      <p class="para"><em>Hỗ trợ định hướng</em><strong> (</strong><em>Navigation</em><strong>):</strong> công cụ cần phải tạo điều kiện dễ dàng cho người sử dụng định hướng và chuyển dịch trong mô hình để theo dõi một phần tử từ biểu đồ này sang biểu đồ khác, hoặc để mở rộng lời miêu tả của một phần tử.</p>
+      <p class="para"><em>Hỗ trợ nhiều người sử dụng (multiuser support)</em><strong>:</strong> Công cụ cần hỗ trợ cho nhiều người sử dụng, và tạo điều kiện cho họ cùng làm việc với một mô hình mà không ngăn chặn hoặc quấy phá lẫn nhau.</p>
+      <p class="para"><em>Tự động tạo code (code generate)</em><strong>:</strong> một công cụ cao cấp cần phải có khả năng tạo ra code, nơi tất cả các thông tin trong mô hình được chuyển tải thành các khung code (code skeletons), được sử dụng làm nền tảng cho giai đoạn xây dựng chương trình.</p>
+      <p class="para"><em>Tái tạo mô hình</em><em>(Reserve engineer)</em><strong>:</strong> Một công cụ cao cấp cần phải có khả năng đọc những thành phần code đang tồn tại và từ đó sản xuất ra mô hình. Từ đó suy ra, một mô hình có thể được làm từ những dòng code đã tồn tại; hoặc một nhà phát triển có thể dễ dàng chuyển đi chuyển về giữa công việc mô hình hóa và công việc lập trình.</p>
+      <p class="para"><em>Tích hợp với các công cụ khác</em><strong>: </strong>một công cụ cần phải có khả năng tích hợp với những công cụ khác, với cả việc phát triển môi trường, ví dụ như các trình soạn thảo (editor), chương trình dịch (compiler), chương trình tìm lỗi (debugger) cũng như các công cụ của doanh nghiệp khác như công cụ quản trị cấu hình, hệ thống theo dõi các phiên bản.</p>
+      <p class="para"><em>Bao quát mô hình ở tất cả các mức độ trừu tượng hóa khác nhau</em><strong>:</strong> công cụ cần phải dễ chuyển tải từ lời miêu tả ở cấp trừu tượng hóa cao nhất của hệ thống (tức là ở dạng một lượng các gói khác nhau) đi xuống cho tới cấp của những dòng code thật sự. Sau đó, để truy xuất những dòng lệnh code cho một thủ tục cụ thể nào đó trong một lớp nào đó, bạn có thể chỉ cần nhấp chuột vào tên của thủ tục đó trong một biểu đồ.</p>
+      <p class="para"><em>Trao đổi mô hình:</em> Một mô hình hay một biểu đồ của một mô hình nào đó cần phải có khả năng được xuất ra từ một công cụ này rồi nhập vào một công cụ khác, giống như những dòng lệnh code được sản sinh trong một công cụ này có thể được sử dụng trong một công cụ khác. Nguyên tắc trao đổi đó cần phải được áp dụng cho các mô hình trong một ngôn ngữ mô hình hóa được định nghĩa chính xác.</p>
+    </div>
+    <div class="section"><h1 class="title">Tóm tắt về UML</h1>
+      
+      <p class="para">UML tổ chức một mô hình thành một loạt các hướng nhìn, thể hiện các khía cạnh khác nhau của hệ thống. Chỉ khi kết hợp tất cả các hướng nhìn lại với nhau, người ta mới co được một bức tranh trọn vẹn về hệ thống. Một hướng nhìn không phải là một hình vẽ, nội dung của nó được miêu tả qua các biểu đồ, đây là những hình vẽ chứa đựng các phần tử mô hình hóa. Một biểu đồ bình thường chỉ trình bày một phần nội dung của một hướng nhìn, và một hướng nhìn được định nghĩa với rất nhiều biểu đồ. Một biểu đồ chứa các phần tử mô hình, ví dụ như lớp, đối tượng, nút mạng, thành phần và những mối quan hệ như nối kết, khái quát hóa, phụ thuộc. Các phần tử này có ý nghĩa (semantic) và các ký hiệu hình học.</p>
+      <p class="para">Các loại biểu đồ trong UML là: biểu đồ lớp, biểu đồ đối tượng, biểu đồ Use case, biểu đồ trạng thái, biểu đồ trình tự, biểu đồ cộng tác, biểu đồ hành động, biểu đồ thành phần và biểu đồ triển khai. Mục đích của các loại biểu đồ cũng như quy tắc vẽ chúng sẽ được miêu tả chi tiết trong chương sau.</p>
+      <p class="para">UML có một số cơ chế chung để bổ sung thông tin không thể được thể hiện trong quá trình vẽ biểu đồ. Những thông tin này bao gồm ví dụ những thành phần trang trí, các lời ghi chú có thể chứa bất kỳ loại thông tin nào cũng như các thuộc tính đặc tả. Ngoài ra còn có các cơ chế mở rộng, bao gồm giá trị đính kèm, hạn chế đối với phần tử, và khuôn mẫu, định nghĩa một loại phần tử mô hình mới dựa trên một phần tử sẵn có.</p>
+      <p class="para">Một hệ thống sẽ được miêu tả trong nhiều loại mô hình khác nhau, mỗi loại mô hình nhằm một mục đích khác nhau. Mô hình phân tích miêu tả những yêu cầu về mặt chức năng và mô hình hóa các lớp ngoài đời thực. Mô hình thiết kế chuyển tải kết quả phân tích thành một giải pháp kỹ thuật, theo khái niệm của một thiết kế phần mềm hoạt động hoàn chỉnh. Mô hình xây dựng code thể hiện hệ thống qua việc thảo chương cho nó trong một ngôn ngữ lập trình hướng đối tượng. Và cuối cùng, mô hình triển khai định vị chương trình vừa được tạo nên trong một kiến trúc vật lý bao gồm các máy tính và các trang thiết bị. Công việc được làm theo nhiều vòng lặp khác nhau chứ không phải chỉ là một chuỗi thực hiện một lần. </p>
+      <p class="para">Để sử dụng UML một cách nghiêm chỉnh cho một dự án có thật ngoài đời, bạn cần công cụ. Một công cụ tân tiến có khả năng cho người dùng vẽ biểu đồ, trữ tất cả các thông tin vào một kho chung, cho phép dễ dàng dịch chuyển giữa các hướng nhìn và biểu đồ khác nhau trong mô hình, tạo báo cáo và tài liệu, tạo khung code từ mô hình, đọc những dòng code sẵn có rồi sản sinh ra mô hình từ đó, và dễ dàng tích hợp với các công cụ phát triển khác.</p>
+      <p class="para">PhẦn Câu hỎi </p>
+      <p class="para"><strong>Hỏi</strong>: UML có công cụ nào giúp nắm bắt các yêu cầu của khách hàng (người sử dụng)?</p>
+      <p class="para"><strong>Đáp</strong>: Use Case</p>
+      <p class="para"><strong>Hỏi</strong>: Một biểu đồ trong UML có bao chứa các hướng nhìn khác nhau.</p>
+      <p class="para"><strong>Đáp</strong>: Sai, một hướng nhìn bao gồm một loại các biểu đồ khác nhau</p>
+      <p class="para"><strong>Hỏi</strong>: Hãy liệt kê các thành phần chủ yếu của ngôn ngữ UML</p>
+      <p class="para"><strong>Đáp</strong>: Hướng nhìn( View), Biểu đồ (Diagram), Phần tử mô hình, Cơ chế chung.</p>
+      <p class="para"><strong>Hỏi</strong>: UML có công cụ nào phục vụ cho giai đoạn thử nghiệm đơn vị (Unit Testing)?</p>
+      <p class="para"><strong>Đáp</strong>: Biểu đồ lớp và đặc tả lớp</p>
+      <p class="para"><strong>Hỏi</strong>: UML có công cụ nào phục vụ cho giai đoạn thử nghiệm hệ thống (System Testing)?</p>
+      <p class="para"><strong>Đáp</strong>: Use case Diagram</p>
+      <p class="para"><strong>Hỏi</strong>: UML tạo nền tảng cho việc giao tiếp giữa khách hàng, nhà phân tích, nhà thiết kế và lập trình viên.</p>
+      <p class="para"><strong>Đáp</strong>: Đúng</p>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Tìm lớp</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Tìm lớp:</h1>
+      
+      <p class="para">Hầu như không có một công thức chung cho việc phát hiện ra các lớp. Đi tìm các lớp là một công việc đòi hỏi trí sáng tạo và cần phải được thực thi với sự trợ giúp của chuyên gia ứng dụng. Vì qui trình phân tích và thiết kế mang tính vòng lặp, nên danh sách các lớp sẽ thay đổi theo thời gian. Tập hợp ban đầu của các lớp tìm ra chưa chắc đã là tập hợp cuối cùng của các lớp sau này sẽ được thực thi và biến đổi thành code. Vì thế, thường người ta hay sử dụng đến khái niệm các <em>lớp ứng cử viên</em> (Candidate Class) để miêu tả tập hợp những lớp đầu tiên được tìm ra cho hệ thống.</p>
+      <p class="para">Như đã nói trong phần 2.10 (Thực hiện Trường hợp sử dụng), trường hợp sử dụng là những lời miêu tả chức năng của hệ thống, còn trách nhiệm thực thi thuộc về các đối tượng cộng tác thực thi chức năng đó. Nói một cách khác, chúng ta đi tìm các lớp là để tiến tới tìm giải pháp cung cấp những ứng xử hướng ngoại đã được xác định trong các trường hợp sử dụng. </p>
+      <p class="para">Có nhiều phương pháp khác nhau để thực hiện công việc đó. Có phương pháp đề nghị tiến hành phân tích phạm vi bài toán, chỉ ra tất cả các lớp thực thể (thuộc phạm vi bài toán) với mối quan hệ của chúng với nhau. Sau đó nhà phát triển sẽ phân tích từng trường hợp sử dụng và phân bổ trách nhiệm cho các lớp trong mô hình phân tích (analysis model), nhiều khi sẽ thay đổi chúng hoặc bổ sung thêm các lớp mới. Có phương pháp đề nghị nên lấy các trường hợp sử dụng làm nền tảng để tìm các lớp, làm sao trong quá trình phân bổ trách nhiệm thì mô hình phân tích của phạm vi bài toán sẽ từng bước từng bước được thiết lập.</p>
+      <div class="section"><h2 class="title">Phân tích phạm vi bài toán để tìm lớp: </h2>
+        
+        <p class="para">Quá trình phân tích phạm vi bài toán thường được bắt đầu với các <em>khái niệm then chốt</em> (Key Abstraction), một công cụ thường được sử dụng để nhận diện và lọc ra các lớp ứng cử viên (Candidate class). </p>
+      </div>
+      <div class="section"><h2 class="title">Khái niệm then chốt </h2>
+        
+        <p class="para">Hãy lấy ví dụ một nhà băng ABC, điều đầu tiên ta nghĩ tới là gì? Tiền! Bên cạnh đó, ABC còn phải có những thực thể liên quan tới tiền như sau:</p>
+        <p class="para">- Khách hàng</p>
+        <p class="para">- Sản phẩm (các tài khoản được coi là các sản phẩm của một nhà băng)</p>
+        <p class="para">- Lực lượng nhân viên </p>
+        <p class="para">- Ban quản trị nhà băng</p>
+        <p class="para">- Phòng máy tính trong nhà băng</p>
+        <p class="para">Những thực thể này được gọi là các khái niệm then chốt cho những gì mà nhà băng có thể có. Khái niệm then chốt hoặc mang tính cấu trúc (structural) hoặc mang tính chức năng (functional). Thực thể mang tính cấu trúc là những thực thể vật lý tương tác với nhà băng, ví dụ khách hàng. Thực thể mang tính chức năng là những chức năng mà nhà băng phải thực hiện, ví dụ duy trì một tài khoản hoặc chuyển tiền từ tài khoản này sang tài khoản khác. Khái niệm then chốt là các thực thể ta để ý đến đầu tiên. Chúng rất quan trọng vì giúp ta: </p>
+        <p class="para">- Định nghĩa ranh giới của vấn đề</p>
+        <p class="para">- Nhấn mạnh đến các thực thể có liên quan đến thiết kế của hệ thống</p>
+        <p class="para">- Loại bỏ thực thể nằm ngoài phạm vi hệ thống </p>
+        <p class="para">- Các khái niệm then chốt thường sẽ trở thành các lớp trong mô hình phân tích</p>
+        <p class="para">Một khái niệm then chốt tóm lại là một lớp hay đối tượng thuộc chuyên ngành của phạm vi bài toán. Khi trình bày với người sử dụng, chúng có một ánh xạ 1-1 giữa với những thực thể liên quan tới người sử dụng như hóa đơn, sec, giấy đề nghị rút tiền, sổ tiết kiệm, thẻ rút tiền tự động, nhân viên thu ngân, nhân viên nhà băng, các phòng ban,….</p>
+        <p class="para">Mức độ trừu tượng:</p>
+        <p class="para">Khi phân tích phạm vi bài toán, cần chú ý rằng mức độ trừu tượng của các khái niệm then chốt là rất quan trọng, bởi mức độ trừu tượng quá cao hay quá thấp đều rất dễ gây nhầm lẫn. </p>
+        <p class="para">Mức trừu tượng quá cao dẫn tới những định nghĩa quá khái quát về một thực thể, tạo nên một cái nhìn vĩ mô và thường không nhắm vào một mục tiêu cụ thể. Ví dụ trong một nhà băng, ta không thể chọn khái niệm then chốt là "người", bởi nó sẽ dẫn đến lời miêu tả: "Một người đến nhà băng để gửi tiền vào, và số tiền đó được một người khác tiếp nhận." – trong khi một yêu cầu quan trọng ở đây là phải phân biệt giữa nhân viên với khách hàng vì chức năng của họ là khác hẳn nhau. </p>
+        <p class="para">Tương tự như vậy, mức trừu tượng quá thấp cũng dễ gây hiểu lầm, bởi những thông tin quá vụn vặt chưa thích hợp với thời điểm này. Ví dụ những quyết định dạng: </p>
+        <p class="para">- Form mở tài khoản đòi hỏi tất cả 15 Entry.</p>
+        <p class="para">- Những dữ liệu trên Form này đều phải được căn phải.</p>
+        <p class="para">- Không có nhiều chỗ để ghi địa chỉ của khách hàng trên Form.</p>
+        <p class="para">nên được để dành cho các giai đoạn sau. </p>
+        <p class="para">Vài điểm cần chú ý về khái niệm then chốt: </p>
+        <p class="para">Những thực thể xuất hiện đầu tiên trong óc não chúng ta là những thực thể dễ có khả năng trở thành khái niệm then chốt cho một vấn đề định trước. </p>
+        <p class="para">Mỗi lần tìm thấy một khái niệm then chốt mới, cần xem xét nó theo cách nhìn của vấn đề, có thể hỏi các câu hỏi sau : </p>
+        <p class="para">- Những chức năng nào có thể được thực hiện đối với thực thể này?</p>
+        <p class="para">- Điều gì khiến những thực thể loại này được tạo ra?</p>
+        <p class="para">Nếu không có câu trả lời thích hợp, cần phải suy nghĩ lại về thực thể đó. </p>
+        <p class="para">Mỗi khái niệm then chốt mới cần phải được đặt tên cho thích hợp, miêu tả đúng chức năng của khái niệm. </p>
+      </div>
+      <div class="section"><h2 class="title">Nhận dạng lớp và đối tượng </h2>
+        
+        <p class="para">Nắm vững khái niệm lớp, chúng ta có thể tương đối dễ dàng tìm thấy các lớp và đối tượng trong phạm vi vấn đề. Một nguyên tắc thô sơ thường được áp dụng là <strong>danh từ </strong>trong các lời phát biểu bài toán thường là các ứng cử viên để chuyển thành lớp và đối tượng. </p>
+        <p class="para">Một số gợi ý thực tế cho việc tìm lớp trong phạm vi vấn đề: </p>
+        <p class="para">Bước đầu tiên là cần phải tập trung nghiên cứu kỹ: </p>
+        <p class="para">- Các danh từ trong những lời phát biểu bài toán </p>
+        <p class="para">- Kiến thức chuyên ngành thuộc phạm vi bài toán </p>
+        <p class="para">- Các Trường hợp sử dụng </p>
+        <p class="para">Ví dụ trong lời phát biểu "Có một số tài khoản mang lại tiền lãi", ta thấy có hai danh từ là <strong>tài khoản</strong> và <strong>tiền lãi</strong>. Chúng có thể là các lớp tiềm năng cho mô hình nhà băng lẻ.</p>
+        <p class="para">Thứ hai, chúng ta cần chú ý đến các nhóm vật thể trong hệ thống hiện thời như: </p>
+        <p class="para">- Các thực thể vật lý của hệ thống: những vật thể tương tác với hệ thống, ví dụ khách hàng. </p>
+        <p class="para">- Các vật thể hữu hình: các vật thể vật lý mà ta có thể nhìn và sờ thấy. Ví dụ như công cụ giao thông, sách vở, một con người, một ngôi nhà,…. Trong một nhà băng ABC, đó có thể là tập sec, phiếu đề nghị rút tiền, sổ tiết kiệm, các loại Form cần thiết.</p>
+        <p class="para">- Các sự kiện (Events): Một chiếc xe bị hỏng, một cái cửa được mở ra. Trong một nhà băng là sự đáo hạn một tài khoản đầu tư, hiện tượng rút quá nhiều tiền mặt trong một tài khoản bình thường.</p>
+        <p class="para">- Các vai trò (Role): Ví dụ như mẹ, khách hàng, người bán hàng, …. Trong một nhà băng, vai trò có thể là nhân viên, nhà quản trị, khách hàng, ...</p>
+        <p class="para">- Các sự tương tác (Interactions): Ví dụ việc bán hàng là một chuỗi tương tác bao gồm khách hàng, người bán hàng và sản phẩm. Trong một nhà băng, việc mở một tài khoản mới sẽ yêu cầu một chuỗi tương tác giữa nhân viên và khách hàng.</p>
+        <p class="para">- Vị trí (Location): Một đồ vật nào đó hoặc một người nào đó được gán cho một vị trí nào đó. Ví dụ: Ôtô đối với nhà để xe. Trong một nhà băng ta có thể thấy nhân viên thu ngân luôn đứng ở cửa sổ của mình.</p>
+        <p class="para">- Đơn vị tổ chức (Organisation Unit): Ví dụ các phòng ban, phòng trưng bày sản phẩm, các bộ phận. Trong một nhà băng có thể có bộ phận tài khoản bình thường, bộ phận tài khoản tiết kiệm, bộ phận tài khoản đầu tư.</p>
+        <p class="para">Bên cạnh đó, còn nhiều câu hỏi khác giúp ta nhận dạng lớp. Ví dụ như : </p>
+        <p class="para">- Ta có thông tin cần được lưu trữ hoặc cần được phân tích không? Nếu có thông tin cần phải được lưu trữ, biến đổi, phân tích hoặc xử lý trong một phương thức nào đó thì chắc chắn đó sẽ là ứng cử viên cho lớp. Những thông tin này có thể là một khái niệm luôn cần phải được ghi trong hệ thống hoặc là sự kiện, giao dịch xảy ra tại một thời điểm cụ thể nào đó.</p>
+        <p class="para">- Ta có các hệ thống ngoại vi không? Nếu có, thường chúng cũng đáng được quan tâm tới khi tạo dựng mô hình. Các hệ thống bên ngoài có thể được coi là các lớp chứa hệ thống của chúng ta hoặc tương tác với hệ thống của chúng ta.</p>
+        <p class="para">- Chúng ta có các mẫu, thư viện lớp , thành phần và những thứ khác không? Nếu chúng ta có mẫu, thư viện, thành phần từ các dự án trước (xin được của các bạn đồng nghiệp, mua được từ các nhà cung cấp) thì chúng thường cũng sẽ chứa các ứng cử viên lớp.</p>
+        <p class="para">- Có thiết bị ngoại vi mà hệ thống của chúng ta cần xử lý không? Mỗi thiết bị kỹ thuật được nối với hệ thống của chúng ta thường sẽ trở thành ứng cử viên cho lớp xử lý loại thiết bị ngoại vi này.</p>
+        <p class="para">- Chúng ta có phần công việc tổ chức không? Miêu tả một đơn vị tổ chức là công việc được thực hiện với các lớp, đặc biệt là trong các mô hình doanh nghiệp.</p>
+      </div>
+      <div class="section"><h2 class="title">Tổng kết về các nguồn thông tin cho việc tìm lớp:</h2>
+        
+        <p class="para">Nhìn chung, các nguồn thông tin chính cần đặc biệt chú ý khi tìm lớp là : </p>
+        <p class="para">- Các lời phát biểu yêu cầu </p>
+        <p class="para">- Các Trường hợp sử dụng </p>
+        <p class="para">- Sự trợ giúp của các chuyên gia ứng dụng </p>
+        <p class="para">- Nghiên cứu hệ thống hiện thời </p>
+        <p class="para">Loạt các lớp đầu tiên được nhận dạng qua đây thường được gọi là các lớp ứng cử viên (Candidate Class). Ngoài ra, nghiên cứu những hệ thống tương tự cũng có thể sẽ mang lại cho ta các lớp ứng cử viên khác: </p>
+        <p class="para">Khi nghiên cứu hệ thống hiện thời, hãy để ý đến các danh từ và các khái niệm then chốt để nhận ra lớp ứng cử viên. Không nên đưa các lớp đã được nhận diện một lần nữa vào mô hình chỉ bởi vì chúng được nhắc lại ở đâu đó theo một tên gọi khác. Ví dụ, một hệ thống nhà băng có thể coi cùng một khách hàng với nhiều vị trí khác nhau là nhiều khách hàng khác nhau. Cần chú ý khi phân tích những lời miêu tả như thế để tránh dẫn đến sự trùng lặp trong quá trình nhận diện lớp.</p>
+        <p class="para">Có nhiều nguồn thông tin mà nhà thiết kế cần phải chú ý tới khi thiết kế lớp và chỉ khi làm như vậy, ta mới có thể tin chắc về khả năng tạo dựng một mô hình tốt. Hình sau tổng kết các nguồn thông tin kể trên. </p>
+        <figure>
+          <span class="media">
+            <img src="/post-file/ee5ef0d0/27808.png" height="164" width="439" alt="27808.png">
+          </span>
+        </figure>
+        <p class="para">Nguồn thông tin hỗ trợ tìm lớp</p>
+        <p class="para">Các trường hợp sử dụng là nguồn tốt nhất cho việc nhận diện lớp và đối tượng. Cần nghiên cứu kỹ các Trường hợp sử dụng để tìm các thuộc tính (attribute) báo trước sự tồn tại của đối tượng hoặc lớp tiềm năng. Ví dụ nếu Trường hợp sử dụng yêu cầu phải đưa vào một số tài khoản (account-number) thì điều này trỏ tới sự tồn tại của một đối tượng tài khoản.</p>
+        <p class="para">Một nguồn khác để nhận ra lớp/đối tượng là các Input và Output của hệ thống. Nếu Input bao gồm tên khách hàng thì đây là tín hiệu cho biết sự tồn tại của một đối tượng khách hàng, bởi nó là một attribute của khách hàng. </p>
+        <p class="para">Nói chuyện với người sử dụng cũng gợi mở đến các khái niệm then chốt. Thường thì người sử dụng miêu tả hệ thống theo lối cần phải đưa vào những gì và mong chờ kết quả gì. Thông tin đưa vào và kết quả theo lối miêu tả của người sử dụng cần phải được tập hợp lại với nhau để nhận dạng khái niệm then chốt.</p>
+        <p class="para"> </p>
+      </div>
+      <div class="section"><h2 class="title">Các lớp ứng cử viên: </h2>
+        
+        <p class="para">Theo các bước kể trên trong phần đầu giai đoạn phân tích, ta đã miêu tả được một số lớp khác nhau. Những lớp này được gọi là các lớp ứng cử viên, chúng thể hiện những lớp có khả năng tồn tại trong một hệ thống cho trước. Mặc dù vậy, đây vẫn có thể chưa phải là kết quả chung cuộc, một số lớp ứng cử viên có thể sẽ bị loại bỏ trong các bước sau vì không thích hợp.</p>
+        <p class="para">Giai đoạn đầu khi định nghĩa các lớp ứng cử viên, ta chưa nên cố gắng thanh lọc các lớp, hãy tập trung cáo mục tiêu nghiên cứu bao quát và toàn diện từ nhiều nguồn thông tin khác nhau để không bỏ sót nhiều khía cạnh cần xử lý. </p>
+        <p class="para">Ví dụ trong nhà một băng lẻ, các lớp ứng cử viên có thể là:</p>
+        <p class="para">- Khách hàng</p>
+        <p class="para">- Các loại tài khoản khác nhau</p>
+        <p class="para">- Sec, sổ tiết kiệm, đơn, ….</p>
+        <p class="para">- Phiếu yêu cầu mở tài khoản mới </p>
+        <p class="para">- Thẻ ATM</p>
+        <p class="para">- Bản in thông tin về tài khoản</p>
+        <p class="para">- Giấy chứng nhận tài khoản đầu tư</p>
+        <p class="para">- Thẻ xếp hàng (Token), số thứ tự </p>
+        <p class="para">- Nhân viên</p>
+        <p class="para">- Nhân viên thu ngân</p>
+      </div>
+      <div class="section"><h2 class="title">Loại bỏ các lớp ứng cử viên không thích hợp: </h2>
+        
+        <p class="para">Có rất nhiều loại lớp ứng cử viên không thích hợp cần phải được loại bỏ:</p>
+        <p class="para"><strong>Lớp dư, thừa:</strong> Khi có hơn một lớp định nghĩa cùng một thực thể, nên giữ lại lớp tốt nhất và loại bỏ những lớp khác. Ví dụ, trong một nhà băng có hai lớp chủ tài khoản và khách hàng. Cả hai lớp biểu hiện cùng một thực thể và vì thế chỉ cần giữ lại một.</p>
+        <p class="para"><strong>Lớp không thích hợp:</strong> Lớp định nghĩa ra những thực thể không liên quan đến vấn đề thực tại. Mọi lớp không xuất phát từ phạm vi ứng dụng cần phải được loại bỏ. Ví dụ, lớp của các máy đếm tiền bên casse trong một nhà băng có thể là một ứng cử viên cho khái niệm lớp không thích hợp. </p>
+        <p class="para"><strong>Lớp không rõ ràng:</strong> Lớp không có chức năng cụ thể được gọi là các lớp không rõ ràng. Lớp tồn tại và có giá trị sử dụng trong một hệ thống là lớp có một chức năng đã được nhận diện và xác định rõ ràng. Các lớp không rõ ràng cần phải được định nghĩa lại hoặc loại bỏ. Ví dụ quan sát nhiều bộ phận khác nhau trong một nhà băng ABC. Một trong những bộ phận đã được nhận diện có thể là bộ phận hành chính. Vì phạm vi cho quá trình vi tính hóa của nhà băng hiện thời chưa bao gồm mảng hành chính nên lớp này có thể được coi là một lớp không rõ ràng (vì không có chức năng rõ ràng trong hệ thống cần xây dựng trước mắt). </p>
+        <p class="para">- Tương tự, những thuộc tính và phương thức không rõ ràng cần phải được loại ra khỏi danh sách các lớp ứng cử viên. Chúng không cần phải bị xoá hẳn, nhưng cần được đưa ra ngoài để ta có thể nhìn rõ các lớp cần thiết đã được nhận diện. Các ứng xử đó sau này có thể được gán cho các lớp thích hợp hơn.</p>
+        <p class="para">- Các lớp chỉ là vai trò (Role) đối với một lớp khác: Hãy loại bỏ tất cả các vai trò và giữ lại lớp chính. Ví dụ nhà quản trị, nhân viên thu ngân, người chạy giấy rất có thể chỉ là vai trò của lớp nhân viên. Hãy giữ lại lớp nhân viên và loại bỏ tất cả những lớp khác chỉ là vai trò.</p>
+        <p class="para">- Một lớp không cung cấp ứng xử cần thiết hoặc thuộc tính cần thiết có thể sẽ là lớp không cần thiết. Nhiều khi, có thể có một lớp chẳng cung cấp một thuộc tính hoặc ứng xử nào mà chỉ định nghĩa một tập hợp các mối quan hệ. Những lớp như thế cần phải được nghiên cứu kỹ để xác định sự liên quan với hệ thống.</p>
+      </div>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Giới thiệu UML</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Giới thiệu UML:</h1>
+      
+      <div class="section"><h2 class="title">Mô hình hóa hệ thống phần mềm:</h2>
+        
+        <p class="para">Như đã trình bày ở phần trước, mục tiêu của giai đoạn phân tích hệ thống là sản xuất ra một mô hình tổng thể của hệ thống cần xây dựng. Mô hình này cần phải được trình bày theo hướng nhìn (View) của khách hàng hay người sử dụng và làm sao để họ hiểu được. Mô hình này cũng có thể được sử dụng để xác định các yêu cầu của người dùng đối với hệ thống và qua đó giúp chúng ta đánh giá tính khả thi của dự án.</p>
+        <p class="para">Tầm quan trọng của mô hình đã được lĩnh hội một cách thấu đáo trong hầu như tất cả các ngành khoa học kỹ thuật từ nhiều thế kỷ nay. Bất kỳ ở đâu, khi muốn xây dựng một vật thể nào đó, đầu tiên người ta đã tạo nên các bản vẽ để quyết định cả ngoại hình lẫn phương thức hoạt động của nó. Chẳng hạn các bản vẽ kỹ thuật thường gặp là một dạng mô hình quen thuộc. Mô hình nhìn chung là một cách mô tả của một vật thể nào đó. Vật đó có thể tồn tại trong một số giai đoạn nhất định, dù đó là giai đoạn thiết kế hay giai đoạn xây dựng hoặc chỉ là một kế hoạch. Nhà thiết kế cần phải tạo ra các mô hình mô tả tất cả các khía cạnh khác nhau của sản phẩm. Ngoài ra, một mô hình có thể được chia thành nhiều hướng nhìn, mỗi hướng nhìn trong số chúng sẽ mô tả một khía cạnh riêng biệt của sản phẩm hay hệ thống cần được xây dựng. Một mô hình cũng có thể được xây dựng trong nhiều giai đoạn và ở mỗi giai đoạn, mô hình sẽ được bổ sung thêm một số chi tiết nhất định.</p>
+        <p class="para">Mô hình thường được mô tả trong ngôn ngữ trực quan, điều đó có nghĩa là đa phần các thông tin được thể hiện bằng các ký hiệu đồ họa và các kết nối giữa chúng, chỉ khi cần thiết một số thông tin mới được biểu diễn ở dạng văn bản; Theo đúng như câu ngạn ngữ "Một bức tranh nói nhiều hơn cả ngàn từ". Tạo mô hình cho các hệ thống phần mềm trước khi thực sự xây dựng nên chúng, đã trở thành một chuẩn mực trong việc phát triển phần mềm và được chấp nhận trong cộng đồng làm phần mềm giống như trong bất kỳ một ngành khoa học kỹ thuật nào khác. Việc biểu diễn mô hình phải thoã mãn các yếu tố sau:</p>
+        <p class="para">- Chính xác (accurate): Mô tả đúng hệ thống cần xây dựng.</p>
+        <p class="para">- Đồng nhất (consistent): Các view khác nhau không được mâu thuẩn với nhau.</p>
+        <p class="para">- Có thể hiểu được (understandable): Cho những người xây dựng lẫn sử dụng</p>
+        <p class="para">- Dễ thay đổi (changeable)</p>
+        <p class="para">- Dễ dàng liên lạc với các mô hình khác.</p>
+        <p class="para">Có thể nói thêm rằng mô hình là một sự đơn giản hoá hiện thực. Mô hình được xây dựng nên để chúng ta dễ dàng hiểu và hiểu tốt hơn hệ thống cần xây dựng. Tạo mô hình sẽ giúp cho chúng ta hiểu thấu đáo một hệ thống phức tạp trong sự toàn thể của nó.</p>
+        <p class="para">Nói tóm lại, mô hình hóa một hệ thống nhằm mục đích: </p>
+        <p class="para">- Hình dung một hệ thống theo thực tế hay theo mong muốn của chúng ta .</p>
+        <p class="para">- Chỉ rõ cấu trúc hoặc ứng xử của hệ thống.</p>
+        <p class="para">- Tạo một khuôn mẫu hướng dẫn nhà phát triển trong suốt quá trình xây dựng hệ thống.</p>
+        <p class="para">- Ghi lại các quyết định của nhà phát triển để sử dụng sau này.</p>
+      </div>
+      <div class="section"><h2 class="title">Trước khi UML ra đời:</h2>
+        
+        <p class="para">Đầu những năm 1980, ngành công nghệ phần mềm chỉ có duy nhất một ngôn ngữ hướng đối tượng là Simula. Sang nửa sau của thập kỷ 1980, các ngôn ngữ hướng đối tượng như Smalltalk và C++ xuất hiện. Cùng với chúng, nảy sinh nhu cầu mô hình hoá các hệ thống phần mềm theo hướng đối tượng. Và một vài trong số những ngôn ngữ mô hình hoá xuất hiện những năm đầu thập kỷ 90 được nhiều người dùng là:</p>
+        <p class="para">- Grady Booch’s Booch Modeling Methodology</p>
+        <p class="para">- James Rambaugh’s Object Modeling Technique – OMT</p>
+        <p class="para">- Ivar Jacobson’s OOSE Methodology</p>
+        <p class="para">- Hewlett- Packard’s Fusion</p>
+        <p class="para">- Coad and Yordon’s OOA and OOD</p>
+        <p class="para">Mỗi phương pháp luận và ngôn ngữ trên đều có hệ thống ký hiệu riêng, phương pháp xử lý riêng và công cụ hỗ trợ riêng, khiến nảy ra cuộc tranh luận phương pháp nào là tốt nhất. Đây là cuộc tranh luận khó có câu trả lời, bởi tất cả các phương pháp trên đều có những điểm mạnh và điểm yếu riêng. Vì thế, các nhà phát triển phần mềm nhiều kinh nghiệm thường sử dụng phối hợp các điểm mạnh của mỗi phương pháp cho ứng dụng của mình. Trong thực tế, sự khác biệt giữa các phương pháp đó hầu như không đáng kể và theo cùng tiến trình thời gian, tất cả những phương pháp trên đã tiệm cận lại và bổ sung lẫn cho nhau. Chính hiện thực này đã được những người tiên phong trong lĩnh vực mô hình hoá hướng đối tượng nhận ra và họ quyết định ngồi lại cùng nhau để tích hợp những điểm mạnh của mỗi phương pháp và đưa ra một mô hình thống nhất cho lĩnh vực công nghệ phần mềm.</p>
+      </div>
+      <div class="section"><h2 class="title">Sự ra đời của UML:</h2>
+        
+        <p class="para">Trong bối cảnh trên, người ta nhận thấy cần thiết phải cung cấp một phương pháp tiệm cận được chuẩn hoá và thống nhất cho việc mô hình hoá hướng đối tượng. Yêu cầu cụ thể là đưa ra một tập hợp chuẩn hoá các ký hiệu (Notation) và các biểu đồ (Diagram) để nắm bắt các quyết định về mặt thiết kế một cách rõ ràng, rành mạch. Đã có ba công trình tiên phong nhắm tới mục tiêu đó, chúng được thực hiện dưới sự lãnh đạo của James Rumbaugh, Grady Booch và Ivar Jacobson. Chính những cố gắng này dẫn đến kết quả là xây dựng được một Ngôn Ngữ Mô Hình Hoá Thống Nhất (Unifield Modeling Language – UML).</p>
+        <p class="para">UML là một ngôn ngữ mô hình hoá thống nhất có phần chính bao gồm những ký hiệu hình học, được các phương pháp hướng đối tượng sử dụng để thể hiện và miêu tả các thiết kế của một hệ thống. Nó là một ngôn ngữ để đặc tả, trực quan hoá, xây dựng và làm sưu liệu cho nhiều khía cạnh khác nhau của một hệ thống có nồng độ phần mềm cao. UML có thể được sử dụng làm công cụ giao tiếp giữa người dùng, nhà phân tích, nhà thiết kế và nhà phát triển phần mềm.</p>
+        <p class="para">Trong quá trình phát triển có nhiều công ty đã hỗ trợ và khuyến khích phát triển UML có thể kể tới như : Hewlett Packard, Microsoft, Oracle, IBM, Unisys.</p>
+      </div>
+      <div class="section"><h2 class="title">UML (Unifield Modeling Language):</h2>
+        
+        <p class="para">Ngôn ngữ mô hình hóa thống nhất (Unifield Modeling Language – UML) là một ngôn ngữ để biểu diễn mô hình theo hướng đối tượng được xây dựng bởi ba tác giả trên với chủ đích là:</p>
+        <p class="para">- Mô hình hoá các hệ thống sử dụng các khái niệm hướng đối tượng.</p>
+        <p class="para">- Thiết lập một kết nối từ nhận thức của con người đến các sự kiện cần mô hình hoá.</p>
+        <p class="para">- Giải quyết vấn đề về mức độ thừa kế trong các hệ thống phức tạp, có nhiều ràng buộc khác nhau.</p>
+        <p class="para">- Tạo một ngôn ngữ mô hình hoá có thể sử dụng được bởi người và máy.</p>
+      </div>
+      <div class="section"><h2 class="title">Phương pháp và các ngôn ngữ mô hình hoá:</h2>
+        
+        <p class="para">Phương pháp hay phương thức (method) là một cách trực tiếp cấu trúc hoá sự suy nghĩ và hành động của con người. Phương pháp cho người sử dụng biết phải làm gì, làm như thế nào, khi nào và tại sao (mục đích của hành động). Phương pháp chứa các mô hình (model), các mô hình được dùng để mô tả những gì sử dụng cho việc truyền đạt kết quả trong quá trình sử dụng phương pháp. Điểm khác nhau chính giữa một phương pháp và một ngôn ngữ mô hình hoá (modeling language) là ngôn ngữ mô hình hoá không có một tiến trình (process) hay các câu lệnh (instruction) mô tả những công việc người sử dụng cần làm.</p>
+        <p class="para">Một mô hình được biểu diễn theo một ngôn ngữ mô hình hoá. Ngôn ngữ mô hình hoá bao gồm các ký hiệu – những biểu tượng được dùng trong mô hình – và một tập các quy tắc chỉ cách sử dụng chúng. Các quy tắc này bao gồm:</p>
+        <p class="para">- Syntactic (Cú pháp): cho biết hình dạng các biểu tượng và cách kết hợp chúng trong ngôn ngữ.</p>
+        <p class="para">- Semantic (Ngữ nghĩa): cho biết ý nghĩa của mỗi biểu tượng, chúng được hiểu thế nào khi nằm trong hoặc không nằm trong ngữ cảnh của các biểu tượng khác.</p>
+        <p class="para">- Pragmatic : định nghĩa ý nghĩa của biểu tượng để sao cho mục đích của mô hình được thể hiện và mọi người có thể hiểu được.</p>
+      </div>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Tóm tắt về mô hình đối tượng</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Tóm tắt về mô hình đối tượng </h1>
+      
+      <p class="para">Khi tạo mô hình là chúng ta diễn giải các chi tiết về những gì mà chúng ta nghiên cứu, thế nhưng một yếu tố rất quan trọng là mô hình phải nắm bắt được những điểm trọng yếu của đối tượng nghiên cứu. Một đối tượng là một thứ gì đó mà chúng ta có thể nói về và có thể xử lý trong một số phương thức nào đó. Một đối tượng tồn tại trong thế giới thực (hoặc nói cho chính xác hơn là trong sự hiểu biết của chúng ta về thế giới thực). Một đối tượng có thể là một thành phần của một hệ thống nào đó trong thế giới – một chiếc máy, một tổ chức, một doanh nghịêp. Một lớp là lời miêu tả từ 0, 1 hoặc nhiều đối tượng với cùng lối ứng xử. Lớp và đối tượng được sử dụng để bàn luận về các hệ thống.</p>
+      <p class="para">Khi chúng ta mô hình hóa, chúng ta sử dụng một ngôn ngữ mô hình hóa ví dụ như UML, cung cấp cho chúng ta ngữ pháp và ngữ nghĩa để tạo dựng mô hình. Ngôn ngữ mô hình hóa mặc dù vậy không thể cho chúng ta biết liệu chúng ta đã tạo ra một mô hình tốt hay không. Chất lượng mô hình cần phải được chú ý riêng biệt, điều đó có nghĩa là tất cả các mô hình cần phải có một mục đích rõ ràng và chính xác và chúng phải nắm bắt được bản chất của đối tượng nghiên cứu. Tất cả các mô hình cần phải được làm sao để dễ giao tiếp, dễ thẩm tra, phê duyệt và bảo trì.</p>
+      <p class="para">UML cung cấp mô hình tĩnh, động và theo chức năng. Mô hình tĩnh được thể hiện qua các biểu đồ lớp, bao gồm các lớp và mối quan hệ giữa chúng. Quan hệ có thể là liên hệ, khái quát hoá, phụ thuộc hoặc là nâng cấp. Một mối quan hệ liên hệ là một sự nối kết giữa các lớp, có nghĩa là sự nối kết giữa các đối tượng của các lớp này. Khái quát hóa là quan hệ giữa một phần tử mang tính khái quát hơn và một phần tử mang tính chuyên biệt hơn. Phần tử mang tính chuyên biệt hơn có thể chỉ chứa các thông tin bổ sung. Một thực thể (một đối tượng là một thực thể của một lớp) của phần tử chuyên biệt hơn có thể được sử dụng bất cứ nơi nào mà thực thể của phần tử khái quát hơn được cho phép. Phụ thuộc là mối quan hệ giữa hai phần tử, một mang tính độc lập và một mang tính phụ thuộc. Mỗi thay đổi trong phần tử độc lập sẽ gây tác động đến phần tử phụ thuộc. Một quan hệ nâng cấp là một quan hệ giữa hai lời miêu tả của cùng một thứ nhưng ở những mức độ trừu tượng khác nhau.</p>
+      <p class="para">PhẦn câu hỎi</p>
+      <p class="para"><strong>Hỏi</strong>: Khi tạo dựng mô hình, cần sử dụng các khái niệm của chính phạm vi vấn đề để mô hình dễ hiểu và dễ giao tiếp.</p>
+      <p class="para"><strong>Đáp</strong>: Đúng</p>
+      <p class="para"><strong>Hỏi</strong>: Các lớp chỉ thể hiện cấu trúc thông tin?</p>
+      <p class="para"><strong>Đáp</strong>: sai, các lớp không phải chỉ thể hiện cấu trúc thông tin mà còn mô tả cả hành vi.</p>
+      <p class="para"><strong>Hỏi</strong>: Các khái niệm then chốt thường sẽ trở thành các lớp trong mô hình phân tích?</p>
+      <p class="para"><strong>Đáp</strong>: Đúng</p>
+      <p class="para"><strong>Hỏi</strong>: Thường các danh từ trong các lời phát biểu bài toán sẽ là ứng cử viên để chuyển thành lớp và đối tượng?</p>
+      <p class="para"><strong>Đáp</strong>: Đúng</p>
+      <p class="para"><strong>Hỏi</strong>: Quan hệ kết hợp (Association) giữa các lớp định nghĩa các mối liên quan có thể tồn tại giữa các đối tượng?</p>
+      <p class="para"><strong>Đáp</strong>: Đúng, ví dụ một mối quan hệ kết hợp là một sự nối kết giữa các lớp, có nghĩa là sự nối kết giữa các đối tượng của các lớp này.</p>
+      <p class="para"><strong>Hỏi</strong>: Kết tập biểu thị rằng quan hệ giữa các lớp dựa trên nền tảng của nguyên tắc "một tổng thể được tạo thành bởi các bộ phận"</p>
+      <p class="para"><strong>Đáp</strong>: Đúng, nó được sử dụng khi chúng ta muốn tạo nên một thực thể mới bằng cách tập hợp các thực thể tồn tại với nhau</p>
+      <p class="para"><strong>Hỏi</strong>: Khái quát hoá được sử dụng để tạo các lớp con?</p>
+      <p class="para"><strong>Đáp</strong>: Sai, khái quát hoá là quá trình bắt đầu từ một lớp chuyên biệt và khiến nó ngày càng mang tính khái quát cao hơn (lớp cha)</p>
+      <p class="para"><strong>Hỏi</strong>: Chuyên biệt hoá bổ sung thêm chi tiết và đặc tả cho lớp kết quả?</p>
+      <p class="para"><strong>Đáp</strong>: Đúng, chuyên biệt hoá là quá trình tinh chế một lớp thành những lớp chuyên biệt hơn (lớp con)</p>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Sự cần thiết có mô hình động (Dynamic model)</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Sự cần thiết có mô hình động (Dynamic model)</h1>
+      
+      <p class="para">Mô hình đối tượng và quá trình phát triển nó là trọng tâm của những cuộc thảo luận trong chương trước. Mô hình đối tượng định nghĩa hệ thống theo khái niệm các thành phần tĩnh. Mô hình đối tượng miêu tả ứng xử mang tính cấu trúc và chức năng của các lớp. Mặc dầu vậy, để mô hình hóa sự hoạt động thật sự của một hệ thống và trình bày một hướng nhìn đối với hệ thống trong thời gian hệ thống hoạt động, chúng ta cần tới <strong>mô hình động (dynamic model</strong>).</p>
+      <p class="para">Trong UML, mô hình động đề cập tới các trạng thái khác nhau trong vòng đời của một đối tượng thuộc hệ thống. Phương thức ứng xử của một hệ thống tại một thời điểm cụ thể sẽ được miêu tả bằng các điều kiện khác nhau ấn định cho sự hoạt động của nó.</p>
+      <p class="para">Một yếu tố hết sức quan trọng là cần phải hiểu cho được hệ thống sẽ đáp lại những kích thích từ phía bên ngoài ra sao, có nghĩa là chúng ta cần phải xác định và nghiên cứu những chuỗi các thủ tục sẽ là hệ quả của một sự kích thích từ ngoài. Cho việc này, ta cần tới mô hình động bởi trọng tâm của mô hình này là lối ứng xử phụ thuộc vào thời gian của các đối tượng trong hệ thống.</p>
+      <p class="para">Chúng ta cần tới mô hình động bởi chúng ta cần thể hiện sự thay đổi xảy ra trong hệ thống dọc theo thời gian chạy. Công cụ miêu tả mô hình động là không thể thiếu ví dụ trong trường hợp các đối tượng trải qua nhiều giai đoạn khác nhau trong thời gian hệ thống hoạt động. Điều đó có nghĩa là mặc dù đối tượng được tạo ra một lần, nhưng các thuộc tính của chúng chỉ dần dần từng bước nhận được giá trị. Ví dụ như một tài khoản đầu tư có kỳ hạn được tạo ra, nhưng tổng số tiền lãi cộng dồn của nó chỉ được tăng lên dần dần theo thời gian.</p>
+      <p class="para">Các mô hình động cũng là yếu tố hết sức cần thiết để miêu tả ứng xử của một đối tượng khi đưa ra các yêu cầu hoặc thực thi các tác vụ. Cả tác vụ lẫn dịch vụ, theo định nghĩa, đều là các hoạt động động và vì thế mà chỉ có thể được biểu diễn qua một mô hình động.</p>
+    </div>
+    <div class="section"><h1 class="title">Các thành phần của mô hình động </h1>
+      
+      <p class="para">Đối tượng trong các hệ thống giao tiếp với nhau, chúng gửi thông điệp (message) đến nhau. Ví dụ một đối tượng khách hàng là John gửi một thông điệp mua hàng đến người bán hàng là Bill để làm một việc gì đó. Một thông điệp thường là một lệnh gọi thủ tục mà một đối tượng này gọi qua một đối tượng kia. Các đối tượng giao tiếp với nhau ra sao và hiệu ứng của sự giao tiếp như thế được gọi là <strong>khía cạnh động</strong> của một hệ thống, ý nghĩa của khái niệm này là câu hỏi: các đối tượng cộng tác với nhau qua giao tiếp như thế nào và các đối tượng trong một hệ thống thay đổi trạng thái ra sao trong thời gian hệ thống hoạt động. Sự giao tiếp trong một nhóm các đối tượng nhằm tạo ra một số các lệnh gọi hàm được gọi là <strong>tương tác</strong> (<strong>interaction</strong>), tương tác có thể được thể hiện qua ba loại biểu đồ: biểu đồ tuần tự (sequence Diagram), biểu đồ cộng tác (collaboration Diagram) và biểu đồ hoạt động (activity Diagram).</p>
+      <p class="para">Trong chương này, chúng ta sẽ đề cập tới bốn loại biểu đồ động của UML:</p>
+      <p class="para"><strong>- </strong><a href="http://cn2.dttx.citd.edu.vn/gtrinh/TH203/Htm/chuong_06_07.htm" rel="nofollow"><strong>Biểu đồ trạng thái:</strong></a> miêu tả một đối tượng có thể có những trạng thái nào trong vòng đời của nó, ứng xử trong các trạng thái đó cũng như các sự kiện nào gây ra sự chuyển đổi trạng thái, ví dụ, một tờ hóa đơn có thể được trả tiền (trạng thái đã trả tiền) hoặc là chưa được trả tiền (trạng thái chưa trả tiền).</p>
+      <p class="para"><strong>- </strong><a href="http://cn2.dttx.citd.edu.vn/gtrinh/TH203/Htm/chuong_06_05.htm" rel="nofollow"><strong>Biểu đồ tuần tự:</strong></a> miêu tả các đối tượng tương tác và giao tiếp với nhau ra sao. Tiêu điểm trong các biểu đồ tuần tự là thời gian. Các biểu đồ tuần tự chỉ ra chuỗi của các thông điệp được gửi và nhận giữa một nhóm các đối tượng, nhằm mục đích thực hiện một số chức năng.</p>
+      <p class="para"><strong>- </strong><a href="http://cn2.dttx.citd.edu.vn/gtrinh/TH203/Htm/chuong_06_06.htm" rel="nofollow"><strong>Biểu đồ cộng tác:</strong></a> cũng miêu tả các đối tượng tương tác với nhau ra sao, nhưng trọng điểm trong một biểu đồ cộng tác là sự kiện. Tập trung vào sự kiện có nghĩa là chú ý đặc biệt đến mối quan hệ (nối kết) giữa các đối tượng, và vì thế mà phải thể hiện chúng một cách rõ ràng trong biểu đồ.</p>
+      <p class="para"><strong>- </strong><a href="http://cn2.dttx.citd.edu.vn/gtrinh/TH203/Htm/chuong_06_08.htm" rel="nofollow"><strong>Biểu đồ hoạt động:</strong></a> là một con đường khác để chỉ ra tương tác, nhưng chúng tập trung vào công việc. Khi các đối tượng tương tác với nhau, các đối tượng cũng thực hiện các tác vụ, tức là các hoạt động. Những hoạt động này cùng thứ tự của chúng được miêu tả trong biểu đồ hoạt động.</p>
+      <p class="para">Vì biểu đồ tuần tự, biểu đồ cộng tác lẫn biểu đồ hoạt động đều chỉ ra tương tác nên thường bạn sẽ phải chọn nên sử dụng biểu đồ nào khi lập tài liệu cho một tương tác. Quyết định của bạn sẽ phụ thuộc vào việc khía cạnh nào được coi là quan trọng nhất.</p>
+      <p class="para">Ngoài cấu trúc tĩnh và ứng xử động, hướng nhìn chức năng cũng có thể được sử dụng để miêu tả hệ thống. Hướng nhìn chức năng thể hiện các chức năng mà hệ thống sẽ cung cấp. Trường hợp sử dụng chính là các lời miêu tả hệ thống theo chức năng; chúng miêu tả các tác nhân có thể sử dụng hệ thống ra sao. Như đã đề cập từ trước, trường hợp sử dụng bình thường ra được mô hình hóa trong những giai đoạn đầu tiên của quá trình phân tích, nhằm mục đích miêu tả xem tác nhân có thể muốn sử dụng hệ thống như thế nào. Mô hình trường hợp sử dụng chỉ nên nắm bắt duy nhất khía cạnh tác nhân sử dụng hệ thống, không nên đề cập khía cạnh hệ thống được xây dựng bên trong ra sao. Lớp và các tương tác trong hệ thống thực hiện trường hợp sử dụng. Tương tác được miêu tả bởi các biểu đồ tuần tự, biểu đồ cộng tác và hoặc/và biểu đồ hoạt động, tức là có một sự nối kết giữa hướng nhìn chức năng và hướng nhìn động của hệ thống. Các lớp được sử dụng trong việc thực thi các trường hợp sử dụng được mô hình hóa và miêu tả qua các biểu đồ lớp và biểu đồ trạng thái (một biểu đồ trạng thái sẽ được đính kèm cho một lớp, một hệ thống con hoặc là một hệ thống). Trường hợp sử dụng và các mối quan hệ của chúng đến tương tác đã được miêu tả trong chương 3 (trường hợp sử dụng).</p>
+      <p class="para">Nhìn chung, một mô hình động miêu tả năm khía cạnh căn bản khác nhau:</p>
+      <figure><span class="media">
+          <img src="/post-file/a388ff95/23839.png" height="247" width="432" alt="23839.png">
+        </span>
+      <figcaption>Các thành phần của mô hình động</figcaption></figure>
+      
+      <p class="para">Các thành phần kể trên sẽ được đề cập chi tiết hơn trong các phần sau.</p>
+      <p class="para">Ngoài ra, một mô hình động cũng còn được sử dụng để xác định các nguyên tắc chuyên ngành (business rule) cần phải được áp dụng trong mô hình. Nó cũng được sử dụng để ấn định xem các nguyên tắc đó được đưa vào những vị trí nào trong mô hình.</p>
+      <p class="para">Một vài ví dụ cho những nguyên tắc chuyên ngành cần phải được thể hiện trong mô hình động:</p>
+      <p class="para">- Một khách hàng không được quyền rút tiền ra nếu không có đủ mức tiền trong tài khoản.</p>
+      <p class="para">- Những món tiền đầu tư có kỳ hạn không thể chuyển sang một tên khác trước khi đáo hạn.</p>
+      <p class="para">- Giới hạn cao nhất trong một lần rút tiền ra bằng thẻ ATM là 500 USD.</p>
+    </div>
+    <div class="section"><h1 class="title">Ưu điểm của mô hình động </h1>
+      
+      <p class="para">Bất cứ khi nào có những ứng xử động cần phải được nghiên cứu hoặc thể hiện, chúng ta sẽ phải dùng đến mô hình động.</p>
+      <p class="para">Mô hình động đóng một vai trò vô cùng quan trọng trong những trường hợp như:</p>
+      <p class="para">- Các hệ thống mang tính tương tác cao</p>
+      <p class="para">- Hệ thống có sử dụng các trang thiết bị ngoại vi có thể gọi nên các ứng xử của hệ thống.</p>
+      <p class="para">Mô hình động không tỏ ra thật sự hữu hiệu trong trường hợp của các hệ thống tĩnh. Ví dụ một hệ thống chỉ nhằm mục đích nhập dữ liệu để lưu trữ vào một ngân hàng dữ liệu.</p>
+      <p class="para">Một mô hình động tập trung vào các chuỗi tương tác (biểu đồ cộng tác) và vào yếu tố thời gian của các sự kiện (biểu đồ tuần tự). Một mô hình động có thể được sử dụng cho mục đích thể hiện rõ ràng theo thời gian hoạt động của hệ thống nếu trong thời gian này có những đối tượng:</p>
+      <p class="para">- Được tạo ra</p>
+      <p class="para">- Bị xóa đi </p>
+      <p class="para">- Được lưu trữ </p>
+      <p class="para">- Bị hủy</p>
+      <p class="para">Hãy quan sát trường hợp rút tiền mặt và tương tác của khách hàng đối với nhà băng:</p>
+      <p class="para">- Khách hàng điền tất cả các chi tiết cần thiết vào giấy yêu cầu rút tiền mặt.</p>
+      <p class="para">- Khách hàng đưa giấy yêu cầu đó cho một nhân viên phát thẻ xếp hàng.</p>
+      <p class="para">- Nhân viên phát thẻ ghi số của giấy yêu cầu rút tiền vào danh sách.</p>
+      <p class="para">- Động tác ghi số của giấy yêu cầu rút tiền được thực hiện tuần tự, tương ứng với những số thẻ tuần tự được phát ra.</p>
+      <p class="para">- Một tấm thẻ xếp hàng (token) được trao cho khách hàng.</p>
+      <p class="para">- Khách hàng đi vào hàng xếp, chờ nhân viên bên casse gọi đúng số thẻ của mình. </p>
+      <p class="para">- Song song với quá trình chờ của khách hàng, giấy yêu cầu rút tiền của anh ta trải qua nhiều giai đoạn trong nội bộ nhà băng.</p>
+      <p class="para">- Chữ ký của khách hàng trên giấy yêu cầu rút tiền được thẩm tra.</p>
+      <p class="para">- Giấy yêu cầu được xem xét về phương diện số tài khoản và mức tiền trong tài khoản.</p>
+      <p class="para">- Nếu một trong hai điều kiện trên không được thỏa mãn, quá trình rút tiền mặt sẽ bị chặn lại hoặc là được sửa đổi và tiếp tục.</p>
+      <p class="para">- Khi cả hai điều kiện nêu trên được thỏa mãn, giấy yêu cầu rút tiền mặt sẽ được đưa đến cho nhân viên ngồi bên casse, nơi khách hàng sẽ được gọi tới tuần tự dưạ theo số thẻ xếp hàng.</p>
+      <p class="para">- Nhân viên bên casse đưa tiền mặt cho khách hàng.</p>
+      <p class="para">Lối ứng xử trong việc rút tiền mặt là mang tính động. Suốt quá trình rút tiền mặt, tương tác và trình tự của quá trình phụ thuộc vào một số các điều kiện xác định. Loại ứng xử này không thể được thể hiện qua mô hình đối tượng, đây là trường hợp ta cần đến mô hình động.</p>
+      <p class="para">Mô hình động cũng tỏ ra hữu dụng trong trường hợp có những trang thiết bị trải qua tuần tự các bước trong một vòng lặp và tiến trình phụ thuộc vào một số điều kiện nhất định. Ví dụ một đối tượng mô hình hóa lối ứng xử của một máy rút tiền mặt tự động (ATM). Máy ATM lần lượt đi qua các bước của một vòng lặp mang tính thủ tục (chức năng), bắt đầu từ việc một thẻ ATM được đút vào trong máy, xử lý các yêu cầu do khách hàng đưa ra, dừng lại và chờ yêu cầu giao dịch khác, rồi sau đó quay trở lại trạng thái ban đầu (đứng yên) sau khi thẻ ATM đã được rút ra ngoài.</p>
+      <figure><span class="media">
+          <img src="/post-file/a388ff95/23838.png" height="239" width="439" alt="23838.png">
+        </span>
+      <figcaption>Mô hình động của máy rút tiền ATM</figcaption></figure>
+      
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Mô tả chu trình phát triển phần mềm</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Mô tả chu trình phát triển phần mềm:</h1>
+      
+      <div class="section"><h2 class="title">Software Development – một bài toán phức tạp:</h2>
+        
+        <p class="para">Kinh nghiệm của nhiều nhà thiết kế và phát triển cho thấy phát triển phần mềm là một bài toán phức tạp. Xin nêu một số các lý do thường được kể đến:</p>
+        <p class="para">- Những người phát triển phần mềm rất khó hiểu cho đúng những gì người dùng cần </p>
+        <p class="para">- Yêu cầu của người dùng thường thay đổi trong thời gian phát triển.</p>
+        <p class="para">- Yêu cầu thường được miêu tả bằng văn bản, dài dòng, khó hiểu, nhiều khi thậm chí mâu thuẫn.</p>
+        <p class="para">- Đội quân phát triển phần mềm, vốn là người "ngoài cuộc", rất khó nhận thức thấu đáo các mối quan hệ tiềm ẩn và phức tạp cần được thể hiện chính xác trong các ứng dụng lớn.</p>
+        <p class="para">- Khả năng nắm bắt các dữ liệu phức tạp của con người (tại cùng một thời điểm) là có hạn.</p>
+        <p class="para">- Khó định lượng chính xác hiệu suất của thành phẩm và thỏa mãn chính xác sự mong chờ từ phía người dùng.</p>
+        <p class="para">- Chọn lựa phần cứng và phần mềm thích hợp cho giải pháp là một trong những thách thức lớn đối với Designer.</p>
+        <p class="para">Phần mềm ngoài ra cần có khả năng <em>thích ứng</em> và <em>mở rộng</em>. Phần mềm được thiết kế tốt là phần mềm đứng vững trước những biến đổi trong môi trường, dù từ phía cộng đồng người dùng hay từ phía công nghệ. Ví dụ phần mềm đã được phát triển cho một nhà băng cần có khả năng tái sử dụng cho một nhà băng khác với rất ít sửa đổi hoặc hoàn toàn không cần sửa đổi. Phần mềm thoả mãn các yêu cầu đó được coi là phần mềm có khả năng thích ứng. </p>
+        <p class="para">Một phần mềm có khả năng mở rộng là phần mềm được thiết kế sao cho dễ phát triển theo yêu cầu của người dùng mà không cần sửa chữa nhiều.</p>
+        <p class="para">Chính vì vậy, một số các khiếm khuyết thường gặp trong phát triển phần mềm là:</p>
+        <p class="para">- Hiểu không đúng những gì người dùng cần</p>
+        <p class="para">- Không thể thích ứng cho phù hợp với những thay đổi về yêu cầu đối với hệ thống</p>
+        <p class="para">- Các Module không khớp với nhau </p>
+        <p class="para">- Phần mềm khó bảo trì và nâng cấp, mở rộng</p>
+        <p class="para">- Phát hiện trễ các lỗ hổng của dự án</p>
+        <p class="para">- Chất lượng phần mềm kém</p>
+        <p class="para">- Hiệu năng của phần mềm thấp</p>
+        <p class="para">- Các thành viên trong nhóm không biết được ai đã thay đổi cái gì, khi nào, ở đâu, tại sao phải thay đổi. </p>
+      </div>
+      <div class="section"><h2 class="title">Chu Trình Phát Triển Phần Mềm (Software Development Life Cycle):</h2>
+        
+        <p class="para">Vì phát triển phần mềm là một bài toán khó, nên có lẽ trước hết ta cần điểm qua một số các công việc căn bản của quá trình này. Thường người ta hay tập hợp chúng theo tiến trình thời gian một cách tương đối, xoay quanh chu trình của một phần mềm, dẫn tới kết qủa khái niệm Chu Trình Phát Triển Phần Mềm (Software Development Life Cycle - SDLC) như sau: </p>
+        <p class="para">Chu Trình Phát Triển Phần Mềm là một chuỗi các hoạt động của nhà phân tích (Analyst), nhà thiết kế (Designer), người phát triển (Developer) và người dùng (User) để phát triển và thực hiện một hệ thống thông tin. Những hoạt động này được thực hiện trong nhiều giai đọan khác nhau. </p>
+        <p class="para"><strong>Nhà phân tích (Analyst):</strong> là người nghiên cứu yêu cầu của khách hàng/người dùng để định nghĩa một phạm vi bài toán, nhận dạng nhu cầu của một tổ chức, xác định xem nhân lực, phương pháp và công nghệ máy tính có thể làm sao để cải thiện một cách tốt nhất công tác của tổ chức này. </p>
+        <p class="para"><strong>Nhà thiết kế (Designer): </strong>thiết kế hệ thống theo hướng cấu trúc của database, screens, forms và reports – quyết định các yêu cầu về phần cứng và phần mềm cho hệ thống cần được phát triển.</p>
+        <p class="para">C<strong>huyên gia lĩnh vực (Domain Experts):</strong> là những người hiểu thực chất vấn đề cùng tất cả những sự phức tạp của hệ thống cần tin học hoá. Họ không nhất thiết phải là nhà lập trình, nhưng họ có thể giúp nhà lập trình hiểu yêu cầu đặt ra đối với hệ thống cần phát triển. Quá trình phát triển phần mềm sẽ có rất nhiều thuận lợi nếu đội ngũ làm phần mềm có được sự trợ giúp của họ.</p>
+        <p class="para"><strong>Lập trình viên (Programmer):</strong> là những người dựa trên các phân tích và thiết kế để viết chương trình (coding) cho hệ thống bằng ngôn ngữ lập trình đã được thống nhất.</p>
+        <p class="para"><strong>Người dùng (User):</strong> là đối tượng phục vụ của hệ thống cần được phát triển.</p>
+        <p class="para">Để cho rõ hơn, xin lấy ví dụ về một vấn đề đơn giản sau:</p>
+        <p class="para">Người bình thường chúng ta khi nhìn một chiếc xe ô tô thường sẽ có một bức tranh từ bên ngoài như sau: </p>
+        <p class="para">Vấn đề</p>
+        <figure><span class="media">
+            <img src="/post-file/71317991/23692.png" height="74" width="285" alt="23692.png">
+          </span>
+        <figcaption>Nhìn vấn đề ô tô của người bình thường</figcaption></figure>
+        
+        <p class="para">Chuyên gia lĩnh vực sẽ giúp nhà phân tích "trình bày lại" vấn đề như sau: </p>
+        <figure><span class="media">
+            <img src="/post-file/71317991/23691.png" height="219" width="308" alt="23691.png">
+          </span>
+        <figcaption>Nhìn vấn đề ô tô của chuyên gia phân tích</figcaption></figure>
+        
+        <p class="para">Chính vì sự trợ giúp của chuyên gia lĩnh vực có thể đóng vai trò rất quan trọng nên trong những giai đoạn đầu của quá trình phát triển phần mềm, kết quả phân tích nên được thể hiện sao cho dễ hiểu đối với các chuyên gia lĩnh vực. Đây cũng là môt trong rất nhiều lý do khiến cho phương pháp hướng đối tượng được nhiều người hưởng ứng. </p>
+      </div>
+      <div class="section"><h2 class="title">Các giai đoạn của Chu Trình Phát Triển Phần Mềm:</h2>
+        
+        <p class="para">Chu trình của một phần mềm có thể được chia thành các giai đoạn như sau: </p>
+        <p class="para">- Nghiên cứu sơ bộ (Preliminary Investigation hay còn gọi là Feasibility Study) </p>
+        <p class="para">- Phân tích yêu cầu (Analysis)</p>
+        <p class="para">- Thiết kế hệ thống (Design of the System) </p>
+        <p class="para">- Xây dựng phần mềm (Software Construction)</p>
+        <p class="para">- Thử nghiệm hệ thống (System Testing)</p>
+        <p class="para">- Thực hiện, triển khai (System Implementation)</p>
+        <p class="para">- Bảo trì, nâng cấp (System Maintenance)</p>
+        <p class="para">a) Nghiên cứu sơ bộ: </p>
+        <p class="para">Câu hỏi quan trọng nhất khi phát triển một hệ thống hoàn toàn không phải câu hỏi mang tính phương pháp luận. Mà cũng chẳng phải câu hỏi về kỹ thuật. Nó là một câu hỏi dường như có vẻ đơn giản, nhưng thật ra đặc biệt khó trả lời: “Đây có đúng là một hệ thống để thực hiện không?” Đáng buồn là chính câu hỏi này trong thực tế thường chẳng hề được đặt ra và lại càng không được trả lời. Mặc dù việc lầm lẫn về phương pháp hay quyết định sai lầm về kỹ thuật cũng có thể dẫn tới thất bại, nhưng thường thì dự án có thể được cứu vãn nếu có đầy đủ tài nguyên cùng sự cố gắng quên mình của các nhân viên tài giỏi. Nhưng sẽ chẳng một ai và một điều gì cứu vãn cho một hệ thống phần mềm hoàn toàn chẳng được cần tới hoặc cố gắng tự động hóa một quy trình lầm lạc. </p>
+        <p class="para">Trước khi bắt tay vào một dự án, bạn phải có một ý tưởng cho nó. Ý tưởng này đi song song với việc nắm bắt các yêu cầu và xuất hiện trong giai đoạn khởi đầu. Nó hoàn tất một phát biểu: "Hệ thống mà chúng ta mong muốn sẽ làm được những việc như sau ....". Trong suốt giai đoạn này, chúng ta tạo nên một bức tranh về ý tưởng đó, rất nhiều giả thuyết sẽ được công nhận hay loại bỏ. Các hoạt động trong thời gian này thường bao gồm thu thập các ý tưởng, nhận biết rủi ro, nhận biết các giao diện bên ngoài, nhận biết các các chức năng chính mà hệ thống cần cung cấp, và có thể tạo một vài nguyên mẫu dùng để “minh chứng các khái niệm của hệ thống”. Ý tưởng có thể đến từ nhiều nguồn khác nhau: khách hàng, chuyên gia lĩnh vực, các nhà phát triển khác, chuyên gia về kỹ nghệ, các bản nghiên cứu tính khả thi cũng như việc xem xét các hệ thống khác đang tồn tại. Một khía cạnh cần nhắc tới là code viết trong thời kỳ này thường sẽ bị "bỏ đi”, bởi chúng được viết nhằm mục đích thẩm tra hay trợ giúp các giả thuyết khác nhau, chứ chưa phải thứ code được viết theo kết quả phân tích và thiết kế thấu đáo. </p>
+        <p class="para">Trong giai đọan nghiên cứu sơ bộ, nhóm phát triển hệ thống cần xem xét các yêu cầu của doanh nghiệp (cần dùng hệ thống), những nguồn tài nguyên có thể sử dụng, công nghệ cũng như cộng đồng người dùng cùng các ý tưởng của họ đối với hệ thống mới. Có thể thực hiện thảo luận, nghiên cứu, xem xét khía cạnh thương mại, phân tích khả năng lời-lỗ, phân tích các trường hợp sử dụng và tạo các nguyên mẫu để xây dựng nên một khái niệm cho hệ thống đích cùng với các mục đích, quyền ưu tiên và phạm vi của nó. </p>
+        <p class="para">Thường trong giai đoạn này người ta cũng tiến hành tạo một phiên bản thô của lịch trình và kế hoạch sử dụng tài nguyên. </p>
+        <p class="para">Một giai đoạn nghiên cứu sơ bộ thích đáng sẽ lập nên tập hợp các yêu cầu (dù ở mức độ khái quát cao) đối với một hệ thống khả thi và được mong muốn, kể cả về phương diện kỹ thuật lẫn xã hội. Một giai đoạn nghiên cứu sơ bộ không được thực hiện thoả đáng sẽ dẫn tới các hệ thống không được mong muốn, đắt tiền, bất khả thi và được định nghĩa lầm lạc – những hệ thống thừơng chẳng được hoàn tất hay sử dụng. </p>
+        <p class="para">Kết quả của giai đoạn nghiên cứu sơ bộ là Báo Cáo Kết Quả Nghiên Cứu Tính Khả Thi. Khi hệ thống tương lai được chấp nhận dựa trên bản báo cáo này cũng là lúc giai đoạn Phân tích bắt đầu. </p>
+        <p class="para">b) Phân tích yêu cầu</p>
+        <p class="para">Sau khi đã xem xét về tính khả thi của hệ thống cũng như tạo lập một bức tranh sơ bộ của dự án, chúng ta bước sang giai đoạn thường được coi là quan trọng nhất trong các công việc lập trình: hiểu hệ thống cần xây dựng. Người thực hiện công việc này là nhà phân tích. </p>
+        <p class="para">Quá trình phân tích nhìn chung là hệ quả của việc trả lời câu hỏi "Hệ thống cần phải làm gì?". Quá trình phân tích bao gồm việc nghiên cứu chi tiết hệ thống doanh nghiệp hiện thời, tìm cho ra nguyên lý hoạt động của nó và những vị trí có thể được nâng cao, cải thiện. Bên cạnh đó là việc nghiên cứu xem xét các chức năng mà hệ thống cần cung cấp và các mối quan hệ của chúng, bên trong cũng như với phía ngoài hệ thống. Trong toàn bộ giai đoạn này, nhà phân tích và người dùng cần cộng tác mật thiết với nhau để xác định các yêu cầu đối với hệ thống, tức là các tính năng mới cần phải được đưa vào hệ thống. </p>
+        <p class="para">Những mục tiêu cụ thể của giai đoạn phân tích là: </p>
+        <p class="para">- Xác định hệ thống cần phải làm gì.</p>
+        <p class="para">- Nghiên cứu thấu đáo tất cả các chức năng cần cung cấp và những yếu tố liên quan </p>
+        <p class="para">- Xây dựng một mô hình nêu bật bản chất vấn đề từ một hướng nhìn có thực (trong đời sống thực).</p>
+        <p class="para">- Trao định nghĩa vấn đề cho chuyên gia lĩnh vực để nhận sự đánh giá, góp ý. </p>
+        <p class="para">- Kết quả của giai đoạn phân tích là bản Đặc Tả Yêu Cầu (Requirements Specifications).</p>
+        <p class="para">c) Thiết kế hệ thống </p>
+        <p class="para">Sau giai đoạn phân tích, khi các yêu cầu cụ thể đối với hệ thống đã được xác định, giai đoạn tiếp theo là thiết kế cho các yêu cầu mới. Công tác thiết kế xoay quanh câu hỏi chính: Hệ thống làm cách nào để thỏa mãn các yêu cầu đã được nêu trong Đặc Tả Yêu Cầu?</p>
+        <p class="para">Một số các công việc thường được thực hiện trong giai đoạn thiết kế: </p>
+        <p class="para">- Nhận biết form nhập liệu tùy theo các thành phần dữ liệu cần nhập.</p>
+        <p class="para">- Nhận biết reports và những output mà hệ thống mới phải sản sinh </p>
+        <p class="para">- Thiết kế forms (vẽ trên giấy hay máy tính, sử dụng công cụ thiết kế) </p>
+        <p class="para">- Nhận biết các thành phần dữ liệu và bảng để tạo database </p>
+        <p class="para">- Ước tính các thủ tục giải thích quá trình xử lý từ input đến output.</p>
+        <p class="para">Kết quả giai đoạn thiết kế là Đặc Tả Thiết Kế (Design Specifications). Bản Đặc Tả Thiết Kế Chi Tiết sẽ được chuyển sang cho các lập trình viên để thực hiện giai đoạn xây dựng phần mềm. </p>
+        <p class="para">d) Xây dựng phần mềm </p>
+        <p class="para">Đây là giai đoạn viết lệnh (code) thực sự, tạo hệ thống. Từng người viết code thực hiện những yêu cầu đã được nhà thiết kế định sẵn. Cũng chính người viết code chịu trách nhiệm viết tài liệu liên quan đến chương trình, giải thích thủ tục (procedure) mà anh ta tạo nên được viết như thế nào và lý do cho việc này. </p>
+        <p class="para">Để đảm bảo chương trình được viết nên phải thoả mãn mọi yêu cầu có ghi trước trong bản Đặc Tả Thiết Kế Chi Tiết, người viết code cũng đồng thời phải tiến hành thử nghiệm phần chương trình của mình. Phần thử nghiệm trong giai đoạn này có thể được chia thành hai bước chính: </p>
+        <p class="para">Thử nghiệm đơn vị: </p>
+        <p class="para">Người viết code chạy thử các phần chương trình của mình với dữ liệu giả (test/dummy data). Việc này được thực hiện theo một kế hoạch thử, cũng do chính người viết code soạn ra. Mục đích chính trong giai đoạn thử này là xem chương trình có cho ra những kết quả mong đợi. Giai đoạn thử nghiệm đơn vị nhiều khi được gọi là "Thử hộp trắng" (White Box Testing) </p>
+        <p class="para">Thử nghiệm đơn vị độc lập: </p>
+        <p class="para">Công việc này do một thành viên khác trong nhóm đảm trách. Cần chọn người không có liên quan trực tiếp đến việc viết code của đơn vị chương trình cần thử nghiệm để đảm bảo tính “độc lập”. Công việc thử đợt này cũng được thực hiện dựa trên kế hoạch thử do người viết code soạn nên.</p>
+        <p class="para">e) Thử nghiệm hệ thống </p>
+        <p class="para">Sau khi các thủ tục đã được thử nghiệm riêng, cần phải thử nghiệm toàn bộ hệ thống. Mọi thủ tục được tích hợp và chạy thử, kiểm tra xem mọi chi tiết ghi trong Đặc Tả Yêu Cầu và những mong chờ của người dùng có được thoả mãn. Dữ liệu thử cần được chọn lọc đặc biệt, kết quả cần được phân tích để phát hiện mọi lệch lạc so với mong chờ.</p>
+        <p class="para">f) Thực hiện, triển khai </p>
+        <p class="para">Trong giai đoạn này, hệ thống vừa phát triển sẽ được triển khai sao cho phía người dùng. Trước khi để người dùng thật sự bắt tay vào sử dụng hệ thống, nhóm các nhà phát triển cần tạo các file dữ liệu cần thiết cũng như huấn luyện cho người dùng, để đảm bảo hệ thống được sử dụng hữu hiệu nhất. </p>
+        <p class="para">g) Bảo trì, nâng cấp</p>
+        <p class="para">Tùy theo các biến đổi trong môi trường sử dụng, hệ thống có thể trở nên lỗi thời hay cần phải được sửa đổi nâng cấp để sử dụng có hiệu quả. Hoạt động bảo trì hệ thống có thể rất khác biệt tùy theo mức độ sửa đổi và nâng cấp cần thiết.</p>
+        <p class="para"> </p>
+        <p class="para">Sơ đồ tổng quát các giai đoạn của Chu Trình Phát Triển Phần Mềm:</p>
+        <p class="para">
+          </p><figure><span class="media">
+              <img src="/post-file/71317991/23693.png" height="431" width="395" alt="23693.png">
+            </span>
+          <figcaption>Sơ đồ tổng quát các giai đoạn của Chu Trình Phát Triển Phần Mềm</figcaption></figure>
+        
+        
+      </div>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+<section style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e2e8f0;">
+<h2 style="color:#be185d;">Sự kiện và thông điệp (Event &amp;amp; Message)</h2>
+<div class="forum-post-content pl-0 pt-3">
+                        <div class="content ck-content rich-content content-single">
+                            
+    <div class="section"><h1 class="title">Sự kiện và thông điệp (Event &amp; Message)</h1>
+      
+      <div class="section"><h2 class="title">Sự kiện (Event):</h2>
+        
+        <p class="para">Một trong những thành phần quan trọng bậc nhất của một đối tượng là sự kiện. Một sự kiện là một sư kích thích được gửi từ đối tượng này sang đối tượng khác. </p>
+        <p class="para">Một sự kiện là một việc sẽ xảy ra và có thể gây ra một hành động nào đó. Ví dụ như khi bạn bấm lên nút <em>Play</em> trên máy CD-Player, nó sẽ bắt đầu chơi nhạc (giả sử rằng CD-Player có điện, trong máy có đĩa CD và nói chung là dàn CD-Player hoạt động tốt). Sự kiện ở đây là bạn nhấn lên nút <em>Play</em>, và hành động ở đây là bắt đầu chơi nhạc. Nếu có một sự nối kết được định nghĩa rõ ràng giữa sự kiện và hành động, người ta gọi nó là <strong>quan hệ nhân quả </strong>(<strong>Causality</strong>). Trong công nghệ phần mềm, chúng ta thường chỉ mô hình hóa các hệ thống mang tính nhân quả, nơi sự kiện và hành động được nối kết với nhau. Một phản ví dụ của quan hệ nhân quả: bạn lái xe trên xa lộ với tốc độ quá nhanh, cảnh sát ngăn xe lại. Đây không phải là nhân quả bởi hành động ngăn bạn lại của cảnh sát không chắc chắn bao giờ cũng xảy ra; vì thế mà không có một sự nối kết được định nghĩa rõ ràng giữa sự kiện (lái xe quá nhanh) và hành động (ngăn xe). Trong mô hình hóa, vậy là ta quan tâm đến sự kiện theo nghĩa là bất kỳ hành động nào khiến hệ thống phản ứng theo một cách nào đó.</p>
+        <p class="para">Quan sát ví dụ một nhà băng lẻ, ta có một vài ví dụ về sự kiện như sau:</p>
+        <p class="para">- Điền một tờ giấy yêu cầu rút tiền.</p>
+        <p class="para">- Sự đáo hạn một tài khoản đầu tư có kỳ hạn.</p>
+        <p class="para">- Kết thúc một hợp đồng trước kỳ hạn.</p>
+        <p class="para">- Điền một giấy yêu cầu mở tài khoản.</p>
+        <p class="para">UML biết đến tất cả bốn loại sự kiện:</p>
+        <p class="para">- Một điều kiện trở thành được thỏa mãn (trở thành đúng)</p>
+        <p class="para">- Nhận được một tín hiệu ngoại từ một đối tượng khác </p>
+        <p class="para">- Nhận được một lời gọi thủ tục từ một đối tượng khác (hay từ chính đối tượng đó).</p>
+        <p class="para">- Một khoảng thời gian xác định trước trôi qua. </p>
+        <p class="para">Xin chú ý rằng cả các lỗi xảy ra cũng là sự kiện và có thể mang tính hữu dụng rất lớn đối với mô hình. </p>
+        <div class="section"><h3 class="title">Sự kiện độc lập và sự kiện phụ thuộc </h3>
+          
+          <p class="para">Các sự kiện có thể mang tính độc lập hay liên quan đến nhau. Có một số sự kiện, theo bản chất, phải đi trước hoặc là xảy ra sau các sự kiện khác. Ví dụ: </p>
+          <p class="para">- Điền các chi tiết trong một tờ yêu cầu rút tiền mặt sẽ dẫn tới việc nhận được một số thẻ xếp hàng.</p>
+          <p class="para">- Sự đáo hạn của một tài khoản đầu tư có kỳ hạn sẽ dẫn đến động tác gia hạn hoặc rút tiền mặt.</p>
+          <p class="para">- Điền các chi tiết trong một giấy yêu cầu mở tài khoản sẽ dẫn tới việc phải nộp một khoản tiền tối thiểu (theo quy định) vào tài khoản.</p>
+          <p class="para">Các sự kiện độc lập là những sự kiện không được nối kết với nhau trong bất kỳ một phương diện nào. Ví dụ: </p>
+          <p class="para">- Rút tiền mặt và đưa tiền vào tài khoản là các sự kiện độc lập với nhau.</p>
+          <p class="para">- Mở một tài khoản đầu tư có kỳ hạn và mở một tài khoản giao dịch là độc lập với nhau.</p>
+          <p class="para">- Kết thúc trước kỳ hạn một tài khoản đầu tư và việc mở một tài khoản đầu tư có kỳ hạn khác là độc lập với nhau.</p>
+          <p class="para">Các sự kiện độc lập còn có thể được gọi là các sự kiện song song hay đồng thời. Bởi chúng không phụ thuộc vào nhau, nên các sự kiện này có thể xảy ra tại cùng một thời điểm.</p>
+          <p class="para">Trong nhiều trường hợp, một sự kiện riêng lẻ trong phạm vi vấn đề sẽ được chuyển tải thành nhiều sự kiện trong hệ thống. Ví dụ: đưa giấy yêu cầu rút tiền mặt cho nhân viên phát thẻ xếp hàng sẽ có kết quả là một loạt các sự kiện nối tiếp.</p>
+          <p class="para">Có những tình huống nơi một sự kiện riêng lẻ sẽ được nhận bởi nhiều đối tượng khác nhau và khiến cho chúng phản ứng thích hợp. Ví dụ như một lời đề nghị ngăn một tờ séc có thể đồng thời được gửi đến cho nhân viên thu ngân và nhân viên kiểm tra séc.</p>
+        </div>
+        <div class="section"><h3 class="title">Sự kiện nội (internal) và sự kiện ngoại (external):</h3>
+          
+          <p class="para">Sự kiện nội là các sự kiện xảy ra trong nội bộ hệ thống. Đây là các sự kiện do một đối tượng này gây ra đối với đối tượng khác. Ví dụ, tính toán tiền lãi cho một tài khoản đầu tư có kỳ hạn sẽ được nội bộ hệ thống thực hiện, tuân theo một đối tượng quan sát ngày tháng.</p>
+          <p class="para">Sự kiện ngoại là những sự kiện được kích nên từ phía bên ngoài biên giới của hệ thống, ví dụ như sự kết thúc trước kỳ hạn một tài khoản đầu tư.</p>
+        </div>
+        <div class="section"><h3 class="title">Sự kiện và lớp sự kiện:</h3>
+          
+          <p class="para">Lớp sự kiện đối với sự kiện cũng như lớp đối với đối tượng bình thường. Lời định nghĩa xác định một loại sự kiện được gọi là một lớp sự kiện.</p>
+          <p class="para">Lớp sự kiện ngoài ra còn có thể được phân loại:</p>
+          <p class="para"><em>- Các tín hiệu đơn giản</em>: Lớp sự kiện trong trường hợp này sẽ được thực thể hóa để chỉ ra một sự kiện hoặc là một tín hiệu của một sự kiện.</p>
+          <p class="para"><em>- Các sự kiện chuyển tải dữ liệu</em>: thường thì một sự kiện có khả năng và chuyển tải dữ liệu. Tất cả các sự kiện cần phải "biết đến” các đối tượng sẽ nhận được sự kiện này. Thông tin về người nhận sự kiện được gọi là thông tin nhận diện. Nói một cách khác, yếu tố nhận diện xác định các đối tượng sẽ nhận sự kiện. Bên cạnh đó, còn có thể có các dữ liệu bổ sung thuộc về các đối tượng khác, không nhất thiết phải là đối tượng gửi hay nhận sự kiện.</p>
+          <p class="para">Về mặt nguyên tắc, các sự kiện thuộc dạng phát tin (Broadcast) sẽ được truyền đến cho tất cả các đối tượng. Nếu sự kiện này là không quan trọng đối với đối tượng nào đó trong trạng thái hiện thời của nó thì đối tượng sẽ bỏ qua sự kiện.</p>
+        </div>
+      </div>
+      <div class="section"><h2 class="title">Thông điệp (Message): </h2>
+        
+        <p class="para">Trong lập trình hướng đối tượng, một tương tác giữa hai đối tượng được thực thi dưới dạng thông điệp được gửi từ đối tượng này sang đối tượng khác. Trong ngữ cảnh này, yếu tố quan trọng là không nên hiểu danh từ "thông điệp” quá chính xác theo nghĩa văn học bình thường. Một thông điệp ở đây thường được thực hiện qua một lệnh gọi thủ tục đơn giản (một đối tượng này gọi một thủ tục của một đối tượng khác); khi thủ tục đã được thực hiện xong, quyền điều khiển được trao trở về cho đối tượng gọi thủ tục cùng với giá trị trả về. Một thông điệp mặt khác cũng có thể là một thông điệp thực thụ được gửi qua một số cơ chế giao tiếp nào đó, hoặc là qua mạng hoặc là nội bộ trong một máy tính, đây là điều thường xảy ra trong các hệ thống thời gian thực. Thông điệp được thể hiện trong tất cả các loại biểu đồ động (tuần tự, cộng tác, hoạt động và trạng thái) theo ý nghĩa là sự giao tiếp giữa các đối tượng. Một thông điệp được vẽ là một được thẳng với mũi tên nối giữa đối tượng gửi và đối tượng nhận thông điệp. Loại mũi tên sẽ chỉ rõ loại thông điệp.</p>
+        <p class="para">Hình dưới chỉ rõ các loại thông điệp được sử dụng trong UML.</p>
+        <p class="para">
+          </p><figure><span class="media">
+              <img src="/post-file/8287c607/23457.png" height="179" width="388" alt="23457.png">
+            </span>
+          <figcaption>Các ký hiệu của các kiểu thông điệp</figcaption></figure>
+        
+        
+        <p class="para"><em>- Thông điệp đơn giản (simple)</em><strong>: </strong>Chỉ miêu tả đơn giản chiều điều khiển. Nó chỉ ra quyền điều khiển được trao từ đối tượng này sang cho đối tượng khác mà không kèm thêm lời miêu tả bất kỳ một chi tiết nào về sự giao tiếp đó. Loại thông điệp này được sử dụng khi người ta không biết các chi tiết về giao tiếp hoặc coi chúng là không quan trọng đối với biểu đồ. </p>
+        <p class="para"><em>- Thông điệp đồng bộ</em><strong> (</strong><em>synchronous</em><strong>):</strong> thường được thực thi là một lệnh gọi thủ tục. Thủ tục xử lý thông điệp này phải được hoàn tất (bao gồm bất kỳ những thông điệp nào được lồng vào trong, được gửi như là một thành phần của sự xử lý) trước khi đối tượng gọi tiếp tục thực thi. Quá trình trở về có thể được chỉ ra dưới dạng thông điệp đơn giản.</p>
+        <p class="para"><em>- Thông điệp không đồng bộ </em><strong>(</strong><em>asynchronous</em><strong>): </strong>đây là dạng điều khiển trình tự không đồng bộ, nơi không có một sự trở về đối với đối tượng gọi và nơi đối tượng gửi thông điệp tiếp tục quá trình thực thi của mình sau khi đã gửi thông điệp đi, không chờ cho tới khi nó được xử lý xong. Loại thông điệp này thường được sử dụng trong các hệ thống thời gian thực, nơi các đối tượng thực thi đồng thời.</p>
+        <p class="para">Thông điệp đơn giản và thông điệp đồng bộ có thể được kết hợp với nhau trong chỉ một đường thẳng chỉ thông điệp với mũi tên chỉ thông điệp đồng bộ ở một phía và mũi tên chỉ thông điệp đơn giản ở phía kia. Điều này chỉ rõ rằng sự trả về được xảy ra hầu như ngay lập tức sau lệnh gọi hàm.</p>
+      </div>
+      <div class="section"><h2 class="title">Biểu đồ tuần tự (Sequence diagram)</h2>
+        
+        <p class="para">Biểu đồ tuần tự minh họa các đối tượng tương tác với nhau ra sao. Chúng tập trung vào các chuỗi thông điệp, có nghĩa là các thông điệp được gửi và nhận giữa một loạt các đối tượng như thế nào. Biểu đồ tuần tự có hai trục: trục nằm dọc chỉ thời gian, trục nằm ngang chỉ ra một tập hợp các đối tượng. Một biểu đồ tuần tự cũng nêu bật sự tương tác trong một cảnh kịch (scenario) – một sự tương tác sẽ xảy ra tại một thời điểm nào đó trong quá trình thực thi của hệ thống.</p>
+        <p class="para">Từ các hình chữ nhật biểu diễn đối tượng có các đường gạch rời (dashed line) thẳng đứng biểu thị đường đời đối tượng, tức là sự tồn tại của đối tượng trong chuỗi tương tác. Trong khoảng thời gian này, đối tượng được thực thể hóa, sẵn sàng để gửi và nhận thông điệp. Quá trình giao tiếp giữa các đối tượng được thể hiện bằng các đường thẳng thông điệp nằm ngang nối các đường đời đối tượng. Mỗi tên ở đầu đường thẳng sẽ chỉ ra loại thông điệp này mang tính đồng bộ, không đồng bộ hay đơn giản. Để đọc biểu đồ tuần tự, hãy bắt đầu từ phía bên trên của biểu đồ rồi chạy dọc xuống và quan sát sự trao đổi thông điệp giữa các đối tượng xảy ra dọc theo tiến trình thời gian.</p>
+        <p class="para">Ví dụ hãy quan sát một cảnh kịch rút tiền mặt tại một máy ATM của một nhà băng lẻ:</p>
+        <figure><span class="media">
+            <img src="/post-file/8287c607/23456.png" height="530" width="427" alt="23456.png">
+          </span>
+        <figcaption>Biểu đồ cảnh kịch rút tiền mặt tại máy ATM</figcaption></figure>
+        
+        <p class="para">Biểu đồ trên có thể được diễn giải theo trình tự thời gian như sau:</p>
+        <p class="para">- Có ba lớp tham gia cảnh kịch này: khách hàng, máy ATM và tài khoản.</p>
+        <p class="para">- Khách hàng đưa yêu cầu rút tiền vào máy ATM</p>
+        <p class="para">- Đối tượng máy ATM yêu cầu khách hàng cung cấp mã số</p>
+        <p class="para">- Mã số được gửi cho hệ thống để kiểm tra tài khoản</p>
+        <p class="para">- Đối tượng tài khoản kiểm tra mã số và báo kết quả kiểm tra đến cho ATM</p>
+        <p class="para">- ATM gửi kết quả kiểm tra này đến khách hàng</p>
+        <p class="para">- Khách hàng nhập số tiền cần rút.</p>
+        <p class="para">- ATM gửi số tiền cần rút đến cho tài khoản</p>
+        <p class="para">- Đối tượng tài khoản trừ số tiền đó vào mức tiền trong tài khoản. Tại thời điểm này, chúng ta thấy có một mũi tên quay trở lại chỉ vào đối tượng tài khoản. Ý nghĩa của nó là đối tượng tài khoản xử lý yêu cầu này trong nội bộ đối tượng và không gửi sự kiện đó ra ngoài.</p>
+        <p class="para">- Đối tượng tài khoản trả về mức tiền mới trong tài khoản cho máy ATM.</p>
+        <p class="para">- Đối tượng ATM trả về mức tiền mới trong tài khoản cho khách hàng và dĩ nhiên, cả lượng tiền khách hàng đã yêu cầu được rút.</p>
+        <p class="para">Đối tượng tài khoản chỉ bắt đầu được sinh ra khi đối tượng ATM cần tới nó để kiểm tra mã số và đối tượng tài khoản tiếp tục sống cho tới khi giao dịch được hoàn tất. Sau đó, nó chết đi. Bởi khách hàng có thể muốn tiếp tục thực hiện các giao dịch khác nên đối tượng khách hàng và đối tượng máy ATM vẫn tiếp tục tồn tại, điều này được chỉ ra qua việc các đường đời đối tượng được kéo vượt quá đường thẳng thể hiện sự kiện cuối cùng trong chuỗi tương tác.</p>
+        <p class="para">Loại tương tác này là rất hữu dụng trong một hệ thống có một số lượng nhỏ các đối tượng với một số lượng lớn các sự kiện xảy ra giữa chúng. Mặc dù vậy, khi số lượng các đối tượng trong một hệ thống tăng lên thì mô hình này sẽ không còn mấy thích hợp.</p>
+        <p class="para">Để có thể vẽ biểu đồ tuần tự, đầu tiên hãy xác định các đối tượng liên quan và thể hiện các sự kiện xảy ra giữa chúng.</p>
+        <p class="para">Khi vẽ biểu đồ tuần tự, cần chú ý:</p>
+        <p class="para">- Sự kiện được biểu diễn bằng các đường thẳng nằm ngang.</p>
+        <p class="para">- Đối tượng bằng các đường nằm dọc.</p>
+        <p class="para">- Thời gian được thể hiện bằng đường thẳng nằm dọc bắt đầu từ trên biểu đồ. Điều đó có nghĩa là các sự kiện cần phải được thể hiện theo đúng thứ tự mà chúng xảy ra, vẽ từ trên xuống dưới.</p>
+        <p class="para"></p>
+      </div>
+    </div>
+  
+                        </div>
+                        
+                    </div>
+</section>
+
+</body>
+</html>
