@@ -1,4 +1,8 @@
 *
 !.gitignore
+!avatars/
+!avatars/**
+!courses/
+!courses/**
 !documents/
 !documents/**
