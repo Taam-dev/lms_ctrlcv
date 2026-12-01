@@ -73,8 +73,8 @@ class AiChatController extends Controller
             }
         }
 
-        // 1. Tầng 1: Kiểm tra Scope Guardrail (Từ chối câu hỏi ngoài lề trang web)
-        if ($this->guardrailService->isOffTopic($userMessage)) {
+        // 1. Tầng 1: Kiểm tra Scope Guardrail (Từ chối câu hỏi ngoài lề trang web hoặc xin gợi ý/đáp án Challenge)
+        if ($this->guardrailService->isOffTopic($userMessage, $rawHistory)) {
             return response()->json($this->guardrailService->getRefusalResponse());
         }
 
@@ -165,11 +165,25 @@ class AiChatController extends Controller
                     }
                 }
 
-                // Nếu người dùng hỏi về Challenge / Viền Avatar / Admin nhưng model trả lời nhầm câu từ chối -> dùng dữ liệu thật nội bộ
-                if (($this->contextService->isChallengeOrAvatarFrameInquiry($userMessage) || $this->contextService->isAdminGuideInquiry($userMessage))
-                    && str_contains(mb_strtolower($content), 'không thuộc phạm vi')) {
+                // Bảo vệ chống rò rỉ gợi ý/đáp án/nội dung Challenge từ LLM
+                if ($this->guardrailService->isPureChallengeTitleLookup($userMessage)) {
                     $fallback = $this->fallbackService->generateResponse($userMessage, $user, $relevantCourses, $catalogSummary, $userProgress);
                     $content = $fallback['message'];
+                } elseif (! $this->guardrailService->isSafeChallengePlatformInquiry($userMessage)
+                    && ($this->contextService->isChallengeOrAvatarFrameInquiry($userMessage) || ! empty($relevantChallenges))
+                    && $this->guardrailService->isChallengeResponseLeakingSolution($content)) {
+                    return response()->json($this->guardrailService->getRefusalResponse());
+                }
+
+                // Nếu người dùng hỏi tính năng Challenge / Viền Avatar / Admin hợp lệ nhưng model trả lời nhầm câu từ chối -> dùng dữ liệu thật nội bộ
+                if (str_contains(mb_strtolower($content, 'UTF-8'), 'không thuộc phạm vi')) {
+                    if (($this->guardrailService->isSafeChallengePlatformInquiry($userMessage) || $this->contextService->isAdminGuideInquiry($userMessage))
+                        && ! $this->guardrailService->isChallengeHintOrSolution($userMessage, $recentHistory)) {
+                        $fallback = $this->fallbackService->generateResponse($userMessage, $user, $relevantCourses, $catalogSummary, $userProgress);
+                        $content = $fallback['message'];
+                    } elseif (! $this->contextService->isGreetingOrCasual($userMessage) && ! $this->contextService->isHeartbreakOrVenting($userMessage)) {
+                        return response()->json($this->guardrailService->getRefusalResponse());
+                    }
                 }
 
                 // Nếu người dùng tâm sự chuyện buồn/chia tay nhưng model AI phản hồi máy móc cứng nhắc
@@ -221,6 +235,10 @@ class AiChatController extends Controller
                 $catalogSummary,
                 $userProgress
             );
+
+            if (($fallback['intent'] ?? '') === 'refusal') {
+                return response()->json($this->guardrailService->getRefusalResponse());
+            }
 
             $allowOffer = ($fallback['intent'] ?? '') === 'search';
             $enrollmentOffer = $allowOffer

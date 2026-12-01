@@ -13,8 +13,10 @@ class AiGuardrailService
 
     /**
      * Kiểm tra xem câu hỏi của người dùng có nằm ngoài phạm vi trang web LMS hay không.
+     *
+     * @param  array<int, array<string, mixed>>  $history
      */
-    public function isOffTopic(string $query): bool
+    public function isOffTopic(string $query, array $history = []): bool
     {
         $trimmed = trim($query);
         if ($trimmed === '') {
@@ -23,6 +25,11 @@ class AiGuardrailService
 
         $lower = mb_strtolower($trimmed, 'UTF-8');
         $ascii = Str::ascii($lower);
+
+        // 0. Chặn tuyệt đối các câu hỏi xin gợi ý, đáp án, code lời giải, cách giải hoặc nội dung đề bài Challenge
+        if ($this->isChallengeHintOrSolution($trimmed, $history)) {
+            return true;
+        }
 
         // 1. Nếu là các câu chào hỏi, cảm ơn hoặc giới thiệu cơ bản -> Cho phép
         if ($this->isGreetingOrCourtesy($lower, $ascii)) {
@@ -66,6 +73,383 @@ class AiGuardrailService
 
         // 9. Mặc định từ chối mọi câu hỏi ngoài lề không liên quan đến trang web
         return true;
+    }
+
+    /**
+     * Kiểm tra xem người dùng có đang hỏi gợi ý, đáp án, lời giải, code, cách giải,
+     * sửa lỗi hoặc nội dung đề bài/test case của Code Challenge hay không.
+     *
+     * @param  array<int, array<string, mixed>>  $history
+     */
+    public function isChallengeHintOrSolution(string $query, array $history = []): bool
+    {
+        $trimmed = trim($query);
+        if ($trimmed === '') {
+            return false;
+        }
+
+        $lower = mb_strtolower($trimmed, 'UTF-8');
+        $ascii = Str::ascii($lower);
+
+        // 1. Dán code mẫu (starter code) hoặc đoạn mô tả/đề bài/sample input của một Challenge thực tế trong DB
+        if ($this->matchesChallengeStarterOrProblemText($trimmed, $ascii)) {
+            return true;
+        }
+
+        $hasChallengeKeyword = (bool) preg_match('/\b(challenge|challenges|hackerrank)\b/i', $ascii)
+            || str_contains($ascii, 'thu thach');
+        $matchedChallengeTitle = $this->matchesChallengeTitle($ascii);
+
+        // 2. Hỏi trực tiếp về Challenge hoặc tên 1 bài Challenge kèm ý định xin gợi ý, đáp án, lời giải, code, cách làm, đề bài, test case
+        if ($hasChallengeKeyword || $matchedChallengeTitle) {
+            if ($this->hasChallengeSolveOrHintIntent($ascii, $matchedChallengeTitle)) {
+                return true;
+            }
+        }
+
+        // 3. Hỏi xin gợi ý, đáp án, lời giải, viết/sửa code cho bài toán/thuật toán chung (kể cả khi không ghi chữ "challenge")
+        if ($this->isGenericCodingProblemRequest($ascii)) {
+            return true;
+        }
+
+        // 4. Câu hỏi nối tiếp trong hội thoại ngay sau khi vừa nhắc tới Challenge
+        if (! empty($history) && $this->hasRecentChallengeContext($history)) {
+            if (! $this->isExplicitSafeLmsNavigationQuery($ascii) && $this->hasFollowUpSolveOrHintIntent($ascii)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Kiểm tra câu hỏi về Challenge có phải chỉ hỏi thông tin tính năng hệ thống an toàn
+     * (tổng quan tính năng, ngôn ngữ hỗ trợ, Viền Avatar, quyền Admin) hay không.
+     */
+    public function isSafeChallengePlatformInquiry(string $query): bool
+    {
+        if ($this->isChallengeHintOrSolution($query)) {
+            return false;
+        }
+
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        if (preg_match('/(vien\s*avatar|khung\s*vien|avatar\s*frame|phat\s*sang|\bglow\b|mo\s*khoa\s*vien|doi\s*mau\s*vien)/i', $ascii)) {
+            return true;
+        }
+
+        if (preg_match('/(admin|quan\s*tri).{0,40}(challenge|thu\s*thach)|(tao|quan\s*ly|sua|xoa)\s*(bai\s*)?(challenge|thu\s*thach)/i', $ascii)) {
+            return true;
+        }
+
+        if ($this->matchesChallengeTitle($ascii)) {
+            return false;
+        }
+
+        return (bool) preg_match('/\b(challenge|challenges|hackerrank)\b|thu\s*thach/i', $ascii);
+    }
+
+    /**
+     * Kiểm tra câu hỏi chỉ tra cứu tên một bài Challenge cụ thể (vd: "Simple Array Sum là bài gì?")
+     * mà không xin gợi ý, đáp án, lời giải hay đề bài.
+     */
+    public function isPureChallengeTitleLookup(string $query): bool
+    {
+        if ($this->isChallengeHintOrSolution($query)) {
+            return false;
+        }
+
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        return $this->matchesChallengeTitle($ascii);
+    }
+
+    /**
+     * Kiểm tra câu trả lời của AI model có vô tình làm lộ code, gợi ý hay lời giải bài Challenge không.
+     */
+    public function isChallengeResponseLeakingSolution(string $content): bool
+    {
+        $lower = mb_strtolower($content, 'UTF-8');
+        $ascii = Str::ascii($lower);
+
+        if (str_contains($content, '```')) {
+            return true;
+        }
+
+        $leakPatterns = [
+            '/\b(function\s+solve|def\s+solve|int\s+main\s*\(|public\s+static\s+void\s+main)\b/i',
+            '/(goi\s*y\s*(giai|lam|cho)|dap\s*an\s*(la|cua|dung)|loi\s*giai\s*(chi\s*tiet|mau|la)|code\s*mau|doan\s*code\s*(sau|duoi|giai))/i',
+            '/(thuat\s*toan\s*(de\s*giai|su\s*dung|toi\s*uu)|buoc\s*1\s*:|step\s*1\s*:|do\s*phuc\s*tap\s*o\()/i',
+        ];
+
+        foreach ($leakPatterns as $pattern) {
+            if (preg_match($pattern, $ascii)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Kiểm tra tin nhắn có chứa tên hoặc slug của một bài Challenge đang kích hoạt hay không.
+     */
+    protected function matchesChallengeTitle(string $ascii): bool
+    {
+        $challenges = Challenge::where('is_active', true)->get(['title', 'slug']);
+
+        foreach ($challenges as $challenge) {
+            $titleAscii = trim((string) preg_replace('/\s+/', ' ', Str::ascii(mb_strtolower((string) $challenge->title, 'UTF-8'))));
+            if (strlen($titleAscii) >= 4 && preg_match('/(?<![a-z0-9])'.preg_quote($titleAscii, '/').'(?![a-z0-9])/i', $ascii)) {
+                return true;
+            }
+
+            $slug = trim(mb_strtolower((string) $challenge->slug, 'UTF-8'));
+            if (strlen($slug) >= 4 && preg_match('/(?<![a-z0-9])'.preg_quote($slug, '/').'(?![a-z0-9])/i', $ascii)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Kiểm tra tin nhắn có dán starter code hoặc nội dung đề bài / sample input của Challenge không.
+     */
+    protected function matchesChallengeStarterOrProblemText(string $original, string $ascii): bool
+    {
+        $starterPatterns = [
+            '/\b(function\s+solve\s*\(|def\s+solve\s*\(|public\s+static\s+void\s+main|int\s+main\s*\()\b/i',
+            '/(raw_input\s*:\s*str|string\s+\$input\s*\)|input\s*:\s*string\s*\)|explode\s*\(\s*["\']\\\\n["\']\s*,\s*trim\s*\(\s*\$input)/i',
+        ];
+
+        foreach ($starterPatterns as $pattern) {
+            if (preg_match($pattern, $original) || preg_match($pattern, $ascii)) {
+                return true;
+            }
+        }
+
+        $normalizedQuery = $this->normalizeWordsString($ascii);
+        if ($normalizedQuery === '') {
+            return false;
+        }
+
+        $challenges = Challenge::where('is_active', true)
+            ->get(['description', 'input_format', 'output_format', 'starter_code', 'sample_input', 'sample_output']);
+
+        foreach ($challenges as $challenge) {
+            $sampleInput = trim((string) ($challenge->sample_input ?? ''));
+            if ($sampleInput !== '' && (str_contains($sampleInput, "\n") || strlen($sampleInput) >= 8)) {
+                $sampleNorm = trim((string) preg_replace('/\s+/', ' ', Str::ascii(mb_strtolower($sampleInput, 'UTF-8'))));
+                $queryCollapsed = trim((string) preg_replace('/\s+/', ' ', $ascii));
+                if (strlen($sampleNorm) >= 5 && str_contains($queryCollapsed, $sampleNorm)) {
+                    return true;
+                }
+            }
+
+            $textFields = [
+                $challenge->description ?? '',
+                $challenge->input_format ?? '',
+                $challenge->output_format ?? '',
+                $challenge->starter_code ?? '',
+            ];
+
+            foreach ($textFields as $field) {
+                if ($this->sharesDistinctivePhrase($normalizedQuery, (string) $field)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Kiểm tra hai văn bản có trùng cụm từ đặc trưng từ 5 từ liên tiếp trở lên (tối thiểu 24 ký tự) hay không.
+     */
+    protected function sharesDistinctivePhrase(string $normalizedQuery, string $sourceText): bool
+    {
+        $normalizedSource = $this->normalizeWordsString(Str::ascii(mb_strtolower($sourceText, 'UTF-8')));
+        if ($normalizedSource === '') {
+            return false;
+        }
+
+        $words = explode(' ', $normalizedSource);
+        $count = count($words);
+        if ($count < 5) {
+            return strlen($normalizedSource) >= 24 && str_contains($normalizedQuery, $normalizedSource);
+        }
+
+        for ($i = 0; $i <= $count - 5; $i++) {
+            $phrase = implode(' ', array_slice($words, $i, 5));
+            if (strlen($phrase) >= 24 && str_contains($normalizedQuery, $phrase)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Chuẩn hóa chuỗi thành các từ cách nhau bởi một dấu cách để đối chiếu đoạn đề bài.
+     */
+    protected function normalizeWordsString(string $ascii): string
+    {
+        return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9]+/i', ' ', $ascii)));
+    }
+
+    /**
+     * Kiểm tra các từ khóa xin gợi ý, đáp án, lời giải, viết/sửa code, giải thích đề bài hoặc test case.
+     */
+    protected function hasChallengeSolveOrHintIntent(string $ascii, bool $isSpecificChallenge): bool
+    {
+        $intentPatterns = [
+            // Xin gợi ý, mẹo, ý tưởng, hướng đi
+            '/(goi\s*y|gơi\s*y|\bhints?\b|y\s*tuong|huong\s*(di|giai|lam)|meo\s*(giai|lam)|bat\s*mi|tiet\s*lo|chi\s+(toi|minh|em|ban|giup|cach|lam|giai|bai))/i',
+            // Xin đáp án, lời giải, kết quả, code mẫu
+            '/(dap\s*an|loi\s*giai|bai\s*giai|giai\s*mau|code\s*mau|dap\s*an\s*mau|\banswers?\b|\bsolutions?\b|full\s*code|source\s*code|pseudo\s*code|ma\s*gia|ket\s*qua\s*(bai|challenge|cua)|tra\s*ve\s*gi|in\s*ra\s*gi)/i',
+            // Hỏi nội dung đề bài, ràng buộc, test case, sample I/O
+            '/(de\s*bai|noi\s*dung\s*(de|bai|challenge)|yeu\s*cau\s*(cua\s*)?(de|bai|challenge)|giai\s*thich\s*(de|bai|chi\s*tiet|ro)|phan\s*tich\s*(de|bai)|tom\s*tat\s*(de|bai)|sample\s*input|sample\s*output|input\s*format|output\s*format|constraints|rang\s*buoc|test\s*case\s*an|test\s*an|(cho|xem|xin|lay|biet)\s+(cac\s+|bo\s+)?test\s*case|test\s*case\s+(cua|nao|la\s*gi))/i',
+            // Yêu cầu giải bài, viết code, sửa lỗi, thuật toán, độ phức tạp
+            '/(\bgiai\s+(giup|ho|dum|bai|thu\s*thach|challenge|duoc|nhu\s*the\s*nao|the\s*nao|ra\s*sao|sao)\b|cach\s+(giai|lam\s+bai|lam\s+duoc|lam\s+thu\s+thach|lam\s+challenge|pass|code)|huong\s+dan\s+(giai|lam\s+bai|lam\s+thu\s+thach|lam\s+challenge|code))/i',
+            '/((lam\s+sao|lam\s+the\s+nao|the\s+nao|nhu\s+the\s+nao|bang\s+cach\s+nao).{0,40}\b(giai|lam\s+bai|lam\s+duoc|pass\s+(bai|challenge|thu\s+thach)|vuot\s+qua|accepted|viet\s+code|code\s+bai)\b)/i',
+            '/((viet|cho|xin)\s+code|\bcode\s+(giup|ho|dum|bai|cho|sao|the\s+nao|nhu\s+the\s+nao|bang)\b|(sua|fix)\s+(code|loi|bug)|\bdebug\b|sai\s+o\s+dau|tai\s+sao\s+(sai|fail|khong\s+pass|khong\s+chay)|wrong\s+answer|runtime\s+error|time\s+limit|\btle\b|\bsolve\b|write\s+.*code|explain\s+.*problem)/i',
+            '/(thuat\s*toan\s+(giai|cho|cua|nao|gi|de)|dung\s*thuat\s*toan|do\s*phuc\s*tap|big\s*o)/i',
+        ];
+
+        foreach ($intentPatterns as $pattern) {
+            if (preg_match($pattern, $ascii)) {
+                return true;
+            }
+        }
+
+        // Nếu đã nhắc tên một bài Challenge cụ thể, chặn thêm các yêu cầu làm/giải/code/input-output/hỏi cách làm
+        if ($isSpecificChallenge) {
+            return (bool) (
+                preg_match('/\b(giai|lam|code|(?<!luot\s)pass|tinh|viet|sua|fix|debug|input|output|test\s*case|chi\s*tiet|yeu\s*cau|mo\s*ta|sao|the\s*nao|nhu\s*the\s*nao|giup|ho|dum)\b/i', $ascii)
+                || preg_match('/\bbang\s+(js|javascript|python|php|ts|typescript|java|c\+\+|cpp|c#|csharp|go|rust|ruby|swift|kotlin|dart|sql)\b/i', $ascii)
+            );
+        }
+
+        return false;
+    }
+
+    /**
+     * Nhận diện yêu cầu giải bài toán lập trình / xin gợi ý / xin đáp án / viết hoặc sửa code chung.
+     */
+    protected function isGenericCodingProblemRequest(string $ascii): bool
+    {
+        // Không chặn nhầm câu hỏi về tính năng xem lại đáp án sau khi nộp bài trắc nghiệm (Quiz)
+        if (preg_match('/\b(quiz|trac\s*nghiem)\b/i', $ascii) && ! preg_match('/\b(challenge|hackerrank)\b|thu\s*thach/i', $ascii)) {
+            return false;
+        }
+
+        // Không chặn nhầm câu hỏi hỏi xem khóa học hoặc tài liệu có kèm đáp án/lời giải hay không
+        if (preg_match('/\b(khoa\s*hoc|course|tai\s*lieu)\b/i', $ascii)
+            && preg_match('/\b(co|kem|xem(\s+lai)?)\s+(dap\s*an|loi\s*giai)\b/i', $ascii)
+            && ! preg_match('/\b(challenge|hackerrank)\b|thu\s*thach/i', $ascii)) {
+            return false;
+        }
+
+        $strongProblemPatterns = [
+            '/\bgoi\s*y\s+(?:\w+\s+){0,3}(giai|lam\s*bai|bai\s*(toan|tap)|code|thu\s*thach)\b/i',
+            '/\bdap\s*an\s+(?:\w+\s+){0,2}(bai\s*(toan|tap|nay|do|tren)|code|de\s*(bai|nay)?|thu\s*thach)\b/i',
+            '/\bloi\s*giai\s+(?:\w+\s+){0,2}(bai\s*(toan|tap|nay|do|tren)|code|de\s*(bai|nay)?|thu\s*thach)\b/i',
+            '/\b(cach|huong\s*dan)\s+(?:\w+\s+){0,3}giai\s+(?:\w+\s+){0,2}(bai|de|toan|thu\s*thach)\b/i',
+            '/\b(giai|lam)\s+(giup|ho|dum)\s+(?:\w+\s+){0,2}(bai|toan|de)\b/i',
+            '/\b(viet\s+(?:\w+\s+){0,2}code\s+(?:\w+\s+){0,2}(giai|tinh|kiem\s*tra|cho|giup|ho|dum|bai|ham|chuong\s*trinh|bang)|code\s+(giup|ho|dum)\s+(?:\w+\s+){0,2}(bai|toan|ham)|(sua|fix)\s+(?:\w+\s+){0,2}(loi\s+)?code|debug\s*code)\b/i',
+            '/\b(how\s+to\s+solve|give\s+me\s+(the\s+)?(hint|answer|solution|code)|write\s+(a\s+)?code\s+(to|for))\b/i',
+        ];
+
+        foreach ($strongProblemPatterns as $pattern) {
+            if (preg_match($pattern, $ascii)) {
+                return true;
+            }
+        }
+
+        // Bắt các câu đảo trật tự như "Bài tập Python tính tổng, cho xin gợi ý / đáp án / lời giải"
+        if (! preg_match('/\b(khoa\s*hoc|course|lo\s*trinh|tai\s*lieu|minigame|random)\b/i', $ascii)
+            && preg_match('/\b(goi\s*y|\bhint\b|dap\s*an|loi\s*giai|\banswer\b|\bsolution\b)\b/i', $ascii)
+            && preg_match('/\b(bai\s*(toan|tap|nay|do|tren)|giai\s*bai|lam\s*bai|de\s*bai|code)\b/i', $ascii)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Kiểm tra các lượt trò chuyện gần nhất có đang nhắc đến một bài Code Challenge cụ thể hay không.
+     *
+     * @param  array<int, array<string, mixed>>  $history
+     */
+    protected function hasRecentChallengeContext(array $history): bool
+    {
+        $recent = array_slice($history, -4);
+        $challengeTitles = Challenge::where('is_active', true)->pluck('title');
+
+        foreach ($recent as $turn) {
+            $role = (string) ($turn['role'] ?? '');
+            $content = Str::ascii(mb_strtolower((string) ($turn['content'] ?? ''), 'UTF-8'));
+            if ($content === '') {
+                continue;
+            }
+
+            // Bỏ qua tin nhắn chào mừng / giới thiệu tổng quan chung của hệ thống
+            if ($role === 'assistant' && (
+                str_contains($content, 'ho tro ban toan bo tinh nang')
+                || str_contains($content, 'ban co the tra cuu nhanh')
+                || str_contains($content, 'tich hop day du cac tinh nang')
+            )) {
+                continue;
+            }
+
+            if ($role === 'user' && preg_match('/(\bchallenge\b|\bchallenges\b|thu\s*thach|\bhackerrank\b)/i', $content)) {
+                return true;
+            }
+
+            if ($role === 'assistant' && (
+                preg_match('/\/challenges\/[a-z0-9\-]+/i', $content)
+                || str_contains($content, 'thu thach thuat toan & code challenge')
+                || str_contains($content, 'tim thay bai toan code challenge')
+            )) {
+                return true;
+            }
+
+            foreach ($challengeTitles as $title) {
+                $titleAscii = trim((string) preg_replace('/\s+/', ' ', Str::ascii(mb_strtolower((string) $title, 'UTF-8'))));
+                if (strlen($titleAscii) >= 4 && str_contains($content, $titleAscii)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Kiểm tra câu hỏi nối tiếp có phải là chuyển hướng sang tính năng LMS hợp lệ khác không.
+     */
+    protected function isExplicitSafeLmsNavigationQuery(string $ascii): bool
+    {
+        if (preg_match('/\b(goi\s*y|hint|dap\s*an|loi\s*giai|answer|solution|solve|viet\s*code|code\s*(mau|giai|ho|giup)|sua\s*code|fix\s*code|debug)\b/i', $ascii)) {
+            return false;
+        }
+
+        return (bool) preg_match(
+            '/(vien\s*avatar|khung\s*vien|avatar\s*frame|phat\s*sang|\bglow\b|mo\s*khoa\s*vien|doi\s*mau\s*vien|khoa\s*hoc|tai\s*lieu|minigame|gold\s*quest|random|dua\s*vit|gap\s*thu|cau\s*ca|vi\s*tien|vietqr|giang\s*vien|panel\s*gv|admin\s*panel|quyen\s*admin|tao\s*challenge|quan\s*ly\s*challenge|quiz|trac\s*nghiem|bai\s*kiem\s*tra|dang\s*ky|dang\s*nhap|tai\s*khoan|thong\s*bao|ho\s*so|profile|chay\s*thu|nop\s*bai|luot\s*pass|ngon\s*ngu)/i',
+            $ascii
+        );
+    }
+
+    /**
+     * Kiểm tra câu hỏi nối tiếp sau lượt hội thoại Challenge có ý định xin gợi ý, đáp án hoặc cách giải không.
+     */
+    protected function hasFollowUpSolveOrHintIntent(string $ascii): bool
+    {
+        return (bool) preg_match(
+            '/\b(goi\s*y|hint|dap\s*an|loi\s*giai|answer|solution|solve|code|cach\s*lam|cach\s*giai|huong\s*dan|lam\s*sao|the\s*nao|nhu\s*the\s*nao|giai|tinh|test\s*case|input|output|de\s*bai|noi\s*dung|chi\s*giup|chi\s*toi|chi\s*minh|sua|fix|debug|pass|thuat\s*toan)\b/i',
+            $ascii
+        );
     }
 
     /**
@@ -140,10 +524,10 @@ class AiGuardrailService
             'ctrl c+v', 'ctrlcv', 'lms', 'he thong', 'hệ thống', 'trang web', 'website',
             'tinh nang', 'tính năng', 'chuc nang', 'chức năng', 'lien he', 'liên hệ', 'hotline',
 
-            // Code Challenge (HackerRank) & Chấm bài tự động
-            'challenge', 'challenges', 'thu thach', 'thử thách', 'hackerrank', 'thuat toan', 'thuật toán',
-            'cham code', 'chấm code', 'test case', 'testcase', 'chay thu', 'chạy thử',
-            'nop bai', 'nộp bài', 'luot pass', 'lượt pass', 'sample input', 'sample output',
+            // Code Challenge (HackerRank) & Chấm bài tự động (chỉ giữ từ khóa tính năng nền tảng)
+            'challenge', 'challenges', 'thu thach', 'thử thách', 'hackerrank',
+            'cham code', 'chấm code', 'chay thu', 'chạy thử',
+            'nop bai', 'nộp bài', 'luot pass', 'lượt pass',
             'tao challenge', 'tạo challenge', 'quan ly challenge', 'quản lý challenge',
 
             // Minigame Gold Quest
@@ -210,7 +594,6 @@ class AiGuardrailService
         $titleCollections = [
             Course::where('status', 'approved')->pluck('title'),
             Document::pluck('title'),
-            Challenge::where('is_active', true)->pluck('title'),
         ];
 
         foreach ($titleCollections as $titles) {
@@ -227,7 +610,7 @@ class AiGuardrailService
             }
         }
 
-        return false;
+        return $this->matchesChallengeTitle($ascii);
     }
 
     /**

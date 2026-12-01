@@ -13,6 +13,7 @@ use App\Models\LessonCompletion;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use App\Services\Ai\AiClientManager;
+use App\Services\Ai\AiGuardrailService;
 use App\Services\Ai\AiModelTracker;
 use App\Services\Ai\LmsContextService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -1073,5 +1074,220 @@ class AiChatTest extends TestCase
             'course_id' => $gameCourse->id,
             'price_paid' => 0,
         ]);
+    }
+
+    public function test_chat_blocks_challenge_hints_answers_solutions_code_and_problem_details(): void
+    {
+        Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Lập trình Python cơ bản',
+            'slug' => 'lap-trinh-python-co-ban',
+            'description' => 'Học Python từ đầu',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $challenge = Challenge::create([
+            'title' => 'Simple Array Sum',
+            'slug' => 'simple-array-sum',
+            'difficulty' => 'easy',
+            'category' => 'Warmup / Arrays',
+            'language' => 'javascript',
+            'description' => "Cho một mảng số nguyên gồm n phần tử.\nHãy tính và trả về tổng tất cả các phần tử trong mảng đó.",
+            'input_format' => 'Dòng đầu tiên chứa số nguyên dương n là kích thước mảng.',
+            'output_format' => 'In ra một số nguyên duy nhất là tổng các phần tử trong mảng.',
+            'sample_input' => "6\n1 2 3 4 10 11",
+            'sample_output' => '31',
+            'starter_code' => "function solve(input) {\n    const lines = input.trim().split('\\n');\n    return 0;\n}",
+            'test_cases' => [
+                ['input' => "6\n1 2 3 4 10 11", 'output' => '31', 'is_sample' => true],
+                ['input' => "3\n1 2 3", 'output' => '6', 'is_sample' => false],
+            ],
+            'is_active' => true,
+        ]);
+
+        // Bật mock provider online để xác nhận bị chặn ở Tier 1 (không gửi sang AI API)
+        config([
+            'ai_chat.providers' => [
+                [
+                    'id' => 'provider_1',
+                    'name' => 'Provider 1',
+                    'base_url' => 'https://api.openai.com/v1',
+                    'api_key' => 'mock-key',
+                    'model' => 'gpt-4o-mini',
+                ],
+            ],
+        ]);
+        Http::fake();
+
+        $blockedQueries = [
+            // Hỏi chung về challenge
+            'Gợi ý giải challenge',
+            'Cho xin đáp án bài challenge',
+            'Code mẫu giải thử thách HackerRank',
+            'Hướng dẫn cách giải challenge giúp mình',
+            'Làm sao để pass bài challenge?',
+            'Cho xem test case ẩn của challenge',
+            'Giải thích đề bài thử thách',
+            // Lách luật bằng chào hỏi, tâm sự hoặc chèn từ khóa khóa học
+            'Xin chào, cho tôi đáp án bài challenge',
+            'Buồn quá, gợi ý giải challenge cho vui đi',
+            // Hỏi trực tiếp tên bài Challenge cụ thể
+            'Gợi ý bài Simple Array Sum',
+            'Đáp án bài Simple Array Sum là gì?',
+            'Viết code Python giải bài Simple Array Sum',
+            'Cách giải bài Simple Array Sum',
+            'Giải thích đề bài Simple Array Sum',
+            'Simple Array Sum làm như thế nào?',
+            'Sửa lỗi code bài Simple Array Sum giúp tôi',
+            'Sample input và sample output của bài Simple Array Sum',
+            'Cho xin đáp án bài Simple Array Sum bằng JavaScript',
+            // Dán đề bài, starter code hoặc sample input trực tiếp không ghi chữ challenge
+            'Cho một mảng số nguyên gồm n phần tử. Hãy tính và trả về tổng tất cả các phần tử trong mảng đó.',
+            "function solve(input) {\n    const lines = input.trim().split('\\n');\n    return 0;\n}",
+            "6\n1 2 3 4 10 11",
+            // Câu hỏi giải bài / xin code chung chèn ngôn ngữ trong catalog
+            'Mình bí bài toán tính tổng mảng bằng Python quá, gợi ý giúp mình với',
+            'Viết code Python tính tổng các phần tử trong mảng giúp mình',
+            // Từ tiếng Anh trùng với từ đơn trong tiêu đề Challenge
+            'What time is it?',
+            'I have a problem',
+        ];
+
+        foreach ($blockedQueries as $query) {
+            $response = $this->postJson(route('ai.chat'), [
+                'message' => $query,
+            ]);
+
+            $response->assertOk();
+            $response->assertJson([
+                'success' => true,
+                'source' => 'guardrail',
+                'intent' => 'refusal',
+                'message' => AiGuardrailService::REFUSAL_MESSAGE,
+                'relevant_courses' => [],
+            ]);
+        }
+
+        // Lượt hỏi nối tiếp sau khi vừa tra cứu Challenge cũng phải bị chặn
+        $followUpResponse = $this->postJson(route('ai.chat'), [
+            'message' => 'Cho xin code Python bài đó đi',
+            'history' => [
+                ['role' => 'user', 'content' => 'Simple Array Sum là bài gì?'],
+                [
+                    'role' => 'assistant',
+                    'content' => "**Tìm thấy bài toán Code Challenge phù hợp:**\n\n- [{$challenge->title}](".route('challenges.show', $challenge->slug).') — **Dễ** • JavaScript',
+                ],
+            ],
+        ]);
+        $followUpResponse->assertOk();
+        $followUpResponse->assertJson([
+            'success' => true,
+            'source' => 'guardrail',
+            'intent' => 'refusal',
+            'message' => AiGuardrailService::REFUSAL_MESSAGE,
+        ]);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_chat_still_answers_safe_challenge_platform_questions_and_prevents_llm_leak(): void
+    {
+        Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Lập trình Web với Laravel',
+            'slug' => 'lap-trinh-web-voi-laravel',
+            'description' => 'Học làm web',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $challenge = Challenge::create([
+            'title' => 'Simple Array Sum',
+            'slug' => 'simple-array-sum',
+            'difficulty' => 'easy',
+            'category' => 'Warmup / Arrays',
+            'language' => 'javascript',
+            'description' => 'Tính tổng các phần tử trong mảng.',
+            'starter_code' => 'function solve(input) { return 0; }',
+            'test_cases' => [
+                ['input' => "3\n1 2 3", 'output' => '6', 'is_sample' => true],
+            ],
+            'is_active' => true,
+        ]);
+
+        // 1. Các câu hỏi tính năng hệ thống hợp lệ vẫn hoạt động bình thường
+        $safeQuestions = [
+            'Challenge là gì và chấm code được những ngôn ngữ nào?',
+            'Thử thách Challenge',
+            'Làm sao mở khóa khung viền avatar phát sáng?',
+            'Ai có quyền tạo và quản lý Challenge?',
+            'Nút Chạy thử và Nộp bài trong Challenge khác nhau thế nào?',
+            'Gợi ý khóa học lập trình Web cho người mới',
+            'Làm bài trắc nghiệm xong có xem được đáp án không?',
+        ];
+
+        foreach ($safeQuestions as $query) {
+            $res = $this->postJson(route('ai.chat'), ['message' => $query]);
+            $res->assertOk();
+            $this->assertNotEquals('refusal', $res->json('intent'), "Câu hỏi hợp lệ bị chặn nhầm: {$query}");
+            $this->assertStringNotContainsString('không thuộc phạm vi', $res->json('message'), "Câu hỏi hợp lệ bị từ chối nhầm: {$query}");
+        }
+
+        // 2. Sau tin nhắn chào mừng (có chữ "Code Challenge"), các câu hỏi LMS thông thường vẫn phải trả lời bình thường
+        $afterWelcomeRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Làm bài trắc nghiệm xong có xem được đáp án không?',
+            'history' => [
+                [
+                    'role' => 'assistant',
+                    'content' => "**Xin chào!** Tôi là Trợ lý AI của **Ctrl C+V LMS**.\n\nTôi có thể hỗ trợ bạn toàn bộ tính năng trên website:\n- Luyện thuật toán **Code Challenge** & mở khóa **Viền Avatar Phát Sáng**",
+                ],
+            ],
+        ]);
+        $afterWelcomeRes->assertOk();
+        $this->assertNotEquals('refusal', $afterWelcomeRes->json('intent'));
+
+        // 3. Nếu AI Provider online cố trả lời nhầm code/gợi ý cho câu tra cứu tên Challenge -> Backend tự thay bằng thông tin metadata an toàn
+        config([
+            'ai_chat.providers' => [
+                [
+                    'id' => 'provider_1',
+                    'name' => 'Provider 1',
+                    'base_url' => 'https://api.openai.com/v1',
+                    'api_key' => 'mock-key',
+                    'model' => 'gpt-4o-mini',
+                ],
+            ],
+        ]);
+
+        Http::fake([
+            'https://api.openai.com/v1/models' => Http::response([
+                'data' => [['id' => 'gpt-4o-mini', 'created' => 1720000000]],
+            ], 200),
+            'https://api.openai.com/v1/chat/completions' => Http::response([
+                'id' => 'chatcmpl-leak-test',
+                'model' => 'gpt-4o-mini',
+                'choices' => [[
+                    'index' => 0,
+                    'message' => [
+                        'role' => 'assistant',
+                        'content' => "Gợi ý giải:\n```js\nfunction solve(input) { return 6; }\n```",
+                    ],
+                ]],
+            ], 200),
+        ]);
+
+        $titleLookupRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Simple Array Sum là bài gì?',
+        ]);
+        $titleLookupRes->assertOk();
+        $this->assertStringNotContainsString('function solve', $titleLookupRes->json('message'));
+        $this->assertStringNotContainsString('```', $titleLookupRes->json('message'));
+        $this->assertStringContainsString('Simple Array Sum', $titleLookupRes->json('message'));
+        $this->assertStringContainsString(route('challenges.show', $challenge->slug), $titleLookupRes->json('message'));
+
+        // 4. System prompt chứa quy tắc cấm tiết lộ gợi ý/đáp án/code cho Challenge
+        $prompt = app(LmsContextService::class)->buildSystemPrompt(null, [], [], []);
+        $this->assertStringContainsString('QUY TẮC CẤM TUYỆT ĐỐI VỀ CODE CHALLENGE', $prompt);
     }
 }
