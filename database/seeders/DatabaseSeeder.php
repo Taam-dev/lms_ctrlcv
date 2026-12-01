@@ -24,7 +24,10 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             CrawledCoursesSeeder::class,
+            YoutubeCoursesSeeder::class,
+            CourseQuizzesSeeder::class,
             CrawledDocumentsSeeder::class,
+            ChallengeSeeder::class,
         ]);
     }
 }

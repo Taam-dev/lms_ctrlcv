@@ -118,6 +118,8 @@ class ProfileController extends Controller
         return view('profile.edit', [
             'user' => $user,
             'enrolledCourses' => $this->getEnrolledCoursesForUser($user),
+            'solvedChallengesCount' => $user->solvedChallengesCount(),
+            'requiredChallengesCount' => User::GLOW_FRAME_REQUIRED_CHALLENGES,
         ]);
     }
 
@@ -225,6 +227,55 @@ class ProfileController extends Controller
         $user->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
+    }
+
+    /**
+     * Cập nhật khung viền avatar (Mặc định hoặc Glow phát sáng khi đã hoàn thành đủ 5 Challenge).
+     */
+    public function updateAvatarFrame(Request $request): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'avatar_frame' => ['required', 'string', 'in:none,glow'],
+            'avatar_frame_color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ], [
+            'avatar_frame.in' => 'Loại khung viền avatar không hợp lệ.',
+            'avatar_frame_color.regex' => 'Mã màu viền phải là định dạng HEX hợp lệ (ví dụ #ec4899).',
+        ]);
+
+        $user = $request->user();
+
+        if ($validated['avatar_frame'] === 'glow' && ! $user->hasUnlockedGlowFrame()) {
+            $message = sprintf(
+                'Bạn cần hoàn thành ít nhất %d Challenge để mở khóa khung viền phát sáng này! (Hiện tại: %d/%d)',
+                User::GLOW_FRAME_REQUIRED_CHALLENGES,
+                $user->solvedChallengesCount(),
+                User::GLOW_FRAME_REQUIRED_CHALLENGES
+            );
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 403);
+            }
+
+            return Redirect::to(route('profile.edit').'#avatar-frame')
+                ->withErrors(['avatar_frame' => $message]);
+        }
+
+        $user->avatar_frame = $validated['avatar_frame'];
+        if (! empty($validated['avatar_frame_color'])) {
+            $user->avatar_frame_color = strtolower($validated['avatar_frame_color']);
+        }
+        $user->save();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'avatar-frame-updated',
+                'avatar_frame' => $user->avatar_frame,
+                'avatar_frame_color' => $user->avatar_glow_color,
+            ]);
+        }
+
+        return Redirect::to(route('profile.edit').'#avatar-frame')
+            ->with('status', 'avatar-frame-updated');
     }
 
     /**

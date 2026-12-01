@@ -2,6 +2,7 @@
 
 namespace App\View\Components;
 
+use App\Models\Challenge;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Quiz;
@@ -32,6 +33,7 @@ class AdminLayout extends Component
         $totalQuizzesCount = Quiz::count();
         $totalUsersCount = User::count();
         $totalLessonsCount = Lesson::count();
+        $totalChallengesCount = Challenge::count();
         $adminQuizIds = auth()->check() ? Quiz::where('teacher_id', auth()->id())->pluck('id') : collect();
         $totalAttemptsCount = $adminQuizIds->isNotEmpty() ? QuizAttempt::whereIn('quiz_id', $adminQuizIds)->count() : 0;
 
@@ -44,6 +46,7 @@ class AdminLayout extends Component
             'totalQuizzesCount' => $totalQuizzesCount,
             'totalUsersCount' => $totalUsersCount,
             'totalLessonsCount' => $totalLessonsCount,
+            'totalChallengesCount' => $totalChallengesCount,
             'totalAttemptsCount' => $totalAttemptsCount,
         ]);
     }

@@ -83,6 +83,12 @@
                     'badge' => ($totalDocumentsCount ?? \App\Models\Document::count()) ? (string) ($totalDocumentsCount ?? \App\Models\Document::count()) : null,
                 ],
                 [
+                    'label' => 'Challenge (Code)',
+                    'href' => route('admin.challenges.index'),
+                    'active' => request()->routeIs('admin.challenges.*'),
+                    'badge' => ($totalChallengesCount ?? 0) > 0 ? (string) $totalChallengesCount : null,
+                ],
+                [
                     'label' => 'Kết quả học viên',
                     'href' => route('admin.dashboard', ['tab' => 'attempts']),
                     'active' => ($onDashboard && $tab === 'attempts') || request()->routeIs('admin.quizzes.results*'),

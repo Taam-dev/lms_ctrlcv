@@ -1,0 +1,619 @@
+{
+    "mined_at": "2026-11-29T14:02:46+00:00",
+    "default_password": "12345678910tam",
+    "total_users": 61,
+    "teachers_count": 41,
+    "students_count": 20,
+    "users": [
+        {
+            "name": "K9",
+            "email": "k9@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/course/goc-lap-trinh-vien-5",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1538507427/avatar_user/ab7kuok0wqxkew31hwfc.png",
+            "avatar_local": "avatars/teacher-k9.png"
+        },
+        {
+            "name": "Nông Thanh Toàn",
+            "email": "nong.thanh.toan@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/users/8d539c63-f270-4c86-8cd8-16671b0cf85d",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1689764864/avatar_user/pdlxdq6bdl9h6ixgryvx.jpg",
+            "avatar_local": "avatars/teacher-nong.thanh.toan.jpg"
+        },
+        {
+            "name": "Kteam",
+            "email": "kteam@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/users/84c1b5e1-d05f-49a7-b80f-7e41fed3b261",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1493074423/avatar_user/snatdl5kbmdmlwh05gf8.jpg",
+            "avatar_local": "avatars/teacher-kteam.jpg"
+        },
+        {
+            "name": "Lê Châu",
+            "email": "le.chau@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/users/25e6cfdb-4b09-4ed9-a590-c3caa6ce87bf",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1690184462/avatar_user/mondhemd6k68u9o4ddbx.jpg",
+            "avatar_local": "avatars/teacher-le.chau.jpg"
+        },
+        {
+            "name": "huulam3011",
+            "email": "huulam3011@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/users/2aa755b6-b939-4036-bb21-d233d88b36b0",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1631808770/avatar_user/vg3swp3onlevyii4vr45.jpg",
+            "avatar_local": "avatars/teacher-huulam3011.jpg"
+        },
+        {
+            "name": "TrongPhuCBL49",
+            "email": "trongphucbl49@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/users/841438d2-159b-489f-97bb-99144d0f37ab",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1613810792/avatar_user/lelqtvsmwkah3ou2xuty.jpg",
+            "avatar_local": "avatars/teacher-trongphucbl49.jpg"
+        },
+        {
+            "name": "HowKteam",
+            "email": "howkteam@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/users/10743d1e-8db2-4b5f-87a3-98f1d7f3c97e",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1551447591/avatar_user/ribmwjht89dhrmjldphg.jpg",
+            "avatar_local": "avatars/teacher-howkteam.jpg"
+        },
+        {
+            "name": "Jordan Trần",
+            "email": "jordan.tran@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/course/tin-cong-nghe-60",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Nguyễn Minh Chí",
+            "email": "nguyen.minh.chi@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/users/48db5bc6-afaa-4513-8fe9-2b49089a300a",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1541082513/avatar_user/fvkbx1wqgswpbl57zb0x.png",
+            "avatar_local": "avatars/teacher-nguyen.minh.chi.png"
+        },
+        {
+            "name": "I Hate Python Team",
+            "email": "i.hate.python.team@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/users/ccaa90e0-fdfd-455f-8375-893bbdb22035",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1504724636/avatar_user/fwvkfwqfdygyfgiasdw3.png",
+            "avatar_local": "avatars/teacher-i.hate.python.team.png"
+        },
+        {
+            "name": "phna.harris",
+            "email": "phna.harris@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "HowKteam",
+            "source_url": "https://howkteam.vn/course/note-tips-trick-net-38",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Erik Demaine",
+            "email": "erik.demaine@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/6-849-geometric-folding-algorithms-linkages-origami-polyhedra-fall-2012/",
+            "avatar_remote": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Erik_Demaine_2005.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+            "avatar_local": "avatars/teacher-erik.demaine.jpg"
+        },
+        {
+            "name": "Kevin Mulhern",
+            "email": "kevin.mulhern@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "The Odin Project",
+            "source_url": "https://github.com/KevinMulhern",
+            "avatar_remote": "https://avatars.githubusercontent.com/u/7963776?v=4",
+            "avatar_local": "avatars/gh-kevin.mulhern.jpg"
+        },
+        {
+            "name": "Prof. Gilbert Strang",
+            "email": "gilbert.strang@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/res-18-009-learn-differential-equations-up-close-with-gilbert-strang-and-cleve-moler-fall-2015/",
+            "avatar_remote": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/GilbertStrang.jpg/330px-GilbertStrang.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "avatar_local": "avatars/teacher-gilbert.strang.jpg"
+        },
+        {
+            "name": "Prof. Philippe Rigollet",
+            "email": "philippe.rigollet@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Tom Leighton",
+            "email": "tom.leighton@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+            "avatar_remote": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/FTL_2022.jpg/330px-FTL_2022.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "avatar_local": "avatars/teacher-tom.leighton.jpg"
+        },
+        {
+            "name": "Dr. Casey Rodriguez",
+            "email": "casey.rodriguez@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/18-100a-real-analysis-fall-2020/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Gary Gensler",
+            "email": "gary.gensler@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-s12-blockchain-and-money-fall-2018/",
+            "avatar_remote": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Gary_Gensler%2C_SEC_Chair.jpg/330px-Gary_Gensler%2C_SEC_Chair.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "avatar_local": "avatars/teacher-gary.gensler.jpg"
+        },
+        {
+            "name": "Jen Looper",
+            "email": "jen.looper@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "Microsoft Open Curricula",
+            "source_url": "https://github.com/jlooper",
+            "avatar_remote": "https://avatars.githubusercontent.com/u/1450004?v=4",
+            "avatar_local": "avatars/gh-jen.looper.jpg"
+        },
+        {
+            "name": "Chris Noring",
+            "email": "chris.noring@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "Microsoft Open Curricula",
+            "source_url": "https://github.com/softchris",
+            "avatar_remote": "https://avatars.githubusercontent.com/u/4598064?v=4",
+            "avatar_local": "avatars/gh-chris.noring.jpg"
+        },
+        {
+            "name": "Minseok Song",
+            "email": "minseok.song@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "Microsoft Open Curricula",
+            "source_url": "https://github.com/skytin1004",
+            "avatar_remote": "https://avatars.githubusercontent.com/u/99078115?v=4",
+            "avatar_local": "avatars/gh-minseok.song.jpg"
+        },
+        {
+            "name": "Jasmine Greenaway",
+            "email": "jasmine.greenaway@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "Microsoft Open Curricula",
+            "source_url": "https://github.com/paladique",
+            "avatar_remote": "https://avatars.githubusercontent.com/u/1414307?v=4",
+            "avatar_local": "avatars/gh-jasmine.greenaway.jpg"
+        },
+        {
+            "name": "Lee Stott",
+            "email": "lee.stott@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "Microsoft Open Curricula",
+            "source_url": "https://github.com/leestott",
+            "avatar_remote": "https://avatars.githubusercontent.com/u/2511341?v=4",
+            "avatar_local": "avatars/gh-lee.stott.jpg"
+        },
+        {
+            "name": "Dmitri Soshnikov",
+            "email": "dmitri.soshnikov@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "Microsoft Open Curricula",
+            "source_url": "https://github.com/shwars",
+            "avatar_remote": "https://avatars.githubusercontent.com/u/2892110?v=4",
+            "avatar_local": "avatars/gh-dmitri.soshnikov.jpg"
+        },
+        {
+            "name": "Bethany Jepchumba",
+            "email": "bethany.jepchumba@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "Microsoft Open Curricula",
+            "source_url": "https://github.com/BethanyJep",
+            "avatar_remote": "https://avatars.githubusercontent.com/u/44121227?v=4",
+            "avatar_local": "avatars/gh-bethany.jepchumba.png"
+        },
+        {
+            "name": "Prof. Dmitry Panchenko",
+            "email": "dmitry.panchenko@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/18-465-topics-in-statistics-statistical-learning-theory-spring-2007/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Daniel Spielman",
+            "email": "daniel.spielman@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/18-409-behavior-of-algorithms-spring-2002/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Michel Goemans",
+            "email": "michel.goemans@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/18-997-topics-in-combinatorial-optimization-spring-2004/",
+            "avatar_remote": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Goemans_michel.jpg/330px-Goemans_michel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "avatar_local": "avatars/teacher-michel.goemans.jpg"
+        },
+        {
+            "name": "Prof. Victor Guillemin",
+            "email": "victor.guillemin@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/18-101-analysis-ii-fall-2005/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. David R. Karger",
+            "email": "david.r.karger@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/6-856j-randomized-algorithms-fall-2002/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Roman Bezrukavnikov",
+            "email": "roman.bezrukavnikov@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/18-725-algebraic-geometry-fall-2015/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Thomas Malone",
+            "email": "thomas.malone@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-320-strategic-organizational-design-spring-2011/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Cynthia Rudin",
+            "email": "cynthia.rudin@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-097-prediction-machine-learning-and-statistics-spring-2012/",
+            "avatar_remote": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Cynthia_Rudin_JSM_2020.png/330px-Cynthia_Rudin_JSM_2020.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "avatar_local": "avatars/teacher-cynthia.rudin.png"
+        },
+        {
+            "name": "Prof. Paul Osterman",
+            "email": "paul.osterman@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-677j-urban-labor-markets-and-employment-policy-spring-2005/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Dr. Anjali Sastry",
+            "email": "anjali.sastry@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-232-business-model-innovation-global-health-in-frontier-markets-fall-2013/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Dr. John Akula",
+            "email": "john.akula@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-617-the-law-of-corporate-finance-and-financial-markets-spring-2004/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Diane Burton",
+            "email": "diane.burton@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-394-designing-and-leading-the-entrepreneurial-organization-spring-2003/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Pat Bentley",
+            "email": "pat.bentley@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-996-cross-cultural-leadership-fall-2004/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. John Sterman",
+            "email": "john.sterman@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-872-system-dynamics-ii-fall-2013/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Jesper B. Sorensen",
+            "email": "jesper.b.sorensen@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/15-347-doctoral-seminar-in-research-methods-i-fall-2004/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Prof. Jonathan Gruber",
+            "email": "jonathan.gruber@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "teacher",
+            "source": "MIT OpenCourseWare",
+            "source_url": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/",
+            "avatar_remote": null,
+            "avatar_local": null
+        },
+        {
+            "name": "Hoàng Khanh",
+            "email": "hv.hoang.khanh@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/c75a7278-fc60-4e32-bb66-bb4762397f02",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1667874897/avatar_user/gzy4xqqavte9d2xcbenp.jpg",
+            "avatar_local": "avatars/student-hv.hoang.khanh.jpg"
+        },
+        {
+            "name": "tinytiny",
+            "email": "hv.tinytiny@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/409b8549-5108-4f9f-aa33-7c64620e859a",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1684225348/avatar_user/i3lyi0h4wu3bergt7qjn.png",
+            "avatar_local": "avatars/student-hv.tinytiny.png"
+        },
+        {
+            "name": "XuanNguyen02",
+            "email": "hv.xuannguyen02@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/4fcbd953-c20a-46fd-8351-67e5d49bf63e",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1634129541/avatar_user/hqvwsebbibjiw9uxxztn.jpg",
+            "avatar_local": "avatars/student-hv.xuannguyen02.jpg"
+        },
+        {
+            "name": "FoxCode",
+            "email": "hv.foxcode@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/b4eeaca5-c615-47f8-817f-c6d3ba1952e4",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1688140719/avatar_user/hbl8fv6wne4jnhbghumd.jpg",
+            "avatar_local": "avatars/student-hv.foxcode.jpg"
+        },
+        {
+            "name": "Midir reynard",
+            "email": "hv.midir.reynard@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/e0cb93de-5ef2-4b62-9449-05b02409e0c4",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1690193718/avatar_user/dfplj4okpwphn5nxn48l.jpg",
+            "avatar_local": "avatars/student-hv.midir.reynard.jpg"
+        },
+        {
+            "name": "Tôi Hùng Blog",
+            "email": "hv.toi.hung.blog@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/881085c9-0337-450e-8c84-1a46abae85ba",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1733283919/avatar_user/pnwb1fdf5ubwwrlmbxn1.png",
+            "avatar_local": "avatars/student-hv.toi.hung.blog.png"
+        },
+        {
+            "name": "moni25",
+            "email": "hv.moni25@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/c6b26463-f9a0-4b83-a643-7577085902b6",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1666703946/avatar_user/rnc8e4qtzktxbbx6ltn0.jpg",
+            "avatar_local": "avatars/student-hv.moni25.jpg"
+        },
+        {
+            "name": "NTannll",
+            "email": "hv.ntannll@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/fa56396a-dbd0-43e8-aeac-aa74b07affeb",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1743737349/avatar_user/irvzuyoyfgkeukhjioyb.webp",
+            "avatar_local": "avatars/student-hv.ntannll.webp"
+        },
+        {
+            "name": "Nguyen Thanh Long",
+            "email": "hv.nguyen.thanh.long@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/eec0e39c-8ee5-4746-a5f6-f0dca2fd591f",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1665558646/avatar_user/ysufzkrymd97zmyexdxc.jpg",
+            "avatar_local": "avatars/student-hv.nguyen.thanh.long.jpg"
+        },
+        {
+            "name": "N . M . D",
+            "email": "hv.n.m.d@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/5e416eae-fae7-4235-8895-4f274746dfe9",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1774791439/avatar_user/oimvr1nhlbfvqp5gpaj4.webp",
+            "avatar_local": "avatars/student-hv.n.m.d.webp"
+        },
+        {
+            "name": "Sheya-Cute",
+            "email": "hv.sheya.cute@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/a3a46cf1-2454-449d-90ac-7a6e787f7347",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1766232312/avatar_user/uvqt6zqeoznlnq2xw3o5.jpg",
+            "avatar_local": "avatars/student-hv.sheya.cute.jpg"
+        },
+        {
+            "name": "Đặng Đức Thái",
+            "email": "hv.dang.duc.thai@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/41b84225-2125-4a27-8f30-eaf6ff1f0774",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1762673265/avatar_user/h0i418glbiq8n5rmakzi.png",
+            "avatar_local": "avatars/student-hv.dang.duc.thai.png"
+        },
+        {
+            "name": "Kirito",
+            "email": "hv.kirito@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/bea3d641-726c-4afa-8d71-30d618500a00",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1656116853/avatar_user/bqe2l801um9hdsccjvdb.png",
+            "avatar_local": "avatars/student-hv.kirito.png"
+        },
+        {
+            "name": "AceLuffySabo(ALS)",
+            "email": "hv.aceluffysabo.als@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/17a6a853-9c95-483d-84d1-efadc2e0728c",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1682694483/avatar_user/pbqcjmbtrssnj7vcf7rf.jpg",
+            "avatar_local": "avatars/student-hv.aceluffysabo.als.jpg"
+        },
+        {
+            "name": "Sorami Wolf",
+            "email": "hv.sorami.wolf@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/efb988ba-2f57-4c9b-8065-be0016c20b9d",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1662112201/avatar_user/fiok4gu5ymenwab7ntbw.jpg",
+            "avatar_local": "avatars/student-hv.sorami.wolf.jpg"
+        },
+        {
+            "name": "Nguyễn Đình Dũng",
+            "email": "hv.nguyen.dinh.dung@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/f6790f8e-c773-43bd-8f68-9d9878b410db",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1679142873/avatar_user/xqono5wmuwlampwm4km5.jpg",
+            "avatar_local": "avatars/student-hv.nguyen.dinh.dung.jpg"
+        },
+        {
+            "name": "danieldev23",
+            "email": "hv.danieldev23@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/49e8912b-0575-4b37-9f31-9e78efd7c06c",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1682489952/avatar_user/jxcvrri78z0diefkvtas.jpg",
+            "avatar_local": "avatars/student-hv.danieldev23.jpg"
+        },
+        {
+            "name": "huynh140",
+            "email": "hv.huynh140@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/79cf0e5a-852f-4fe1-a917-fa04d1787b82",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1693702483/avatar_user/ndq9fv46uwy3kdojzuvw.png",
+            "avatar_local": "avatars/student-hv.huynh140.png"
+        },
+        {
+            "name": "kteamidol",
+            "email": "hv.kteamidol@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/eede3dcb-eb51-40c7-ab0a-628510ddbca5",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1660717726/avatar_user/fzoltqc1yufnnqvftdwf.jpg",
+            "avatar_local": "avatars/student-hv.kteamidol.jpg"
+        },
+        {
+            "name": "HEX Pythoner",
+            "email": "hv.hex.pythoner@lms.edu.vn",
+            "password": "12345678910tam",
+            "role": "student",
+            "source": "HowKteam Community",
+            "source_url": "https://howkteam.vn/users/a81999ab-c8b3-445b-9c7e-4d9837489f2d",
+            "avatar_remote": "https://res.cloudinary.com/howkteam/image/upload/c_fill,g_face,h_120,w_120/v1645095168/avatar_user/e0nysgloxvbydups5nyb.jpg",
+            "avatar_local": "avatars/student-hv.hex.pythoner.jpg"
+        }
+    ]
+}

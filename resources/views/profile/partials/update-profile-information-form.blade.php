@@ -1,4 +1,23 @@
+@php
+    $frameSolvedCount = $solvedChallengesCount ?? $user->solvedChallengesCount();
+    $frameRequiredCount = $requiredChallengesCount ?? \App\Models\User::GLOW_FRAME_REQUIRED_CHALLENGES;
+    $frameIsUnlocked = $frameSolvedCount >= $frameRequiredCount;
+    $initialFrame = old('avatar_frame', $user->avatar_frame ?? 'none');
+    if (! $frameIsUnlocked && $initialFrame === 'glow') {
+        $initialFrame = 'none';
+    }
+    $initialFrameColor = old('avatar_frame_color', $user->avatar_glow_color ?? '#ec4899');
+    $openFrameTab = $errors->has('avatar_frame')
+        || $errors->has('avatar_frame_color')
+        || session('status') === 'avatar-frame-updated';
+@endphp
+
 <section x-data="{
+    avatarTab: '{{ $openFrameTab ? 'frame' : 'avatar' }}',
+    selectedFrame: '{{ $initialFrame }}',
+    selectedColor: '{{ $initialFrameColor }}',
+    isUnlocked: {{ $frameIsUnlocked ? 'true' : 'false' }},
+    lockedAlert: false,
     showEmailModal: {{ $errors->changeEmail->isNotEmpty() || session('email_modal_open') || session('status') === 'reset-link-sent' ? 'true' : 'false' }},
     showPassword: false,
     newEmail: '{{ old('email', '') }}',
@@ -6,6 +25,26 @@
     isSendingReset: false,
     resetSentMessage: '{{ session('reset_message', '') }}',
     resetErrorMessage: '',
+
+    init() {
+        if (window.location.hash === '#avatar-frame') {
+            this.avatarTab = 'frame';
+        }
+    },
+
+    selectDefault() {
+        this.selectedFrame = 'none';
+        this.lockedAlert = false;
+    },
+
+    selectGlow() {
+        if (!this.isUnlocked) {
+            this.lockedAlert = true;
+            return;
+        }
+        this.selectedFrame = 'glow';
+        this.lockedAlert = false;
+    },
 
     checkNewEmail() {
         const val = (this.newEmail || '').trim().toLowerCase();
@@ -79,6 +118,13 @@
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
+    </form>
+
+    <form id="avatar-frame-form" method="post" action="{{ route('profile.avatar-frame.update') }}" class="hidden">
+        @csrf
+        @method('patch')
+        <input type="hidden" name="avatar_frame" :value="selectedFrame">
+        <input type="hidden" name="avatar_frame_color" :value="selectedColor">
     </form>
 
     <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-6 space-y-6">
@@ -283,20 +329,51 @@
             }
         }" class="p-6 bg-slate-50/80 border border-slate-200/80 rounded-3xl space-y-5">
             
-            <div class="flex items-center justify-between border-b border-slate-200/60 pb-3">
-                <div>
-                    <label class="block font-bold text-sm text-slate-800">
-                        Ảnh đại diện (Avatar)
-                    </label>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Hỗ trợ định dạng JPG, PNG, WEBP (tối đa 5MB).
-                    </p>
+            <!-- Tabs Header: Ảnh đại diện & Viền Avatar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/70 pb-3.5">
+                <div class="inline-flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl self-start">
+                    <button type="button"
+                            @click="avatarTab = 'avatar'"
+                            :class="avatarTab === 'avatar' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+                        <span>Ảnh đại diện (Avatar)</span>
+                    </button>
+
+                    <button type="button"
+                            @click="avatarTab = 'frame'"
+                            :class="avatarTab === 'frame' ? 'bg-white text-pink-600 shadow-xs' : 'text-slate-600 hover:text-pink-600'"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+                        <span>Viền Avatar</span>
+                        @if($frameIsUnlocked)
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black {{ $initialFrame === 'glow' ? 'bg-pink-100 text-pink-700' : 'bg-emerald-100 text-emerald-700' }}">
+                                {{ $initialFrame === 'glow' ? 'Đang dùng Glow' : 'Đã mở' }}
+                            </span>
+                        @else
+                            <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black inline-flex items-center gap-1">
+                                <svg class="w-3 h-3 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                </svg>
+                                <span>{{ min($frameSolvedCount, $frameRequiredCount) }}/{{ $frameRequiredCount }}</span>
+                            </span>
+                        @endif
+                    </button>
                 </div>
-                <span class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200">
-                    Tỉ lệ 1:1
-                </span>
+
+                <div class="flex items-center justify-between sm:justify-end gap-2">
+                    <span x-show="avatarTab === 'avatar'" class="text-[11px] text-slate-500">
+                        PNG, JPG, WEBP (tối đa 5MB)
+                    </span>
+                    <span x-show="avatarTab === 'avatar'" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200">
+                        Tỉ lệ 1:1
+                    </span>
+                    <span x-show="avatarTab === 'frame'" x-cloak class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-900 text-white">
+                        {{ $frameIsUnlocked ? ($initialFrame === 'glow' ? 'Đang dùng: Glow' : 'Đang dùng: Mặc định') : 'Hoàn thành 5 Challenge để mở Glow' }}
+                    </span>
+                </div>
             </div>
 
+            <!-- Tab 1 Content: Avatar Upload & Crop -->
+            <div x-show="avatarTab === 'avatar'" class="space-y-5">
             <!-- Avatar Upload Controls -->
             <div class="flex flex-col sm:flex-row items-center gap-5">
                 <!-- Avatar Preview Thumbnail -->
@@ -304,10 +381,12 @@
                     <template x-if="previewUrl && !removeAvatar">
                         <img :src="previewUrl" 
                              alt="{{ $user->name }}" 
-                             class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg ring-2 ring-pink-500/30" />
+                             @if($user->hasActiveGlowFrame()) style="{{ $user->avatar_frame_style }}" @endif
+                             class="w-24 h-24 rounded-full object-cover shadow-lg {{ $user->hasActiveGlowFrame() ? 'avatar-glow-active' : 'border-4 border-white ring-2 ring-pink-500/30' }}" />
                     </template>
                     <template x-if="!previewUrl || removeAvatar">
-                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-pink-600 to-rose-600 text-white flex items-center justify-center font-black text-3xl border-4 border-white shadow-lg ring-2 ring-pink-500/20">
+                        <div @if($user->hasActiveGlowFrame()) style="{{ $user->avatar_frame_style }}" @endif
+                             class="w-24 h-24 rounded-full bg-gradient-to-br from-pink-600 to-rose-600 text-white flex items-center justify-center font-black text-3xl shadow-lg {{ $user->hasActiveGlowFrame() ? 'avatar-glow-active' : 'border-4 border-white ring-2 ring-pink-500/20' }}">
                             {{ strtoupper(substr($user->name, 0, 1)) }}
                         </div>
                     </template>
@@ -389,6 +468,10 @@
                     </div>
                 </div>
             </div>
+            </div>
+
+            <!-- Tab 2 Content: Viền Avatar (Mặc định & Glow) -->
+            @include('profile.partials.avatar-frame-form')
 
             <!-- ============================================================= -->
             <!-- AVATAR CROP MODAL POPUP DIALOG (Tỉ lệ 1:1 với Cropper.js)      -->

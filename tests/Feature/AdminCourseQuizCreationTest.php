@@ -525,4 +525,86 @@ class AdminCourseQuizCreationTest extends TestCase
         $questionsResponse->assertSee('AI gợi ý 4 đáp án');
         $questionsResponse->assertSee('Trợ lý AI hỗ trợ sửa câu hỏi');
     }
+
+    public function test_admin_quiz_create_and_edit_use_searchable_course_picker(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $teacher = User::factory()->create(['role' => 'teacher', 'name' => 'Giảng Viên Tìm Kiếm']);
+        $student = User::factory()->create(['role' => 'student']);
+
+        $approvedCourse = Course::create([
+            'teacher_id' => $teacher->id,
+            'title' => 'Khóa Học Chuyên Sâu Đặc Biệt',
+            'status' => 'approved',
+        ]);
+
+        Course::create([
+            'teacher_id' => $teacher->id,
+            'title' => 'Khóa Học Khác Đang Chờ',
+            'status' => 'pending',
+        ]);
+
+        $quiz = Quiz::create([
+            'course_id' => $approvedCourse->id,
+            'teacher_id' => $admin->id,
+            'title' => 'Bài kiểm tra chọn khóa',
+            'type' => 'quiz',
+            'duration_minutes' => 15,
+            'passing_score' => 5.0,
+            'status' => 'approved',
+        ]);
+
+        // Chỉ Admin truy cập được API tìm kiếm khóa học
+        $this->actingAs($student)->getJson(route('admin.courses.search', ['q' => 'Chuyên Sâu']))->assertForbidden();
+
+        // Tìm đúng khóa học và hiển thị đúng trạng thái Đã duyệt
+        $searchRes = $this->actingAs($admin)->getJson(route('admin.courses.search', ['q' => 'Chuyên Sâu']));
+        $searchRes->assertOk()
+            ->assertJsonCount(1, 'items')
+            ->assertJsonPath('items.0.id', $approvedCourse->id)
+            ->assertJsonPath('items.0.badge', 'Đã duyệt');
+
+        // Form tạo và sửa bài kiểm tra dùng bộ chọn khóa học có thanh tìm kiếm
+        $this->actingAs($admin)
+            ->get(route('admin.quizzes.create'))
+            ->assertOk()
+            ->assertSee('data-admin-course-picker="true"', false)
+            ->assertSee('data-searchable-select-search="true"', false)
+            ->assertSee('adminSearchableSelect');
+
+        $this->actingAs($admin)
+            ->get(route('admin.quizzes.edit', $quiz->id))
+            ->assertOk()
+            ->assertSee('data-admin-course-picker="true"', false)
+            ->assertSee('Khóa Học Chuyên Sâu Đặc Biệt');
+    }
+
+    public function test_teacher_quiz_create_uses_searchable_course_picker_scoped_to_owner(): void
+    {
+        $teacher1 = User::factory()->create(['role' => 'teacher']);
+        $teacher2 = User::factory()->create(['role' => 'teacher']);
+
+        $ownCourse = Course::create([
+            'teacher_id' => $teacher1->id,
+            'title' => 'Khóa Riêng Của GV 1',
+            'status' => 'approved',
+        ]);
+
+        Course::create([
+            'teacher_id' => $teacher2->id,
+            'title' => 'Khóa Riêng Của GV 2',
+            'status' => 'approved',
+        ]);
+
+        $res = $this->actingAs($teacher1)->getJson(route('instructor.courses.search', ['q' => 'Khóa Riêng']));
+        $res->assertOk()
+            ->assertJsonCount(1, 'items')
+            ->assertJsonPath('items.0.id', $ownCourse->id);
+
+        $this->actingAs($teacher1)
+            ->get(route('instructor.quizzes.create'))
+            ->assertOk()
+            ->assertSee('data-admin-course-picker="true"', false)
+            ->assertSee('adminSearchableSelect');
+    }
 }

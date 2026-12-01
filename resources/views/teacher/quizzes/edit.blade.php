@@ -31,16 +31,16 @@
                             <label for="course_id" class="block text-sm font-bold text-slate-900 mb-1.5">
                                 Khóa học áp dụng <span class="text-xs font-normal text-slate-400">(Tùy chọn)</span>
                             </label>
-                            <select name="course_id" id="course_id" class="w-full rounded-xl border-slate-200 focus:border-pink-600 focus:ring-pink-500 text-sm">
-                                <option value="" {{ old('course_id', $quiz->course_id) ? '' : 'selected' }}>
-                                    Tự do (Không theo khóa học nào)
-                                </option>
-                                @foreach($courses as $course)
-                                    <option value="{{ $course->id }}" {{ old('course_id', $quiz->course_id) == $course->id ? 'selected' : '' }}>
-                                        {{ $course->title }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            @php
+                                $teacherSearchRoute = request()->routeIs('teacher.*') ? route('teacher.courses.search') : route('instructor.courses.search');
+                            @endphp
+                            <x-admin.course-picker
+                                name="course_id"
+                                input-id="course_id"
+                                :picker-data="$coursePicker ?? null"
+                                :default-selected-id="$quiz->course_id"
+                                :teacher-id="auth()->id()"
+                                :search-url="$teacherSearchRoute" />
                             @error('course_id')
                                 <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
                             @enderror

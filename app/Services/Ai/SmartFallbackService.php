@@ -53,6 +53,8 @@ class SmartFallbackService
             'how_to_learn' => $this->handleHowToLearn($user),
             'auth_guide' => $this->handleAuthGuide($user),
             'teacher_guide' => $this->handleTeacherGuide($query, $user),
+            'admin_guide' => $this->handleAdminGuide($query, $user),
+            'challenge' => $this->handleChallengeAndAvatarFrame($query, $user, $userProgress),
             'minigame' => $this->handleMinigame($query, $user),
             'documents' => $this->handleDocuments($query, $user),
             'random_picker' => $this->handleRandomPicker($user),
@@ -63,7 +65,7 @@ class SmartFallbackService
             'all_courses' => $this->handleAllCourses($catalogSummary),
             'free_courses' => $this->handleFreeCourses($catalogSummary),
             'roadmap' => $this->handleRoadmap($catalogSummary, $relevantCourses),
-            'quizzes' => $this->handleQuizzes(),
+            'quizzes' => $this->handleQuizzes($catalogSummary),
             default => $this->handleSearch($query, $relevantCourses, $catalogSummary),
         };
     }
@@ -106,6 +108,14 @@ class SmartFallbackService
             || str_contains($lower, 'buồn quá')
             || str_contains($lower, 'chán đời')) {
             return 'heartbreak';
+        }
+
+        if ($this->contextService?->isChallengeOrAvatarFrameInquiry($lower)) {
+            return 'challenge';
+        }
+
+        if ($this->contextService?->isAdminGuideInquiry($lower)) {
+            return 'admin_guide';
         }
 
         if ($this->contextService?->isTeacherInquiry($lower)
@@ -214,16 +224,19 @@ class SmartFallbackService
         $userName = $user ? " **{$user->name}**" : '';
         $totalCourses = $catalogSummary['total_courses'] ?? 0;
         $freeCount = $catalogSummary['free_courses_count'] ?? 0;
+        $paidCount = $catalogSummary['paid_courses_count'] ?? 0;
         $docsSummary = $this->contextService?->getDocumentsSummary() ?? ['total_documents' => 0];
         $totalDocs = $docsSummary['total_documents'] ?? 0;
+        $challengesSummary = $this->contextService?->getChallengesSummary() ?? ['total_challenges' => 0];
+        $totalChallenges = $challengesSummary['total_challenges'] ?? 0;
 
         $msg = "Xin chào{$userName}! Tôi là **Trợ lý AI** của **Ctrl C+V LMS**.\n\n";
-        $msg .= "Hệ thống hiện có **{$totalCourses} khóa học** (gồm **{$freeCount} khóa miễn phí**), **{$totalDocs} tài liệu**, Đề thi trắc nghiệm, Minigame Gold Quest và Random Gọi Tên.\n\n";
+        $msg .= "Hệ thống hiện có **{$totalCourses} khóa học** (**{$freeCount} miễn phí**, **{$paidCount} có phí**), **{$totalChallenges} bài Challenge**, **{$totalDocs} tài liệu**, Bài kiểm tra trắc nghiệm, Minigame Gold Quest và Random Gọi Tên.\n\n";
         $msg .= "**Bạn có thể tra cứu nhanh:**\n";
-        $msg .= "- Tìm & đăng ký khóa học trực tiếp tại đây\n";
-        $msg .= "- Kho tài liệu học tập (PDF, giáo trình, slide)\n";
-        $msg .= "- Minigame Gold Quest & Random (Đua vịt, Gắp thú)\n";
-        $msg .= "- Ví tiền VietQR, tiến độ học & luyện thi trắc nghiệm\n\n";
+        $msg .= "- Tìm & đăng ký khóa học (lọc giá miễn phí / có phí) ngay tại đây\n";
+        $msg .= "- Luyện thuật toán **Code Challenge** & mở khóa **Viền Avatar Phát Sáng**\n";
+        $msg .= "- Kho tài liệu học tập, Minigame Gold Quest & Random (Đua vịt, Gắp thú, Câu cá)\n";
+        $msg .= "- Ví tiền VietQR, tiến độ học & hướng dẫn Giảng viên / Admin\n\n";
         $msg .= 'Bạn cần tìm khóa học hoặc hỗ trợ tính năng nào?';
 
         return [
@@ -231,9 +244,9 @@ class SmartFallbackService
             'intent' => 'greeting',
             'suggested_chips' => [
                 'Lập trình Web',
+                'Thử thách Challenge',
+                'Mở khóa Viền Avatar',
                 'Kho tài liệu',
-                'Minigame Gold Quest',
-                'Random Gọi Tên',
             ],
         ];
     }
@@ -374,7 +387,7 @@ class SmartFallbackService
         $msg = "🎮 **Minigame Gold Quest (Đại Chiến Cướp Vàng)** là chế độ thi đấu trắc nghiệm tương tác thời gian thực cực kỳ hấp dẫn trên nền tảng **Ctrl C+V LMS**!\n\n";
         $msg .= "👉 **Truy cập ngay:** [Đấu Trường Minigame]({$minigameUrl})\n\n";
         $msg .= "🏆 **Cách tham gia & Luật chơi:**\n";
-        $msg .= "1. **Vào phòng:** Nhập **Mã PIN 6 số** do Giảng viên cung cấp, chọn **Linh vật (Blook)** yêu thích (Vua Vàng, Hải Tặc, Phù Thủy, Phi Hành Gia, Cáo...) và đặt tên hiển thị.\n";
+        $msg .= "1. **Vào phòng:** Nhập **Mã PIN 6 số** do Giảng viên cung cấp và đặt **Tên hiển thị (Nickname)** để tham gia ngay.\n";
         $msg .= "2. **Trả lời trắc nghiệm:** Làm bài theo tốc độ cá nhân độc lập. Trả lời **ĐÚNG** bạn sẽ được mở 1 trong **3 chiếc rương may mắn**; trả lời **SAI** bị dừng 2 giây xem đáp án đúng rồi tiếp tục.\n";
         $msg .= "3. **Mở Rương Bí Ẩn:**\n";
         $msg .= "   - 💰 **Cộng vàng:** +20, +50, +100 hoặc rương khủng +250 vàng.\n";
@@ -384,7 +397,7 @@ class SmartFallbackService
         $msg .= "4. **Vinh danh:** Khi hết giờ, hệ thống khóa tương tác và vinh danh Top 1, Top 2, Top 3 trên Bục vinh quang (Podium) với pháo hoa rực rỡ.\n\n";
 
         if ($user && $user->canManageMinigames()) {
-            $msg .= "👨‍🏫 **Dành riêng cho Giảng viên:** Bạn có thể vào tab **\"Quản Lý Phòng Chơi\"** để tạo bộ câu hỏi (thủ công, AI tự động, hoặc dán JSON Blooket), bấm **\"Mở Phòng Cho Lớp Chơi\"**, lấy mã PIN và chiếu máy chiếu cho cả lớp tranh tài!\n\n";
+            $msg .= "👨‍🏫 **Dành riêng cho Giảng viên / Admin:** Bạn có thể vào tab **\"Quản Lý Phòng Chơi\"** để tìm kiếm bộ câu hỏi hoặc tạo đề mới (thủ công, AI tự động, hoặc dán JSON Blooket), bấm **\"Mở Phòng Ngay\"**, lấy mã PIN và chiếu cho cả lớp tranh tài!\n\n";
         }
 
         if ($totalQuizzes > 0) {
@@ -397,14 +410,14 @@ class SmartFallbackService
             'suggested_chips' => [
                 'Luật chơi Gold Quest',
                 'Cách mở rương & cướp vàng',
-                'Hướng dẫn Giảng viên tạo phòng',
+                'Thử thách Challenge',
                 'Xem các khóa học hot',
             ],
         ];
     }
 
     /**
-     * Xử lý câu hỏi về Kho Tài Liệu học tập (GoalKicker, OpenStax, VOER, tải file, đăng tài liệu).
+     * Xử lý câu hỏi về Kho Tài Liệu học tập (tài liệu, giáo trình, mã nguồn, tải file, đăng tài liệu).
      *
      * @return array{message: string, intent: string, suggested_chips: array<int, string>}
      */
@@ -417,7 +430,7 @@ class SmartFallbackService
         $docsToShow = ! empty($matched) ? $matched : array_slice($summary['documents_list'] ?? [], 0, 4);
         $totalDocs = $summary['total_documents'] ?? count($docsToShow);
 
-        $msg = "**Kho Tài Liệu Ctrl C+V** hiện có **{$totalDocs} bộ tài liệu học tập** miễn phí (giáo trình PDF GoalKicker, sách OpenStax, học liệu VOER, slide, đề thi).\n\n";
+        $msg = "**Kho Tài Liệu Ctrl C+V** hiện có **{$totalDocs} bộ tài liệu học tập** miễn phí (giáo trình PDF, ebook, slide, đề thi, mã nguồn đồ án & tài nguyên lập trình tổng hợp).\n\n";
         $msg .= "**Truy cập:** [Kho Tài Liệu]({$docsUrl})\n\n";
 
         if (! empty($docsToShow)) {
@@ -457,13 +470,14 @@ class SmartFallbackService
 
         $msg = "**Random Gọi Tên May Mắn** là công cụ tương tác dành cho lớp học và sự kiện trên **Ctrl C+V LMS**.\n\n";
         $msg .= "**Truy cập ngay:** [Mở Random Gọi Tên May Mắn]({$randomUrl})\n\n";
-        $msg .= "**2 chế độ trò chơi trực quan:**\n";
+        $msg .= "**3 chế độ trò chơi trực quan:**\n";
         $msg .= "1. **Đua Vịt:** Đường đua Canvas 60FPS mượt mà, đếm ngược xuất phát, bảng xếp hạng Live, bật/tắt âm thanh, chế độ toàn màn hình và chọn giữ lại hoặc loại bỏ người vừa thắng.\n";
-        $msg .= "2. **Gắp Thú:** Hiển thị danh sách học viên -> biến thành 3 nhân vật thú ngẫu nhiên kèm số thứ tự -> ẩn tên và xáo trộn lộn xộn trong lồng kính -> điều khiển cần gắp để gắp ngẫu nhiên 1 người may mắn.\n\n";
+        $msg .= "2. **Gắp Thú:** Hiển thị danh sách học viên -> biến thành 3 nhân vật thú ngẫu nhiên kèm số thứ tự -> ẩn tên và xáo trộn lộn xộn trong lồng kính -> điều khiển cần gắp để gắp ngẫu nhiên 1 người may mắn.\n";
+        $msg .= "3. **Câu Cá Đại Dương:** Chọn ngẫu nhiên người may mắn theo chủ đề câu cá sinh động.\n\n";
         $msg .= '**Tiện ích quản lý danh sách:** Nhập danh sách tên tùy ý, dùng **Thẻ điểm danh** để tắt/bật học viên vắng mặt, nhấn **Xáo trộn**';
 
         if ($user && ($user->isAdmin() || $user->isTeacher() || $user->isInstructor())) {
-            $msg .= ', hoặc tải trực tiếp danh sách học viên từ khóa học bạn đang giảng dạy.';
+            $msg .= ', hoặc tìm kiếm & tải trực tiếp danh sách học viên từ khóa học bạn đang quản lý/giảng dạy.';
         } else {
             $msg .= '.';
         }
@@ -527,6 +541,11 @@ class SmartFallbackService
     protected function handlePlatformOverview(string $queryLower, array $catalogSummary): array
     {
         $totalCourses = $catalogSummary['total_courses'] ?? 0;
+        $freeCount = $catalogSummary['free_courses_count'] ?? 0;
+        $paidCount = $catalogSummary['paid_courses_count'] ?? 0;
+        $quizzesCount = $catalogSummary['approved_quizzes_count'] ?? 0;
+        $challengesSummary = $this->contextService?->getChallengesSummary() ?? ['total_challenges' => 0];
+        $docsSummary = $this->contextService?->getDocumentsSummary() ?? ['total_documents' => 0];
 
         if (str_contains($queryLower, 'liên hệ') || str_contains($queryLower, 'lien he') || str_contains($queryLower, 'hotline')) {
             $msg = "**Thông tin liên hệ hỗ trợ Ctrl C+V LMS:**\n\n";
@@ -542,22 +561,24 @@ class SmartFallbackService
             ];
         }
 
-        $msg = "**Ctrl C+V LMS** tích hợp đầy đủ các tính năng học tập và tương tác:\n\n";
-        $msg .= '- [Khóa học trực tuyến]('.route('courses.index')."): **{$totalCourses} khóa học** (học bài Video/Văn bản/Quiz, theo dõi tiến độ, đánh giá sao).\n";
-        $msg .= '- [Kho tài liệu]('.route('documents.index')."): Thư viện giáo trình PDF, slide, đề thi tải miễn phí.\n";
-        $msg .= '- [Bài kiểm tra trắc nghiệm]('.route('student.quizzes.index')."): Thi thử bấm giờ, chấm điểm tự động và xem giải thích.\n";
+        $msg = "**Ctrl C+V LMS** tích hợp đầy đủ các tính năng học tập và thực hành:\n\n";
+        $msg .= '- [Khóa học trực tuyến]('.route('courses.index')."): **{$totalCourses} khóa học** ({$freeCount} miễn phí, {$paidCount} có phí) với bộ lọc giá & tìm kiếm cập nhật trực tiếp.\n";
+        $msg .= '- [Code Challenge]('.route('challenges.index').'): **'.($challengesSummary['total_challenges'] ?? 0)." thử thách thuật toán** (chấm code JavaScript, TypeScript, Python, PHP). Giải đủ **5 bài** để mở khóa **Viền Avatar Phát Sáng**.\n";
+        $msg .= '- [Kho tài liệu]('.route('documents.index').'): **'.($docsSummary['total_documents'] ?? 0)." tài liệu** giáo trình PDF, slide, mã nguồn tải miễn phí.\n";
+        $msg .= '- [Bài kiểm tra trắc nghiệm]('.route('student.quizzes.index')."): **{$quizzesCount} bài kiểm tra** bấm giờ, chấm điểm tự động và xem giải thích.\n";
         $msg .= '- [Minigame Gold Quest]('.route('minigame.index')."): Đấu trường trắc nghiệm cướp vàng & mở rương thời gian thực.\n";
-        $msg .= '- [Random Gọi Tên May Mắn]('.route('random.index')."): Đua Vịt và Gắp Thú gọi tên học viên.\n";
+        $msg .= '- [Random Gọi Tên May Mắn]('.route('random.index')."): Đua Vịt, Gắp Thú và Câu Cá Đại Dương.\n";
         $msg .= '- [Ví tiền & Nạp tiền VietQR]('.route('wallet.deposit')."): Nạp ví bằng mã QR và đăng ký khóa học nhanh (có thể nhờ tôi đăng ký trực tiếp khi hỏi về 1 khóa học cụ thể!).\n";
+        $msg .= '- [Hồ sơ cá nhân]('.route('profile.edit')."): Đổi ảnh đại diện, chọn **Viền Avatar**, đổi Email, đổi mật khẩu.\n";
         $msg .= '- **Liên hệ:** TP.HCM • Hotline **0334 087 441** • Email **contact.taamdev@gmail.com**';
 
         return [
             'message' => $msg,
             'intent' => 'platform_overview',
             'suggested_chips' => [
+                'Thử thách Challenge',
+                'Mở khóa Viền Avatar',
                 'Kho tài liệu',
-                'Minigame Gold Quest',
-                'Random Gọi Tên',
                 'Ví tiền VietQR',
             ],
         ];
@@ -573,21 +594,145 @@ class SmartFallbackService
         $notificationsUrl = route('notifications.index');
         $profileUrl = route('profile.edit');
 
-        $msg = "**Quản lý Tài khoản, Thông báo & Đánh giá trên Ctrl C+V LMS:**\n\n";
+        $msg = "**Quản lý Tài khoản, Hồ sơ & Thông báo trên Ctrl C+V LMS:**\n\n";
         $msg .= "- **Thông báo:** Nhấn biểu tượng **Chuông** ở góc trên bên phải (cạnh Profile) hoặc truy cập [Thông báo hệ thống]({$notificationsUrl}) để xem và đánh dấu đã đọc.\n";
-        $msg .= "- **Hồ sơ cá nhân:** Mở menu Profile -> chọn [Hồ sơ cá nhân]({$profileUrl}) để cập nhật tên, ảnh đại diện, email hoặc đổi mật khẩu.\n";
+        $msg .= "- **Hồ sơ cá nhân ([Mở Hồ sơ]({$profileUrl})):** Cập nhật ảnh đại diện, chuyển sang tab **Viền Avatar** để chọn viền mặc định hoặc **Khung Viền Phát Sáng (Glow)** tùy chỉnh màu (mở khóa sau 5 Challenge), cập nhật tên, **Đổi Email** hoặc đổi mật khẩu.\n";
         $msg .= '- **Đánh giá & Báo cáo:** Trong trang chi tiết mỗi khóa học, học viên có thể chấm điểm 1-5 sao, viết nhận xét hoặc báo cáo nội dung vi phạm.';
 
         if ($user && $user->isAdmin()) {
-            $msg .= "\n- **Trang quản trị Admin:** Truy cập [Bảng điều khiển Admin](".route('admin.dashboard').') để duyệt khóa học/quiz, quản lý người dùng, ví tiền, báo cáo và kho tài liệu.';
+            $msg .= "\n- **Trang quản trị Admin:** Truy cập [Bảng điều khiển Admin](".route('admin.dashboard').') để duyệt khóa học/quiz, quản lý người dùng, ví tiền, báo cáo, kho tài liệu và quản lý Challenge.';
         }
 
         return [
             'message' => $msg,
             'intent' => 'account_notifications',
             'suggested_chips' => [
+                'Mở khóa Viền Avatar',
                 'Khóa học của tôi',
                 'Ví tiền VietQR',
+            ],
+        ];
+    }
+
+    /**
+     * Xử lý câu hỏi về Code Challenge (HackerRank) và Khung Viền Avatar Phát Sáng (Glow).
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleChallengeAndAvatarFrame(string $query, ?User $user, array $userProgress): array
+    {
+        $summary = $this->contextService?->getChallengesSummary() ?? [];
+        $matched = $this->contextService?->findRelevantChallenges($query, 4) ?? [];
+        $challengesUrl = $summary['challenges_url'] ?? route('challenges.index');
+        $profileUrl = route('profile.edit');
+        $required = (int) ($summary['required_for_glow'] ?? 5);
+        $total = (int) ($summary['total_challenges'] ?? 0);
+        $easy = (int) ($summary['easy_count'] ?? 0);
+        $medium = (int) ($summary['medium_count'] ?? 0);
+        $hard = (int) ($summary['hard_count'] ?? 0);
+
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+        $asksAdminCreate = (bool) preg_match('/(tao|quan ly|them|sua|xoa)\s*(bai\s*)?(challenge|thu thach)/i', $ascii);
+        $asksAvatarFrame = (bool) preg_match('/(vien avatar|khung vien|avatar frame|phat sang|\bglow\b|mo khoa vien|doi mau vien)/i', $ascii);
+
+        if ($asksAdminCreate) {
+            $msg = "**Quyền quản lý Code Challenge trên Ctrl C+V LMS:**\n\n";
+            $msg .= "- **Chỉ duy nhất Admin (Quản trị viên)** mới có quyền tạo, chỉnh sửa, ẩn/hiện hoặc xóa Challenge và bộ test case.\n";
+            $msg .= "- Giảng viên và học viên chỉ tham gia giải bài và không thấy mục quản lý Challenge.\n";
+            if ($user && $user->isAdmin()) {
+                $msg .= '- Truy cập ngay trang quản trị: [Quản Lý Challenge (Admin)]('.route('admin.challenges.index').").\n";
+            }
+            $msg .= "\nHiện có **{$total} thử thách** (**{$easy} Dễ**, **{$medium} Trung bình**, **{$hard} Khó**) tại [Đấu Trường Challenge]({$challengesUrl}).";
+
+            return [
+                'message' => $msg,
+                'intent' => 'challenge',
+                'suggested_chips' => ['Thử thách Challenge', 'Mở khóa Viền Avatar', 'Quản trị Admin Panel'],
+            ];
+        }
+
+        if ($asksAvatarFrame) {
+            $msg = "**Khung Viền Avatar Phát Sáng (Glow Frame) trên Ctrl C+V LMS:**\n\n";
+            $msg .= "- **Điều kiện mở khóa:** Hoàn thành tối thiểu **{$required} bài Challenge** (`Accepted`) trên hệ thống.\n";
+            $msg .= "- **Cách bật & tùy chỉnh màu:** Vào [Hồ sơ cá nhân]({$profileUrl}) -> chuyển sang tab **Viền Avatar** (kế bên tab Ảnh đại diện), chọn **Khung Viền Phát Sáng (Glow)** và chọn màu sắc hiển thị nổi bật trên toàn bộ khóa học, bình luận và hồ sơ.\n";
+
+            if ($user && ($userProgress['is_authenticated'] ?? false)) {
+                $solved = (int) ($userProgress['challenges_solved_count'] ?? 0);
+                $unlocked = (bool) ($userProgress['has_unlocked_glow_frame'] ?? false);
+                $msg .= $unlocked
+                    ? "- **Trạng thái của bạn:** Bạn đã hoàn thành **{$solved}/{$required} bài** và **đã mở khóa** thành công! Hãy vào tab Viền Avatar để tùy chỉnh màu ngay."
+                    : "- **Tiến độ của bạn:** Đã hoàn thành **{$solved}/{$required} bài** (còn thiếu **".max(0, $required - $solved).' bài** nữa để mở khóa).';
+            } else {
+                $msg .= '- Hãy [Đăng nhập]('.route('login').') và chinh phục các thử thách tại [Trang Challenge]('.$challengesUrl.').';
+            }
+
+            return [
+                'message' => $msg,
+                'intent' => 'challenge',
+                'suggested_chips' => ['Thử thách Challenge', 'Bài Challenge dễ', 'Hồ sơ cá nhân'],
+            ];
+        }
+
+        $msg = "**Thử Thách Thuật Toán & Code Challenge ([Mở Challenge]({$challengesUrl})):**\n\n";
+        $msg .= "- Tổng số bài hiện có: **{$total} bài** (**{$easy} Dễ**, **{$medium} Trung bình**, **{$hard} Khó**).\n";
+        $msg .= "- **Ngôn ngữ chấm code trực tiếp:** **JavaScript, TypeScript, Python, PHP** (danh mục hỗ trợ 15 ngôn ngữ kèm icon chuẩn).\n";
+        $msg .= "- **Chạy thử vs Nộp bài:**\n";
+        $msg .= "  + **Chạy thử (Sample):** Chạy nhanh các test mẫu để kiểm tra logic, không lưu vào lịch sử nộp.\n";
+        $msg .= "  + **Nộp bài (Submit):** Chấm cả test mẫu và các **test ẩn** (chống hardcode & kiểm tra dữ liệu biên). Khi đạt `Accepted`, nút nộp bài sẽ khóa thành **\"Đã hoàn thành ✓\"** (mỗi tài khoản chỉ tính 1 lượt Pass/bài), nhưng bạn vẫn dùng nút **Chạy thử** thoải mái.\n";
+        $msg .= "- **Phần thưởng:** Hoàn thành **{$required} bài Challenge** để mở khóa **Khung Viền Avatar Phát Sáng** tại [Hồ sơ cá nhân]({$profileUrl}).\n";
+
+        if (! empty($matched)) {
+            $msg .= "\n**Các bài Challenge tiêu biểu:**\n";
+            foreach ($matched as $ch) {
+                $msg .= "- [{$ch['title']}]({$ch['url']}) — **{$ch['difficulty']}** • {$ch['language']} • {$ch['category']}\n";
+            }
+        }
+
+        if ($user && ($userProgress['is_authenticated'] ?? false)) {
+            $solved = (int) ($userProgress['challenges_solved_count'] ?? 0);
+            $msg .= "\nTiến độ Challenge của bạn: **{$solved}/{$required} bài** hoàn thành.";
+        }
+
+        return [
+            'message' => $msg,
+            'intent' => 'challenge',
+            'suggested_chips' => [
+                'Mở khóa Viền Avatar',
+                'Bài Challenge khó',
+                'Lập trình Web',
+                'Kho tài liệu',
+            ],
+        ];
+    }
+
+    /**
+     * Xử lý câu hỏi về các tính năng quản trị trong Admin Panel.
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleAdminGuide(string $query, ?User $user): array
+    {
+        $adminUrl = route('admin.dashboard');
+        $adminChallengesUrl = route('admin.challenges.index');
+        $adminCoursesUrl = route('admin.courses.index');
+        $adminQuizzesUrl = route('admin.quizzes.index');
+        $adminDocsUrl = route('admin.documents.index');
+
+        $msg = "**Hệ thống Quản trị Admin Panel trên Ctrl C+V LMS:**\n\n";
+        $msg .= "- **Phân quyền:** Chỉ tài khoản có vai trò **Admin** mới truy cập được [Bảng điều khiển Admin]({$adminUrl}).\n";
+        $msg .= "- **Quản lý nội dung & phân trang mượt mà:**\n";
+        $msg .= "  + [Khóa học / Bài học]({$adminCoursesUrl}): Duyệt khóa học, tạo/sửa khóa học (ô chọn **Giảng viên phụ trách** có thanh tìm kiếm nhanh), phân trang gọn.\n";
+        $msg .= "  + [Bài kiểm tra (Quizzes)]({$adminQuizzesUrl}): Duyệt đề, tạo đề thủ công/JSON/AI, ô chọn **Khóa học áp dụng** có thanh tìm kiếm nhanh trên toàn bộ khóa học.\n";
+        $msg .= "  + [Kho Tài Liệu]({$adminDocsUrl}): Quản lý tài liệu, ô chọn **Tác giả / Người đăng tải** có thanh tìm kiếm nhanh theo tên hoặc email.\n";
+        $msg .= "  + [Quản lý Challenge]({$adminChallengesUrl}): **Độc quyền Admin** tạo/sửa/xóa bài toán HackerRank, cấu hình ngôn ngữ & test case.\n";
+        $msg .= '- **Quản lý hệ thống:** Điều chỉnh vai trò người dùng, cộng/trừ số dư ví, xử lý báo cáo vi phạm.';
+
+        return [
+            'message' => $msg,
+            'intent' => 'admin_guide',
+            'suggested_chips' => [
+                'Thử thách Challenge',
+                'Bảng điều khiển Giảng viên',
                 'Kho tài liệu',
             ],
         ];
@@ -698,7 +843,10 @@ class SmartFallbackService
     protected function handleFreeCourses(array $catalogSummary): array
     {
         $courses = $catalogSummary['courses_list'] ?? [];
-        $freeCourses = array_filter($courses, fn ($c) => $c['price'] === 'Miễn phí' || str_contains(mb_strtolower($c['price']), 'miễn phí'));
+        $freeCourses = array_values(array_filter(
+            $courses,
+            fn ($c) => $c['price'] === 'Miễn phí' || str_contains(mb_strtolower($c['price']), 'miễn phí')
+        ));
 
         if (empty($freeCourses)) {
             $msg = 'Hiện tại các khóa học đang có mức học phí tượng trưng. Bạn có thể xem toàn bộ tại: [Danh mục khóa học]('.route('courses.index').').';
@@ -710,11 +858,17 @@ class SmartFallbackService
             ];
         }
 
-        $msg = "**Khóa học miễn phí:**\n\n";
+        $totalFree = count($freeCourses);
+        $topFree = array_slice($freeCourses, 0, 5);
+        $msg = "**Khóa học miễn phí** (hiện có **{$totalFree} khóa**, nổi bật):\n\n";
 
-        foreach ($freeCourses as $c) {
+        foreach ($topFree as $c) {
             $msg .= "- [{$c['title']}]({$c['url']})\n";
             $msg .= "  Giảng viên: **{$c['teacher']}** • {$c['lessons_count']} bài giảng\n";
+        }
+
+        if ($totalFree > 5) {
+            $msg .= "\nXem toàn bộ danh sách: [Lọc tất cả khóa học miễn phí](".route('courses.index', ['price' => 'free']).')';
         }
 
         return [
@@ -770,19 +924,22 @@ class SmartFallbackService
     /**
      * Thi trắc nghiệm
      */
-    protected function handleQuizzes(): array
+    protected function handleQuizzes(array $catalogSummary = []): array
     {
         $url = route('student.quizzes.index');
-        $msg = "**Hệ thống thi trắc nghiệm Ctrl C+V:**\n\n";
+        $quizzesCount = (int) ($catalogSummary['approved_quizzes_count'] ?? 0);
+
+        $msg = '**Hệ thống thi trắc nghiệm Ctrl C+V**'.($quizzesCount > 0 ? " (hiện có **{$quizzesCount} bài kiểm tra** đã duyệt)" : '').":\n\n";
         $msg .= "- Tự động bấm giờ và tính điểm tức thì\n";
         $msg .= "- Xem lại lời giải thích chi tiết sau khi nộp bài\n";
-        $msg .= "- Luyện đề theo từng khóa học hoặc đề thi tổng hợp\n\n";
+        $msg .= "- Luyện đề theo từng khóa học bạn đã đăng ký hoặc bài kiểm tra tự do\n\n";
         $msg .= "Truy cập ngay: [Vào Trang Thi Trắc Nghiệm]({$url})";
 
         return [
             'message' => $msg,
             'intent' => 'quizzes',
             'suggested_chips' => [
+                'Thử thách Challenge',
                 'Lập trình Web',
                 'Lộ trình học',
             ],
@@ -905,24 +1062,41 @@ class SmartFallbackService
                 ];
             }
 
+            // Nếu khớp với bài toán Code Challenge, hiển thị trực tiếp thông tin bài Challenge đó
+            $matchedChallenges = $this->contextService?->findRelevantChallenges($query, 3) ?? [];
+            $matchedChallenges = array_values(array_filter($matchedChallenges, fn ($ch) => ($ch['match_score'] ?? 0) >= 20));
+            if (! empty($matchedChallenges)) {
+                $msg = "**Tìm thấy bài toán Code Challenge phù hợp:**\n\n";
+                foreach ($matchedChallenges as $ch) {
+                    $msg .= "- [{$ch['title']}]({$ch['url']}) — **{$ch['difficulty']}** • {$ch['language']} • {$ch['category']} • {$ch['passed_count']} lượt Pass\n";
+                }
+                $msg .= "\nXem toàn bộ thử thách tại: [Đấu Trường Challenge](".route('challenges.index').')';
+
+                return [
+                    'message' => $msg,
+                    'intent' => 'challenge',
+                    'suggested_chips' => ['Thử thách Challenge', 'Mở khóa Viền Avatar', 'Lập trình Web'],
+                ];
+            }
+
             // Nếu là câu hỏi "làm sao / cách / hướng dẫn / như thế nào..." mà chưa trúng ý cụ thể, trả lời hỗ trợ tổng quan thay vì "Không tìm thấy khóa học"
             $isQuestionOrHowTo = (bool) preg_match('/(lam\s*sao|cach|huong\s*dan|nhu\s*the\s*nao|the\s*nao|o\s*dau|tai\s*sao|co\s*the|giup|ho\s*tro)/i', $queryAscii)
                 && ! preg_match('/(tim\s*khoa|khoa\s*hoc\s+[a-z0-9]+)/i', $queryAscii);
 
             if ($isQuestionOrHowTo) {
                 $msg = "Tôi có thể hướng dẫn bạn thao tác trên **Ctrl C+V LMS**! Bạn đang muốn hỏi về mục nào?\n\n";
-                $msg .= "- **Học tập:** Cách đăng ký khóa học, xem bài giảng, làm bài kiểm tra trắc nghiệm\n";
+                $msg .= '- **Học tập & Thực hành:** Cách đăng ký khóa học, xem bài giảng, [Code Challenge]('.route('challenges.index').'), làm [Bài kiểm tra trắc nghiệm]('.route('student.quizzes.index').")\n";
                 $msg .= '- **Tài liệu & Công cụ:** [Kho tài liệu]('.route('documents.index').'), [Minigame Gold Quest]('.route('minigame.index').'), [Random Gọi Tên]('.route('random.index').")\n";
-                $msg .= '- **Tài khoản & Thanh toán:** [Ví tiền VietQR]('.route('wallet.deposit').'), [Hồ sơ cá nhân]('.route('profile.edit').')';
+                $msg .= '- **Tài khoản & Giao diện:** [Ví tiền VietQR]('.route('wallet.deposit').'), [Hồ sơ & Viền Avatar]('.route('profile.edit').')';
 
                 return [
                     'message' => $msg,
                     'intent' => 'general_help',
                     'suggested_chips' => [
                         'Cách đăng ký khóa học',
+                        'Thử thách Challenge',
+                        'Mở khóa Viền Avatar',
                         'Kho tài liệu',
-                        'Minigame Gold Quest',
-                        'Random Gọi Tên',
                     ],
                 ];
             }

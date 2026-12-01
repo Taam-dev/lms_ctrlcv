@@ -26,13 +26,12 @@
                     @if($top2)
                         <div class="mb-3 flex flex-col items-center space-y-1">
                             <span class="text-xs font-black uppercase tracking-wider text-zinc-400">Hạng 2</span>
-                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-zinc-400 shadow-xl overflow-hidden bg-zinc-800 flex items-center justify-center font-black text-lg">
-                                @if($top2->user?->avatar_url)
-                                    <img src="{{ $top2->user->avatar_url }}" class="w-full h-full object-cover">
-                                @else
-                                    <span class="text-white">{{ strtoupper(substr($top2->nickname, 0, 1)) }}</span>
-                                @endif
-                            </div>
+                            <x-user-avatar :user="$top2->user"
+                                           :name="$top2->nickname"
+                                           size="w-14 h-14 sm:w-16 sm:h-16"
+                                           textSize="text-lg"
+                                           fallbackClass="bg-zinc-800 text-white"
+                                           :imgClass="($top2->user && $top2->user->hasActiveGlowFrame()) ? '' : 'border-2 border-zinc-400 shadow-xl'" />
                             <div class="font-bold text-xs sm:text-sm text-white truncate max-w-[110px]">{{ $top2->nickname }}</div>
                             <div class="px-2.5 py-0.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono font-bold text-zinc-200 flex items-center gap-1">
                                 <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -50,13 +49,12 @@
                     @if($top1)
                         <div class="mb-3 flex flex-col items-center space-y-1">
                             <span class="text-xs font-black uppercase tracking-wider text-pink-400">Vô Địch</span>
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-pink-500 shadow-2xl shadow-pink-600/30 overflow-hidden bg-zinc-800 flex items-center justify-center font-black text-2xl text-white">
-                                @if($top1->user?->avatar_url)
-                                    <img src="{{ $top1->user->avatar_url }}" class="w-full h-full object-cover">
-                                @else
-                                    <span>{{ strtoupper(substr($top1->nickname, 0, 1)) }}</span>
-                                @endif
-                            </div>
+                            <x-user-avatar :user="$top1->user"
+                                           :name="$top1->nickname"
+                                           size="w-16 h-16 sm:w-20 sm:h-20"
+                                           textSize="text-2xl"
+                                           fallbackClass="bg-zinc-800 text-white"
+                                           :imgClass="($top1->user && $top1->user->hasActiveGlowFrame()) ? '' : 'border-2 border-pink-500 shadow-2xl shadow-pink-600/30'" />
                             <div class="font-bold text-sm sm:text-base text-white truncate max-w-[130px]">{{ $top1->nickname }}</div>
                             <div class="px-3 py-1 rounded-xl bg-zinc-900 border border-zinc-700 text-sm font-mono font-bold text-white flex items-center gap-1 shadow-lg">
                                 <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -74,13 +72,12 @@
                     @if($top3)
                         <div class="mb-3 flex flex-col items-center space-y-1">
                             <span class="text-xs font-black uppercase tracking-wider text-zinc-400">Hạng 3</span>
-                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-zinc-600 shadow-xl overflow-hidden bg-zinc-800 flex items-center justify-center font-black text-lg">
-                                @if($top3->user?->avatar_url)
-                                    <img src="{{ $top3->user->avatar_url }}" class="w-full h-full object-cover">
-                                @else
-                                    <span class="text-white">{{ strtoupper(substr($top3->nickname, 0, 1)) }}</span>
-                                @endif
-                            </div>
+                            <x-user-avatar :user="$top3->user"
+                                           :name="$top3->nickname"
+                                           size="w-14 h-14 sm:w-16 sm:h-16"
+                                           textSize="text-lg"
+                                           fallbackClass="bg-zinc-800 text-white"
+                                           :imgClass="($top3->user && $top3->user->hasActiveGlowFrame()) ? '' : 'border-2 border-zinc-600 shadow-xl'" />
                             <div class="font-bold text-xs sm:text-sm text-white truncate max-w-[110px]">{{ $top3->nickname }}</div>
                             <div class="px-2.5 py-0.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono font-bold text-zinc-200 flex items-center gap-1">
                                 <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -129,13 +126,12 @@
                                     </td>
                                     <td class="py-3 px-4">
                                         <div class="flex items-center gap-2.5">
-                                            @if($player->user?->avatar_url)
-                                                <img src="{{ $player->user->avatar_url }}" class="w-7 h-7 rounded-full object-cover border border-zinc-700">
-                                            @else
-                                                <div class="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 text-white font-bold text-[11px] flex items-center justify-center">
-                                                    {{ strtoupper(substr($player->nickname, 0, 1)) }}
-                                                </div>
-                                            @endif
+                                            <x-user-avatar :user="$player->user"
+                                                           :name="$player->nickname"
+                                                           size="w-7 h-7"
+                                                           textSize="text-[11px]"
+                                                           fallbackClass="bg-zinc-800 text-white"
+                                                           :imgClass="($player->user && $player->user->hasActiveGlowFrame()) ? '' : 'border border-zinc-700'" />
                                             <span class="font-bold text-white">{{ $player->nickname }}</span>
                                         </div>
                                     </td>

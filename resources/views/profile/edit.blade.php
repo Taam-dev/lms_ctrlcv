@@ -27,7 +27,7 @@
             @include('profile.partials.enrolled-courses-list', ['enrolledCourses' => $enrolledCourses ?? collect()])
 
             <div class="p-6 sm:p-8 bg-white shadow-sm border border-slate-200/80 rounded-3xl">
-                <div class="max-w-2xl">
+                <div class="max-w-3xl">
                     @include('profile.partials.update-profile-information-form')
                 </div>
             </div>

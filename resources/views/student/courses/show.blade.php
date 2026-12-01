@@ -81,13 +81,12 @@
                         @if($course->teacher_id)
                             <a href="{{ route('users.profile', $course->teacher_id) }}" class="shrink-0 transition-transform hover:scale-105" title="Xem hồ sơ giảng viên {{ $course->teacher->name ?? '' }}">
                         @endif
-                        @if($course->teacher && $course->teacher->avatar_url)
-                            <img src="{{ $course->teacher->avatar_url }}" alt="{{ $course->teacher->name }}" class="w-10 h-10 rounded-full object-cover border-2 border-pink-200 shadow-xs shrink-0">
-                        @else
-                            <div class="w-10 h-10 rounded-full bg-pink-100 text-pink-700 flex items-center justify-center font-black text-sm border-2 border-pink-200 shadow-xs shrink-0">
-                                {{ strtoupper(substr($course->teacher->name ?? 'G', 0, 1)) }}
-                            </div>
-                        @endif
+                        <x-user-avatar :user="$course->teacher"
+                                       :name="$course->teacher->name ?? 'Ban Đào Tạo'"
+                                       size="w-10 h-10"
+                                       textSize="text-sm"
+                                       fallbackClass="bg-pink-100 text-pink-700"
+                                       :imgClass="($course->teacher && $course->teacher->hasActiveGlowFrame()) ? '' : 'border-2 border-pink-200 shadow-xs'" />
                         @if($course->teacher_id)
                             </a>
                         @endif
@@ -1084,13 +1083,12 @@
                                             @if($review->user_id)
                                                 <a href="{{ route('users.profile', $review->user_id) }}" class="shrink-0 transition-transform hover:scale-105" title="Xem hồ sơ của {{ $review->user->name ?? 'Học viên' }}">
                                             @endif
-                                            @if($review->user && $review->user->avatar_url)
-                                                <img src="{{ $review->user->avatar_url }}" alt="{{ $review->user->name }}" class="w-10 h-10 rounded-full object-cover border-2 border-pink-100 shrink-0">
-                                            @else
-                                                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 to-rose-400 text-white flex items-center justify-center font-black text-sm shrink-0 shadow-xs">
-                                                    {{ strtoupper(substr($review->user->name ?? 'H', 0, 1)) }}
-                                                </div>
-                                            @endif
+                                            <x-user-avatar :user="$review->user"
+                                                           :name="$review->user->name ?? 'Học viên'"
+                                                           size="w-10 h-10"
+                                                           textSize="text-sm"
+                                                           fallbackClass="bg-gradient-to-tr from-pink-500 to-rose-400 text-white"
+                                                           :imgClass="($review->user && $review->user->hasActiveGlowFrame()) ? '' : 'border-2 border-pink-100 shadow-xs'" />
                                             @if($review->user_id)
                                                 </a>
                                             @endif

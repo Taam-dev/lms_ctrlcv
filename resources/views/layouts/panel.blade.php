@@ -90,13 +90,7 @@
             <div class="p-3 border-t border-white/10">
                 <div class="p-3 bg-white/[0.04] flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        @if(Auth::user()->avatar_url)
-                            <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-9 h-9 rounded-full object-cover shrink-0" />
-                        @else
-                            <div class="w-9 h-9 rounded-full bg-pink-600 text-white flex items-center justify-center font-black text-sm shrink-0">
-                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                            </div>
-                        @endif
+                        <x-user-avatar :user="Auth::user()" size="w-9 h-9" textSize="text-sm" />
                         <div class="min-w-0 leading-tight">
                             <div class="font-bold text-xs text-white truncate">{{ Auth::user()->name }}</div>
                             <div class="text-[10px] text-neutral-500 truncate">{{ Auth::user()->email }}</div>

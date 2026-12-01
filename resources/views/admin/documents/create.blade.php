@@ -94,15 +94,15 @@
                     <label for="author_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                         Tác giả / Người đăng tải
                     </label>
-                    <select name="author_id"
-                            id="author_id"
-                            class="w-full px-3.5 py-2.5 text-xs font-semibold border border-slate-200 rounded-xl focus:border-pink-600 focus:ring-1 focus:ring-pink-600 bg-slate-50/50 focus:bg-white cursor-pointer">
-                        @foreach($teachers as $teacher)
-                            <option value="{{ $teacher->id }}" {{ (old('author_id') == $teacher->id || (!old('author_id') && auth()->id() == $teacher->id)) ? 'selected' : '' }}>
-                                {{ $teacher->name }} ({{ $teacher->isAdmin() ? 'Admin' : 'Giảng viên' }} - {{ $teacher->email }})
-                            </option>
-                        @endforeach
-                    </select>
+                    <x-admin.user-picker
+                        name="author_id"
+                        input-id="author_id"
+                        :picker-data="$staffPicker ?? null"
+                        :default-selected-id="auth()->id()"
+                        placeholder="Tìm tác giả theo tên hoặc email..." />
+                    @error('author_id')
+                        <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 

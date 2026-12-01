@@ -1,0 +1,531 @@
+{
+  "default_password": "12345678910tam",
+  "users": [
+    {
+      "name": "Udayan Das",
+      "email": "udayan.das@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/introduction-python-programming",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Steven A. Greenlaw",
+      "email": "steven.a.greenlaw@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/principles-macroeconomics-ap-courses",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Timothy Taylor",
+      "email": "timothy.taylor@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/principles-microeconomics-ap-courses",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Cộng đồng VOER Việt Nam",
+      "email": "voer@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/profile/1412",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Tôn Thất Hòa An",
+      "email": "ton.that.hoa.an@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/profile/1514",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Do Minh",
+      "email": "do.minh@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/profile/702",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Tye Joe",
+      "email": "tye.joe@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/profile/1233",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Mirande Valbrune",
+      "email": "mirande.valbrune@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/business-law-i-essentials-2e",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Alexander Holmes",
+      "email": "alexander.holmes@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/introductory-business-statistics-2e",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Barbara Illowsky",
+      "email": "barbara.illowsky@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/introductory-statistics-2e",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "David Shapiro",
+      "email": "david.shapiro@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/principles-microeconomics-3e",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Allen Downey",
+      "email": "allen.downey@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "Green Tea Press",
+      "source_url": "https://github.com/AllenDowney",
+      "avatar_remote": null,
+      "avatar_local": "avatars/gh-allen.downey.jpg"
+    },
+    {
+      "name": "Chris Mayfield",
+      "email": "chris.mayfield@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "Green Tea Press",
+      "source_url": "https://greenteapress.com/wp/think-java-2e/",
+      "avatar_remote": null,
+      "avatar_local": null
+    },
+    {
+      "name": "Scott Chacon",
+      "email": "scott.chacon@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "Git SCM Open Book",
+      "source_url": "https://github.com/schacon",
+      "avatar_remote": null,
+      "avatar_local": "avatars/gh-scott.chacon.jpg"
+    },
+    {
+      "name": "Charles Severance",
+      "email": "charles.severance@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "source": "PY4E Open Textbook",
+      "source_url": "https://github.com/csev",
+      "avatar_remote": null,
+      "avatar_local": "avatars/gh-charles.severance.jpg"
+    },
+    {
+      "name": "sk3pp3r",
+      "email": "gh_sk3pp3r@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-sk3pp3r.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "azat-co",
+      "email": "gh_azat-co@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-azat-co.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "im-luka",
+      "email": "gh_im-luka@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-im-luka.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "tartley",
+      "email": "gh_tartley@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-tartley.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "justjavac",
+      "email": "gh_justjavac@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-justjavac.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "mathiasgrimm",
+      "email": "gh_mathiasgrimm@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-mathiasgrimm.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "devias-io",
+      "email": "gh_devias-io@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-devias-io.png",
+      "avatar_remote": null
+    },
+    {
+      "name": "cruip",
+      "email": "gh_cruip@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-cruip.png",
+      "avatar_remote": null
+    },
+    {
+      "name": "themeselection",
+      "email": "gh_themeselection@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-themeselection.png",
+      "avatar_remote": null
+    },
+    {
+      "name": "vercel",
+      "email": "gh_vercel@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-vercel.png",
+      "avatar_remote": null
+    },
+    {
+      "name": "TailAdmin",
+      "email": "gh_tailadmin@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-tailadmin.png",
+      "avatar_remote": null
+    },
+    {
+      "name": "Qualiora",
+      "email": "gh_qualiora@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-qualiora.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "justboil",
+      "email": "gh_justboil@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-justboil.png",
+      "avatar_remote": null
+    },
+    {
+      "name": "gerdm",
+      "email": "gh_gerdm@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-gerdm.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "DarLiner",
+      "email": "gh_darliner@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-darliner.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "tdpetrou",
+      "email": "gh_tdpetrou@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-tdpetrou.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "sylvaticus",
+      "email": "gh_sylvaticus@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-sylvaticus.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "PAVANINADELLA",
+      "email": "gh_pavaninadella@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-pavaninadella.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "LeCoupa",
+      "email": "gh_lecoupa@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-lecoupa.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Tikam02",
+      "email": "gh_tikam02@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-tikam02.png",
+      "avatar_remote": null
+    },
+    {
+      "name": "ruanbekker",
+      "email": "gh_ruanbekker@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-ruanbekker.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "NotHarshhaa",
+      "email": "gh_notharshhaa@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-notharshhaa.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "ssbostan",
+      "email": "gh_ssbostan@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-ssbostan.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "molyswu",
+      "email": "gh_molyswu@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-molyswu.png",
+      "avatar_remote": null
+    },
+    {
+      "name": "ManojKumarPatnaik",
+      "email": "gh_manojkumarpatnaik@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/gh-manojkumarpatnaik.png",
+      "avatar_remote": null
+    },
+    {
+      "name": "Glenn Raya",
+      "email": "ytdoc_ucckxnahtnrlmye-h6quiqra@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucckxnahtnrlmye-h6quiqra.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Web Tech Knowledge",
+      "email": "ytdoc_ucenydojo4nu2sbhz1smsbxw@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucenydojo4nu2sbhz1smsbxw.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "𝗦𝘁𝗮𝗿𝗖𝗼𝗱𝗲 𝗞𝗵",
+      "email": "ytdoc_ucdx2cu2-csmjstds34sdrfq@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucdx2cu2-csmjstds34sdrfq.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Nguyễn Minh Diện",
+      "email": "ytdoc_ucll3gzfo9ivsw9d4hwkvh8a@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucll3gzfo9ivsw9d4hwkvh8a.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "The Codeholic",
+      "email": "ytdoc_uc-umecp-kf0z4e6kbxcpv1w@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uc-umecp-kf0z4e6kbxcpv1w.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Robot Balok",
+      "email": "ytdoc_uc8fqyivt9w95-loy7qpk9cw@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uc8fqyivt9w95-loy7qpk9cw.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Ajeet Singh Baddan",
+      "email": "ytdoc_uctk6cqdnr-giro-hpbmwcxq@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uctk6cqdnr-giro-hpbmwcxq.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Lập Trình Vlog",
+      "email": "ytdoc_ucagrcjnyhvbzuljgu84xqyg@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucagrcjnyhvbzuljgu84xqyg.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Code Learn Factory",
+      "email": "ytdoc_uc-istxqqxhdd1jzrkzpzu0a@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uc-istxqqxhdd1jzrkzpzu0a.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "CES GLOBAL",
+      "email": "ytdoc_ucsp289bvnicnr0xeywnhjqw@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucsp289bvnicnr0xeywnhjqw.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Học Lập Trình Kèm 1-1",
+      "email": "ytdoc_ucepq2n5udorib3iwouym3ra@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucepq2n5udorib3iwouym3ra.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Xin chào, Tôi là Minh.",
+      "email": "ytdoc_uczikhddjusaxsbvdpu2kbmq@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uczikhddjusaxsbvdpu2kbmq.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Review Repo",
+      "email": "ytdoc_ucygn9qvuqo1lnfbvvv6otva@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucygn9qvuqo1lnfbvvv6otva.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Phạm Huy Hoàng",
+      "email": "ytdoc_ucdv9tn79v3ecsdpc1ajvkaw@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucdv9tn79v3ecsdpc1ajvkaw.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "AI-Library360",
+      "email": "ytdoc_uci750epovfb65g7frlncuuw@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uci750epovfb65g7frlncuuw.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "THANH IT",
+      "email": "ytdoc_uc9l5-ymfz8jfbeqtuic8-3a@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uc9l5-ymfz8jfbeqtuic8-3a.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Data Mastery",
+      "email": "ytdoc_uc2ugyr4o3gcvyt23wgkagra@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uc2ugyr4o3gcvyt23wgkagra.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "CodeFresherVN",
+      "email": "ytdoc_uc69ihweuqu3qfucvhmt4d3g@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uc69ihweuqu3qfucvhmt4d3g.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Elektor TV",
+      "email": "ytdoc_uchtg0ek8ofg-tn-vttd3stw@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uchtg0ek8ofg-tn-vttd3stw.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Hyperautomation Labs",
+      "email": "ytdoc_uciax-xbei0p6y8c8vwzgmgq@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-uciax-xbei0p6y8c8vwzgmgq.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "The Next New Thing",
+      "email": "ytdoc_ucnzektrsm5ojz-mk4jkpmoq@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucnzektrsm5ojz-mk4jkpmoq.jpg",
+      "avatar_remote": null
+    },
+    {
+      "name": "Lập trình FullStack",
+      "email": "ytdoc_ucnz2rssow4jdyilb8aobqha@lms.edu.vn",
+      "password": "12345678910tam",
+      "role": "teacher",
+      "avatar_local": "avatars/ytdoc-ucnz2rssow4jdyilb8aobqha.jpg",
+      "avatar_remote": null
+    }
+  ]
+}

@@ -20,13 +20,12 @@
                         $teacherName = $quizTeacher?->name ?? 'Ban Giảng Huấn';
                     @endphp
                     <div class="inline-flex items-center gap-1.5 text-neutral-200">
-                        @if($quizTeacher && $quizTeacher->avatar_url)
-                            <img src="{{ $quizTeacher->avatar_url }}" alt="{{ $teacherName }}" class="w-4 h-4 rounded-full object-cover ring-1 ring-pink-500/40">
-                        @else
-                            <span class="w-4 h-4 rounded-full bg-pink-600/30 text-pink-300 text-[9px] font-bold inline-flex items-center justify-center ring-1 ring-pink-500/40">
-                                {{ strtoupper(mb_substr($teacherName, 0, 1, 'UTF-8')) }}
-                            </span>
-                        @endif
+                        <x-user-avatar :user="$quizTeacher"
+                                       :name="$teacherName"
+                                       size="w-5 h-5"
+                                       textSize="text-[9px]"
+                                       fallbackClass="bg-pink-600/30 text-pink-300"
+                                       :imgClass="($quizTeacher && $quizTeacher->hasActiveGlowFrame()) ? '' : 'ring-1 ring-pink-500/40'" />
                         <span>Giảng viên: <strong class="text-white">{{ $teacherName }}</strong></span>
                     </div>
                     <span>&bull;</span>

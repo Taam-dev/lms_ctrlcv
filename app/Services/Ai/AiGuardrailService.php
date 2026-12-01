@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use App\Models\Challenge;
 use App\Models\Course;
 use App\Models\Document;
 use Illuminate\Support\Str;
@@ -127,31 +128,40 @@ class AiGuardrailService
             'vi tien', 'ví tiền', 'nap tien', 'nạp tiền', 'vietqr', 'chuyen khoan', 'chuyển khoản',
             'so du', 'số dư', 'giao dich', 'giao dịch', 'thanh toan', 'thanh toán', 'wallet',
 
-            // Tài khoản, Hồ sơ, Thông báo, Báo cáo, Admin, Hướng dẫn học
+            // Hồ sơ cá nhân, Viền Avatar Glow, Đổi Email, Thông báo, Báo cáo, Admin, Hướng dẫn học
             'tai khoan', 'tài khoản', 'tao tai khoan', 'tạo tài khoản', 'mat khau', 'mật khẩu',
-            'quen mat khau', 'quên mật khẩu', 'dang nhap', 'đăng nhập', 'google',
+            'quen mat khau', 'quên mật khẩu', 'dang nhap', 'đăng nhập', 'google', 'doi email', 'đổi email',
             'hoc bai', 'học bài', 'xem bai', 'xem bài', 'hoan thanh bai', 'hoàn thành bài',
             'profile', 'ho so', 'hồ sơ', 'thong bao', 'thông báo', 'bao cao', 'báo cáo',
+            'vien avatar', 'viền avatar', 'khung vien', 'khung viền', 'avatar frame',
+            'phat sang', 'phát sáng', 'mo khoa vien', 'mở khóa viền', 'doi mau vien', 'đổi màu viền',
             'vi pham', 'vi phạm', 'admin', 'quan tri', 'quản trị', 'chung chi', 'chứng chỉ',
+            'phan trang', 'phân trang', 'tim tac gia', 'tìm tác giả', 'loc gia', 'lọc giá', 'co phi', 'có phí',
             'ctrl c+v', 'ctrlcv', 'lms', 'he thong', 'hệ thống', 'trang web', 'website',
             'tinh nang', 'tính năng', 'chuc nang', 'chức năng', 'lien he', 'liên hệ', 'hotline',
+
+            // Code Challenge (HackerRank) & Chấm bài tự động
+            'challenge', 'challenges', 'thu thach', 'thử thách', 'hackerrank', 'thuat toan', 'thuật toán',
+            'cham code', 'chấm code', 'test case', 'testcase', 'chay thu', 'chạy thử',
+            'nop bai', 'nộp bài', 'luot pass', 'lượt pass', 'sample input', 'sample output',
+            'tao challenge', 'tạo challenge', 'quan ly challenge', 'quản lý challenge',
 
             // Minigame Gold Quest
             'minigame', 'mini game', 'gold quest', 'blooket', 'cuop vang', 'cướp vàng',
             'mo ruong', 'mở rương', 'ruong vang', 'rương vàng', 'swap', 'doi vang', 'đổi vàng',
             'ma pin', 'mã pin', 'dau truong', 'đấu trường', 'phong choi', 'phòng chơi',
-            'host room', 'blook', 'linh vat', 'linh vật', 'bang xep hang', 'bảng xếp hạng',
+            'host room', 'bang xep hang', 'bảng xếp hạng',
             'leaderboard', 'podium', 'buc vinh quang', 'bục vinh quang', 'game hoc tap', 'game học tập',
 
             // Kho tài liệu & Học liệu đính kèm
             'kho tai lieu', 'kho tài liệu', 'tai lieu', 'tài liệu', 'tai lieu hoc tap', 'tài liệu học tập',
             'slide', 'ebook', 'pdf', 'download tai lieu', 'tải tài liệu', 'tai file', 'tải file',
             'tai xuong', 'tải xuống', 'de thi', 'đề thi', 'de cuong', 'đề cương',
-            'on tap', 'ôn tập', 'do an mau', 'đồ án mẫu', 'openstax', 'goalkicker', 'voer',
+            'on tap', 'ôn tập', 'do an mau', 'đồ án mẫu',
 
-            // Random Picker (Đua vịt & Gắp thú)
+            // Random Picker (Đua vịt, Gắp thú, Câu cá)
             'random', 'goi ten', 'gọi tên', 'dua vit', 'đua vịt', 'duck race',
-            'gap thu', 'gắp thú', 'claw', 'vong quay', 'vòng quay', 'may man', 'may mắn',
+            'gap thu', 'gắp thú', 'claw', 'cau ca', 'câu cá', 'vong quay', 'vòng quay', 'may man', 'may mắn',
             'diem danh', 'điểm danh', 'xao tron', 'xáo trộn', 'chon ngau nhien', 'chọn ngẫu nhiên',
         ];
 
@@ -163,7 +173,7 @@ class AiGuardrailService
 
         // Các từ ngắn cần kiểm tra theo ranh giới từ (word boundary) để tránh khớp nhầm (vd: "cô" vs "có", "sao" vs "tại sao")
         $wordBoundaryPatterns = [
-            '/\b(gv|admin|pdf|qr|pin|blook)\b/i',
+            '/\b(gv|admin|pdf|qr|pin|glow|challenge)\b/i',
             '/\b(lập trình|lap trinh|lộ trình|lo trinh|khóa học|khoa hoc)\b/iu',
         ];
 
@@ -197,28 +207,22 @@ class AiGuardrailService
             return false;
         }
 
-        $courseTitles = Course::where('status', 'approved')->pluck('title');
-        foreach ($courseTitles as $title) {
-            $titleAscii = Str::ascii(mb_strtolower((string) $title, 'UTF-8'));
-            if (str_contains($titleAscii, $ascii) && strlen($ascii) >= 3) {
-                return true;
-            }
-            foreach ($tokens as $token) {
-                if (preg_match('/\b'.preg_quote($token, '/').'\b/i', $titleAscii)) {
+        $titleCollections = [
+            Course::where('status', 'approved')->pluck('title'),
+            Document::pluck('title'),
+            Challenge::where('is_active', true)->pluck('title'),
+        ];
+
+        foreach ($titleCollections as $titles) {
+            foreach ($titles as $title) {
+                $titleAscii = Str::ascii(mb_strtolower((string) $title, 'UTF-8'));
+                if (str_contains($titleAscii, $ascii) && strlen($ascii) >= 3) {
                     return true;
                 }
-            }
-        }
-
-        $docTitles = Document::pluck('title');
-        foreach ($docTitles as $title) {
-            $titleAscii = Str::ascii(mb_strtolower((string) $title, 'UTF-8'));
-            if (str_contains($titleAscii, $ascii) && strlen($ascii) >= 3) {
-                return true;
-            }
-            foreach ($tokens as $token) {
-                if (preg_match('/\b'.preg_quote($token, '/').'\b/i', $titleAscii)) {
-                    return true;
+                foreach ($tokens as $token) {
+                    if (preg_match('/\b'.preg_quote($token, '/').'\b/i', $titleAscii)) {
+                        return true;
+                    }
                 }
             }
         }

@@ -26,6 +26,7 @@
                     <a href="{{ route('minigame.index') }}" class="{{ $navLink(request()->routeIs('minigame.*')) }}">Minigame</a>
                     <a href="{{ route('documents.index') }}" class="{{ $navLink(request()->routeIs('documents.*')) }}">Kho tài liệu</a>
                     <a href="{{ route('random.index') }}" class="{{ $navLink(request()->routeIs('random.*')) }}">Random</a>
+                    <a href="{{ route('challenges.index') }}" class="{{ $navLink(request()->routeIs('challenges.*')) }}">Challenge</a>
                 </div>
             </div>
 
@@ -38,13 +39,7 @@
                     <x-dropdown align="right" width="64">
                         <x-slot name="trigger">
                             <button class="inline-flex items-center gap-3 px-3 py-1.5 border border-white/15 hover:border-pink-500 text-left focus:outline-none transition duration-150">
-                                @if(Auth::user()->avatar_url)
-                                    <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover shrink-0" />
-                                @else
-                                    <div class="w-8 h-8 rounded-full bg-pink-600 text-white flex items-center justify-center font-black text-xs shrink-0">
-                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                    </div>
-                                @endif
+                                <x-user-avatar :user="Auth::user()" size="w-8 h-8" textSize="text-xs" />
                                 <div class="leading-tight">
                                     <div class="font-bold text-white text-xs">{{ Auth::user()->name }}</div>
                                     <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-500">
@@ -147,6 +142,9 @@
         <a href="{{ route('random.index') }}" class="block px-3 py-2.5 text-sm font-bold border-l-2 {{ request()->routeIs('random.*') ? 'text-white border-pink-500 bg-white/5' : 'text-neutral-400 border-transparent hover:text-white' }}">
             Random
         </a>
+        <a href="{{ route('challenges.index') }}" class="block px-3 py-2.5 text-sm font-bold border-l-2 {{ request()->routeIs('challenges.*') ? 'text-white border-pink-500 bg-white/5' : 'text-neutral-400 border-transparent hover:text-white' }}">
+            Challenge
+        </a>
 
         @auth
             <a href="{{ route('student.quizzes.index') }}" class="block px-3 py-2.5 text-sm font-bold border-l-2 {{ request()->routeIs('student.quizzes.*') ? 'text-white border-pink-500 bg-white/5' : 'text-neutral-400 border-transparent' }}">
@@ -155,13 +153,7 @@
 
             <div class="pt-3 mt-2 border-t border-white/10">
                 <div class="px-3 flex items-center gap-3">
-                    @if(Auth::user()->avatar_url)
-                        <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-10 h-10 rounded-full object-cover shrink-0" />
-                    @else
-                        <div class="w-10 h-10 rounded-full bg-pink-600 text-white flex items-center justify-center font-black text-base shrink-0">
-                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                        </div>
-                    @endif
+                    <x-user-avatar :user="Auth::user()" size="w-10 h-10" textSize="text-base" />
                     <div>
                         <div class="font-bold text-white leading-tight">{{ Auth::user()->name }}</div>
                         <div class="text-xs text-neutral-500">{{ Auth::user()->email }} ({{ Auth::user()->role }})</div>

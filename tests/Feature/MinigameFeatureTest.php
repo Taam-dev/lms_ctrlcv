@@ -57,6 +57,7 @@ class MinigameFeatureTest extends TestCase
         $response->assertSee('Minigame');
         $response->assertSee('Mã PIN Phòng');
         $response->assertSee('Tham Gia Trận Đấu');
+        $response->assertDontSee('Chọn ảnh đại diện:');
     }
 
     public function test_header_navigation_contains_minigame_link(): void
@@ -673,5 +674,20 @@ class MinigameFeatureTest extends TestCase
 
         $response->assertForbidden();
         $this->assertDatabaseHas('minigame_rooms', ['id' => $room->id]);
+    }
+
+    public function test_host_minigame_modal_includes_quiz_search_input(): void
+    {
+        MinigameQuiz::create([
+            'user_id' => $this->teacher->id,
+            'title' => 'Bo Cau Hoi Minigame De Tim Kiem',
+            'is_public' => true,
+        ]);
+
+        $response = $this->actingAs($this->teacher)->get(route('minigame.index'));
+
+        $response->assertOk();
+        $response->assertSee('id="modal_quiz_search"', false);
+        $response->assertSee('Bo Cau Hoi Minigame De Tim Kiem');
     }
 }

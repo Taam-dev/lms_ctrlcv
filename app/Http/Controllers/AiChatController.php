@@ -89,6 +89,14 @@ class AiChatController extends Controller
                         fn (array $d) => ($d['match_score'] ?? 0) > 0
                     ))
                     : []);
+            $relevantChallenges = $this->contextService->isChallengeOrAvatarFrameInquiry($userMessage)
+                ? $this->contextService->findRelevantChallenges($userMessage, 5)
+                : (empty($relevantCourses)
+                    ? array_values(array_filter(
+                        $this->contextService->findRelevantChallenges($userMessage, 4),
+                        fn (array $ch) => ($ch['match_score'] ?? 0) >= 14
+                    ))
+                    : []);
             $catalogSummary = $this->contextService->getCatalogSummary();
             $userProgress = $this->contextService->getUserLearningProgress($user);
 
@@ -103,7 +111,8 @@ class AiChatController extends Controller
                 $relevantCourses,
                 $catalogSummary,
                 $userProgress,
-                $relevantDocuments
+                $relevantDocuments,
+                $relevantChallenges
             );
 
             $messages = [
@@ -154,6 +163,13 @@ class AiChatController extends Controller
                         $fallback = $this->fallbackService->generateResponse($userMessage, $user, [], $catalogSummary, $userProgress);
                         $content = $fallback['message'];
                     }
+                }
+
+                // Nếu người dùng hỏi về Challenge / Viền Avatar / Admin nhưng model trả lời nhầm câu từ chối -> dùng dữ liệu thật nội bộ
+                if (($this->contextService->isChallengeOrAvatarFrameInquiry($userMessage) || $this->contextService->isAdminGuideInquiry($userMessage))
+                    && str_contains(mb_strtolower($content), 'không thuộc phạm vi')) {
+                    $fallback = $this->fallbackService->generateResponse($userMessage, $user, $relevantCourses, $catalogSummary, $userProgress);
+                    $content = $fallback['message'];
                 }
 
                 // Nếu người dùng tâm sự chuyện buồn/chia tay nhưng model AI phản hồi máy móc cứng nhắc
@@ -247,6 +263,8 @@ class AiChatController extends Controller
     {
         $ping = $this->aiClient->ping();
         $catalog = $this->contextService->getCatalogSummary();
+        $challenges = $this->contextService->getChallengesSummary();
+        $documents = $this->contextService->getDocumentsSummary();
 
         return response()->json([
             'success' => true,
@@ -259,6 +277,9 @@ class AiChatController extends Controller
                 'total_courses' => $catalog['total_courses'],
                 'free_courses' => $catalog['free_courses_count'],
                 'paid_courses' => $catalog['paid_courses_count'],
+                'approved_quizzes' => $catalog['approved_quizzes_count'] ?? 0,
+                'total_challenges' => $challenges['total_challenges'] ?? 0,
+                'total_documents' => $documents['total_documents'] ?? 0,
             ],
         ]);
     }
@@ -721,6 +742,23 @@ class AiChatController extends Controller
                 'Lộ trình học',
                 'Khóa học miễn phí',
                 'Luyện thi trắc nghiệm',
+            ];
+        }
+
+        if ($this->contextService->isChallengeOrAvatarFrameInquiry($query)) {
+            return [
+                'Mở khóa Viền Avatar',
+                'Thử thách Challenge',
+                'Bài Challenge khó',
+                'Hồ sơ cá nhân',
+            ];
+        }
+
+        if ($this->contextService->isAdminGuideInquiry($query)) {
+            return [
+                'Thử thách Challenge',
+                'Bảng điều khiển Giảng viên',
+                'Kho tài liệu',
             ];
         }
 

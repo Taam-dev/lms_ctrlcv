@@ -27,7 +27,7 @@ class QuizController extends Controller
         $status = $request->query('status');
         $search = trim((string) $request->query('search', ''));
 
-        $query = Quiz::with(['course', 'teacher'])->withCount('questions')->latest();
+        $query = Quiz::with(['course', 'teacher'])->withCount('questions')->latest()->latest('id');
 
         $totalCount = Quiz::count();
 
@@ -49,7 +49,7 @@ class QuizController extends Controller
             });
         }
 
-        $quizzes = $query->get();
+        $quizzes = $query->paginate(20)->withQueryString();
 
         return view('admin.quizzes.index', compact('quizzes', 'status', 'totalCount', 'search'));
     }
@@ -57,11 +57,13 @@ class QuizController extends Controller
     /**
      * Form tạo bài kiểm tra mới cho Admin (Hỗ trợ Nhập thủ công, Dán JSON, hoặc Tải tệp JSON)
      */
-    public function create()
+    public function create(Request $request)
     {
-        $courses = Course::with('teacher')->latest()->get();
+        $selectedCourseId = old('course_id', $request->query('course_id'));
+        $selectedCourseId = is_numeric($selectedCourseId) ? (int) $selectedCourseId : null;
+        $coursePicker = Course::pickerData($selectedCourseId);
 
-        return view('admin.quizzes.create', compact('courses'));
+        return view('admin.quizzes.create', compact('coursePicker'));
     }
 
     /**
@@ -211,9 +213,11 @@ class QuizController extends Controller
      */
     public function edit(Quiz $quiz)
     {
-        $courses = Course::latest()->get();
+        $selectedCourseId = old('course_id', $quiz->course_id);
+        $selectedCourseId = is_numeric($selectedCourseId) ? (int) $selectedCourseId : null;
+        $coursePicker = Course::pickerData($selectedCourseId);
 
-        return view('admin.quizzes.edit', compact('quiz', 'courses'));
+        return view('admin.quizzes.edit', compact('quiz', 'coursePicker'));
     }
 
     /**

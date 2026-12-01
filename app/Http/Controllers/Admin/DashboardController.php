@@ -12,6 +12,7 @@ use App\Models\QuizAttempt;
 use App\Models\Report;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -72,7 +73,7 @@ class DashboardController extends Controller
         // Lấy danh sách Khóa học
         $coursesQuery = Course::with(['teacher', 'lessons' => function ($q) {
             $q->orderBy('order_number');
-        }])->withCount('lessons')->latest();
+        }])->withCount('lessons')->latest()->latest('id');
         if ($statusFilter && in_array($statusFilter, ['pending', 'approved', 'rejected'])) {
             $coursesQuery->where('status', $statusFilter);
         }
@@ -86,10 +87,10 @@ class DashboardController extends Controller
                     });
             });
         }
-        $courses = $coursesQuery->get();
+        $courses = $coursesQuery->paginate(15)->withQueryString();
 
         // Lấy danh sách Bài kiểm tra (Quizzes)
-        $quizzesQuery = Quiz::with(['course', 'teacher'])->withCount('questions')->latest();
+        $quizzesQuery = Quiz::with(['course', 'teacher'])->withCount('questions')->latest()->latest('id');
         if ($statusFilter && in_array($statusFilter, ['pending', 'approved', 'rejected'])) {
             $quizzesQuery->where('status', $statusFilter);
         }
@@ -106,7 +107,7 @@ class DashboardController extends Controller
                     });
             });
         }
-        $quizzes = $quizzesQuery->get();
+        $quizzes = $quizzesQuery->paginate(15)->withQueryString();
 
         // Lấy danh sách Khóa học cùng các bài giảng cho Tab Bài giảng (Accordion theo Khóa học)
         $coursesWithLessonsQuery = Course::with(['teacher', 'lessons' => function ($q) {
@@ -127,7 +128,7 @@ class DashboardController extends Controller
                     });
             });
         }
-        $coursesWithLessons = $coursesWithLessonsQuery->get();
+        $coursesWithLessons = $coursesWithLessonsQuery->paginate(15)->withQueryString();
 
         // Lấy danh sách Bài giảng (tương thích ngược nếu cần)
         $lessonsQuery = Lesson::with(['course.teacher'])->latest();
@@ -140,7 +141,7 @@ class DashboardController extends Controller
                     });
             });
         }
-        $lessons = $lessonsQuery->paginate(15);
+        $lessons = $lessonsQuery->paginate(15)->withQueryString();
 
         // Lấy danh sách Người dùng
         $usersQuery = User::latest();
@@ -165,7 +166,7 @@ class DashboardController extends Controller
                 }
             });
         }
-        $users = $usersQuery->paginate(15);
+        $users = $usersQuery->paginate(15)->withQueryString();
 
         // Lấy danh sách Báo cáo vi phạm (Tab reports)
         $reportsQuery = Report::with(['reporter', 'resolvedBy', 'reportable'])->latest();
@@ -182,7 +183,7 @@ class DashboardController extends Controller
                     });
             });
         }
-        $reports = $reportsQuery->paginate(15);
+        $reports = $reportsQuery->paginate(15)->withQueryString();
 
         // lay ket qua hoc vien lam quiz do admin tao
         $attemptsQuery = QuizAttempt::with(['student', 'quiz.course'])
@@ -242,7 +243,7 @@ class DashboardController extends Controller
             });
         }
 
-        $attempts = $attemptsQuery->paginate(15);
+        $attempts = $attemptsQuery->paginate(15)->withQueryString();
 
         return view('admin.dashboard', compact(
             'stats',
@@ -447,5 +448,38 @@ class DashboardController extends Controller
         $attempt->delete();
 
         return back()->with('success', "Đã xóa kết quả làm bài của học viên {$studentName} thành công.");
+    }
+
+    /**
+     * Tìm kiếm nhanh danh sách tác giả / giảng viên / admin cho bộ chọn trong Admin Panel.
+     */
+    public function searchUsers(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('q', ''));
+        $limit = max(5, min(50, (int) $request->query('limit', 30)));
+
+        $query = User::whereIn('role', ['teacher', 'admin']);
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search): void {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $totalMatches = (clone $query)->count();
+        $users = $query
+            ->orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
+            ->orderBy('name')
+            ->limit($limit)
+            ->get(['id', 'name', 'email', 'role', 'avatar', 'avatar_frame', 'avatar_frame_color'])
+            ->map(fn (User $user): array => $user->toPickerOption())
+            ->values();
+
+        return response()->json([
+            'items' => $users,
+            'users' => $users,
+            'total_matches' => $totalMatches,
+        ]);
     }
 }

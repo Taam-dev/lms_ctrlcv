@@ -746,4 +746,57 @@ class AdminManagementTest extends TestCase
         $response->assertSee('Thêm 1 câu');
         $response->assertSee('Tạo bằng AI');
     }
+
+    /**
+     * Admin panel & giảng viên phân trang khóa học và quiz để không tải quá nhiều bản ghi cùng lúc
+     */
+    public function test_admin_courses_and_quizzes_are_paginated_for_performance(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $teacher = User::factory()->create(['role' => 'teacher']);
+
+        for ($i = 1; $i <= 25; $i++) {
+            Course::create([
+                'teacher_id' => $teacher->id,
+                'title' => sprintf('Khoa hoc phan trang %02d', $i),
+                'status' => 'approved',
+            ]);
+            Quiz::create([
+                'teacher_id' => $teacher->id,
+                'title' => sprintf('Quiz phan trang %02d', $i),
+                'status' => 'approved',
+            ]);
+        }
+
+        // Trang Quản lý Khóa học / Bài học tải 20 mục/trang
+        $coursesRes = $this->actingAs($admin)->get(route('admin.courses.index'));
+        $coursesRes->assertOk()
+            ->assertSee('Khoa hoc phan trang 25')
+            ->assertDontSee('Khoa hoc phan trang 01')
+            ->assertSee('page=2');
+
+        $this->actingAs($admin)->get(route('admin.courses.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Khoa hoc phan trang 01');
+
+        // Dashboard tab courses tải 15 mục/trang và giữ ?tab=courses khi qua trang 2
+        $dashCourses = $this->actingAs($admin)->get(route('admin.dashboard', ['tab' => 'courses']));
+        $dashCourses->assertOk()
+            ->assertSee('Khoa hoc phan trang 25')
+            ->assertDontSee('Khoa hoc phan trang 01')
+            ->assertSee('tab=courses');
+
+        // Trang Quản lý Quizzes tải 20 mục/trang
+        $quizzesRes = $this->actingAs($admin)->get(route('admin.quizzes.index'));
+        $quizzesRes->assertOk()
+            ->assertSee('Quiz phan trang 25')
+            ->assertDontSee('Quiz phan trang 01')
+            ->assertSee('page=2');
+
+        // Dashboard giảng viên phân trang khóa học (15 mục/trang)
+        $teacherDash = $this->actingAs($teacher)->get(route('instructor.dashboard', ['tab' => 'courses']));
+        $teacherDash->assertOk()
+            ->assertSee('Khoa hoc phan trang 25')
+            ->assertDontSee('Khoa hoc phan trang 01');
+    }
 }

@@ -65,6 +65,15 @@
                 asset('images/claw/plush-2.jpg'),
                 asset('images/claw/plush-3.jpg'),
             ],
+            'fishImages' => [
+                ['url' => asset('images/fishing/fish-1-catfish.png'), 'facing' => 1],
+                ['url' => asset('images/fishing/fish-2-purple.png'), 'facing' => -1],
+                ['url' => asset('images/fishing/fish-3-yellow.png'), 'facing' => -1],
+                ['url' => asset('images/fishing/fish-4-pink.png'), 'facing' => -1],
+                ['url' => asset('images/fishing/fish-5-green.png'), 'facing' => -1],
+                ['url' => asset('images/fishing/fish-6-blue.png'), 'facing' => -1],
+                ['url' => asset('images/fishing/fish-7-shark.png'), 'facing' => -1],
+            ],
          ]))"
          x-init="initApp()"
          @keydown.window="handleWindowKeydown($event)"
@@ -78,12 +87,20 @@
             <div class="flex items-center justify-between gap-4 pb-2 border-b border-white/10">
                 <div class="flex items-center gap-3.5">
                     <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-600 via-rose-500 to-amber-400 p-0.5 shadow-lg shadow-pink-600/30 flex items-center justify-center">
-                        <div class="w-full h-full bg-[#101017] rounded-[14px] flex items-center justify-center text-2xl">
-                            <span x-show="activeGameId === 'duck-race'">🦆</span>
+                        <div class="w-full h-full bg-[#101017] rounded-[14px] flex items-center justify-center overflow-hidden">
+                            <img x-show="activeGameId === 'duck-race'"
+                                 src="{{ asset('images/random/duck-icon.jpg') }}"
+                                 alt="Đua Vịt"
+                                 class="w-full h-full object-cover rounded-[14px]">
                             <img x-show="activeGameId === 'claw-machine'"
                                  src="{{ asset('images/claw/plush-1.jpg') }}"
                                  alt="Gắp Thú"
                                  class="w-full h-full object-cover rounded-[14px]"
+                                 style="display: none;">
+                            <img x-show="activeGameId === 'fishing'"
+                                 src="{{ asset('images/fishing/fish-1-catfish.png') }}"
+                                 alt="Câu Cá"
+                                 class="w-full h-full object-contain p-1 rounded-[14px] bg-[#07182b]"
                                  style="display: none;">
                         </div>
                     </div>
@@ -113,8 +130,10 @@
                                 ? 'border-pink-500 bg-gradient-to-br from-pink-950/40 via-[#181824] to-[#12121c] shadow-lg shadow-pink-600/20'
                                 : 'border-white/10 bg-[#14141b]/70 hover:border-white/25 hover:bg-[#181824]'"
                             class="p-3 sm:px-4 rounded-2xl border-2 transition cursor-pointer flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0">
-                            🦆
+                        <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 overflow-hidden shrink-0">
+                            <img src="{{ asset('images/random/duck-icon.jpg') }}"
+                                 alt="Đua Vịt"
+                                 class="w-full h-full object-cover">
                         </div>
                         <h3 class="text-xs sm:text-sm font-black text-white">Đua Vịt</h3>
                     </button>
@@ -132,6 +151,21 @@
                                  class="w-full h-full object-cover">
                         </div>
                         <h3 class="text-xs sm:text-sm font-black text-white">Gắp Thú</h3>
+                    </button>
+
+                    <!-- Game 3: Câu Cá -->
+                    <button type="button"
+                            @click="switchGame('fishing')"
+                            :class="activeGameId === 'fishing'
+                                ? 'border-pink-500 bg-gradient-to-br from-pink-950/40 via-[#181824] to-[#12121c] shadow-lg shadow-pink-600/20'
+                                : 'border-white/10 bg-[#14141b]/70 hover:border-white/25 hover:bg-[#181824]'"
+                            class="p-3 sm:px-4 rounded-2xl border-2 transition cursor-pointer flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl border border-cyan-400/40 overflow-hidden shrink-0 flex items-center justify-center p-1 bg-[#07182b]">
+                            <img src="{{ asset('images/fishing/fish-1-catfish.png') }}"
+                                 alt="Câu Cá"
+                                 class="w-full h-full object-contain">
+                        </div>
+                        <h3 class="text-xs sm:text-sm font-black text-white">Câu Cá</h3>
                     </button>
                 </div>
             </div>
@@ -154,11 +188,11 @@
                             <!-- Left: Title & Student Count -->
                             <div class="flex items-center gap-2.5">
                                 <span class="text-xs font-black uppercase tracking-wider text-white"
-                                      x-text="activeGameId === 'claw-machine' ? 'Máy Gắp Thú Bông' : 'Trường Đua Sông Vịt'">
+                                      x-text="activeGameId === 'claw-machine' ? 'Máy Gắp Thú Bông' : (activeGameId === 'fishing' ? 'Câu Cá Đại Dương' : 'Trường Đua Sông Vịt')">
                                     Trường Đua Sông Vịt
                                 </span>
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-600/30 text-pink-300 border border-pink-500/40"
-                                      x-text="activeStudents.length + (activeGameId === 'claw-machine' ? ' Thú Bông' : ' Chú Vịt')">
+                                      x-text="activeStudents.length + (activeGameId === 'claw-machine' ? ' Thú Bông' : (activeGameId === 'fishing' ? ' Con Cá' : ' Chú Vịt'))">
                                 </span>
                             </div>
 
@@ -196,9 +230,15 @@
                                 </button>
                             </div>
 
-                            <!-- Right: Live Countdown Clock (Duck Race) OR Phase Badge (Claw Machine) -->
+                            <!-- Right: Live Countdown Clock (Duck Race & Fishing) -->
                             <div class="flex items-center gap-2">
-                                <template x-if="activeGameId === 'duck-race'">
+                                <template x-if="activeGameId === 'fishing' && fishingDepth > 0">
+                                    <div class="px-3 py-1.5 rounded-xl bg-cyan-950/70 border border-cyan-500/30 flex items-center gap-1.5">
+                                        <span class="text-[11px] font-bold text-cyan-300">Độ sâu:</span>
+                                        <span class="font-mono text-xs sm:text-sm font-black text-cyan-200" x-text="Math.round(fishingDepth) + 'm'">0m</span>
+                                    </div>
+                                </template>
+                                <template x-if="activeGameId === 'duck-race' || (activeGameId === 'fishing' && !['casting', 'sinking', 'biting', 'done'].includes(fishingPhase))">
                                     <div class="px-3.5 py-1.5 rounded-xl bg-black/60 border border-white/10 flex items-center gap-2">
                                         <svg class="w-4 h-4 text-amber-400 animate-spin" style="animation-duration: 4s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -383,6 +423,68 @@
                                     </div>
                                 </div>
                             </template>
+
+                            <!-- Fishing Game Bottom Controls -->
+                            <template x-if="activeGameId === 'fishing'">
+                                <div class="w-full flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2.5 flex-wrap">
+                                        <!-- Hold-to-Charge & Release-to-Cast Button -->
+                                        <template x-if="fishingPhase === 'idle' || fishingPhase === 'charging'">
+                                            <button type="button"
+                                                    @mousedown.prevent="startFishingCharge()"
+                                                    @mouseup.prevent="releaseFishingCast()"
+                                                    @mouseleave="fishingPhase === 'charging' && releaseFishingCast()"
+                                                    @touchstart.prevent="startFishingCharge()"
+                                                    @touchend.prevent="releaseFishingCast()"
+                                                    :disabled="activeStudents.length === 0"
+                                                    :class="activeStudents.length === 0
+                                                        ? 'opacity-40 cursor-not-allowed bg-neutral-800 text-neutral-500'
+                                                        : (fishingPhase === 'charging'
+                                                            ? 'bg-sky-950 border border-sky-400 text-white shadow-lg shadow-sky-500/40 scale-105 cursor-pointer'
+                                                            : 'bg-sky-500 hover:bg-sky-400 text-white shadow-lg shadow-sky-500/30 hover:scale-105 active:scale-95 cursor-pointer')"
+                                                    class="relative overflow-hidden px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider transition flex items-center gap-2 select-none">
+                                                <span x-show="fishingPhase === 'charging'"
+                                                      class="absolute inset-y-0 left-0 bg-sky-400/90 transition-none"
+                                                      :style="'width: ' + Math.round(fishingPower * 100) + '%'"></span>
+                                                <span class="relative z-10 flex items-center gap-2">
+                                                    <span>🎣</span>
+                                                    <span x-text="fishingPhase === 'charging' ? ('Đang kéo lực: ' + Math.round(fishingPower * 100) + '% — Thả để ném!') : 'Giữ để kéo lực ném (Hold / Space)'"></span>
+                                                </span>
+                                            </button>
+                                        </template>
+
+                                        <template x-if="fishingPhase !== 'idle' && fishingPhase !== 'charging'">
+                                            <div class="px-4 py-2.5 rounded-xl bg-cyan-950/60 border border-cyan-500/30 text-xs font-black text-cyan-200 flex items-center gap-2">
+                                                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                                                <span x-text="fishingPhase === 'casting' ? 'Đang tung dây câu...' : (fishingPhase === 'sinking' ? 'Mồi đang chìm sâu (' + Math.round(fishingDepth) + 'm)...' : '🎣 Cá đã cắn câu!')"></span>
+                                            </div>
+                                        </template>
+
+                                        <!-- Reset Button -->
+                                        <button type="button"
+                                                @click="restartRace()"
+                                                x-show="fishingPhase !== 'idle' && fishingPhase !== 'charging'"
+                                                class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white border border-white/10 transition flex items-center gap-1.5 cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                            </svg>
+                                            <span>Câu lại</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="flex items-center gap-3 text-xs text-neutral-400">
+                                        <div class="hidden sm:flex items-center gap-1.5"
+                                             x-show="fishingPhase === 'idle' || fishingPhase === 'charging'">
+                                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                            <span>Thời gian chìm: <strong class="text-white" x-text="raceDuration + ' giây'"></strong></span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                                            <span>Tham gia: <strong class="text-pink-400" x-text="activeStudents.length"></strong></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
                         </div>
 
                     </div>
@@ -457,14 +559,15 @@
                         <div class="flex items-center justify-between border-b border-white/10 pb-3">
                             <h3 class="text-xs font-black uppercase tracking-wider text-white flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-pink-500"></span>
-                                <span x-text="activeGameId === 'duck-race' ? 'Cấu hình thời gian & Luật' : 'Luật chơi Gắp Thú'">Cấu hình thời gian & Luật</span>
+                                <span x-text="activeGameId === 'duck-race' ? 'Cấu hình thời gian & Luật' : (activeGameId === 'fishing' ? 'Cấu hình Câu Cá & Luật' : 'Luật chơi Gắp Thú')">Cấu hình thời gian & Luật</span>
                             </h3>
-                            <span x-show="activeGameId === 'duck-race'" class="text-[11px] font-bold text-amber-400" x-text="raceDuration + ' giây'"></span>
+                            <span x-show="activeGameId === 'duck-race' || activeGameId === 'fishing'" class="text-[11px] font-bold text-amber-400" x-text="raceDuration + ' giây'"></span>
                         </div>
 
-                        <!-- Duration Selector (Slider + Quick Buttons - Duck Race only) -->
-                        <div class="space-y-2" x-show="activeGameId === 'duck-race'">
-                            <label class="block text-xs font-bold text-neutral-300">
+                        <!-- Duration Selector (Slider + Quick Buttons - Duck Race & Fishing) -->
+                        <div class="space-y-2" x-show="activeGameId === 'duck-race' || activeGameId === 'fishing'">
+                            <label class="block text-xs font-bold text-neutral-300"
+                                   x-text="activeGameId === 'fishing' ? 'Thời gian mồi chìm (giây):' : 'Thời gian cuộc đua (giây):'">
                                 Thời gian cuộc đua (giây):
                             </label>
                             
@@ -493,7 +596,7 @@
                         </div>
 
                         <!-- Auto Exclude Option -->
-                        <div class="space-y-2.5" :class="activeGameId === 'duck-race' ? 'pt-2 border-t border-white/5' : ''">
+                        <div class="space-y-2.5" :class="(activeGameId === 'duck-race' || activeGameId === 'fishing') ? 'pt-2 border-t border-white/5' : ''">
                             <label class="flex items-start gap-2.5 cursor-pointer group">
                                 <input type="checkbox"
                                        x-model="autoExcludeWinner"
@@ -536,14 +639,22 @@
 
                         <!-- Database Course Selector (If teacher has courses) -->
                         <template x-if="teacherCourses && teacherCourses.length > 0">
-                            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-                                <label class="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider">
-                                    🏫 Tải từ lớp học của bạn:
-                                </label>
+                            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider">
+                                        🏫 Tải từ lớp học của bạn:
+                                    </label>
+                                    <span class="text-[10px] text-neutral-400 font-semibold"
+                                          x-text="filteredTeacherCourses().length + ' / ' + teacherCourses.length"></span>
+                                </div>
+                                <input type="text"
+                                       x-model="courseSearchQuery"
+                                       placeholder="Tìm tên khóa học..."
+                                       class="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-white/15 text-xs text-white placeholder-neutral-500 focus:border-pink-500 focus:outline-none">
                                 <select @change="loadFromCourse($event.target.value)"
                                         class="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-white/15 text-xs font-semibold text-white focus:border-pink-500 cursor-pointer">
                                     <option value="">-- Chọn khóa học để lấy danh sách --</option>
-                                    <template x-for="course in teacherCourses" :key="course.id">
+                                    <template x-for="course in filteredTeacherCourses()" :key="course.id">
                                         <option :value="course.id" x-text="course.title + ' (' + course.students.length + ' bạn)'"></option>
                                     </template>
                                 </select>
@@ -652,10 +763,14 @@
                         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-rose-600 p-1 mx-auto shadow-2xl shadow-pink-500/40 animate-pulse">
                             <div class="w-full h-full rounded-full bg-[#101018] flex items-center justify-center text-5xl sm:text-6xl overflow-hidden">
                                 <template x-if="currentWinner && currentWinner.imageUrl">
-                                    <img :src="currentWinner.imageUrl" :alt="currentWinner.name" class="w-full h-full object-cover">
+                                    <img :src="currentWinner.imageUrl"
+                                         :alt="currentWinner.name"
+                                         :class="activeGameId === 'fishing' ? 'w-full h-full object-contain p-2 bg-[#07182b]' : 'w-full h-full object-cover'">
                                 </template>
                                 <template x-if="!currentWinner || !currentWinner.imageUrl">
-                                    <span>🦆</span>
+                                    <img src="{{ asset('images/random/duck-icon.jpg') }}"
+                                         alt="Đua Vịt"
+                                         class="w-full h-full object-cover">
                                 </template>
                             </div>
                         </div>
@@ -666,7 +781,7 @@
 
                     <div class="space-y-1">
                         <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-pink-600/30 text-pink-300 border border-pink-500/50"
-                              x-text="activeGameId === 'claw-machine' ? '🎉 GẮP TRÚNG THÚ BÔNG! 🎉' : '🎉 CHIẾN THẮNG CUỘC ĐUA! 🎉'">
+                              x-text="activeGameId === 'fishing' ? '🎣 ĐÃ CÂU TRÚNG CÁ LỚN! 🎣' : (activeGameId === 'claw-machine' ? '🎉 GẮP TRÚNG THÚ BÔNG! 🎉' : '🎉 CHIẾN THẮNG CUỘC ĐUA! 🎉')">
                         </span>
                         <h2 class="text-xs sm:text-sm font-bold text-neutral-400 mt-2">
                             Chúc mừng bạn học sinh may mắn:
@@ -1014,6 +1129,101 @@
                 osc.start(now);
                 osc.stop(now + 0.6);
             }
+
+            // Fishing rod cast whoosh
+            playCastWhoosh() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(240, now);
+                osc.frequency.exponentialRampToValueAtTime(760, now + 0.14);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.34);
+
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(0.18, now + 0.10);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            }
+
+            // Water splash bubble sound when lure hits surface
+            playSplash() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const bufferSize = this.ctx.sampleRate * 0.25;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.06));
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(700, now);
+                filter.frequency.exponentialRampToValueAtTime(260, now + 0.24);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.24, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+
+                // Bloop undertone
+                const osc = this.ctx.createOscillator();
+                const oscGain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(280, now);
+                osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
+                oscGain.gain.setValueAtTime(0.15, now);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.connect(oscGain);
+                oscGain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            }
+
+            // Exciting bite chime when caught fish strikes the hook
+            playFishBite() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                [520, 780, 1040].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const t = now + idx * 0.07;
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, t);
+
+                    gain.gain.setValueAtTime(0.2, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.22);
+                });
+            }
         }
 
         /**
@@ -1109,6 +1319,10 @@
                 this.ctx.scale(dpr, dpr);
             }
 
+            setDuration(seconds) {
+                this.duration = Math.max(3, Number(seconds) || 15);
+            }
+
             init(students, config = {}) {
                 this.resizeCanvas();
                 this.students = students.filter(s => s.active && !s.excluded);
@@ -1136,23 +1350,35 @@
 
                 this.ducks = this.students.map((st, i) => {
                     const isWinner = (st.id === this.winner.id);
+                    const baseVel = 1.0 / this.duration;
+                    const initSpeed = 0.90 + Math.random() * 0.20;
+                    const goalProgress = isWinner
+                        ? 1.0
+                        : Math.max(0.87, 0.96 - ((st.id % 5) * 0.015) - Math.random() * 0.02);
+
                     return {
                         id: st.id,
                         name: st.name,
                         isWinner: isWinner,
                         hat: st.hat || hatTypes[i % hatTypes.length],
-                        x: 40 + (i % 3) * 6, // Starting line offset
+                        x: 60, // Aligned with track startX for smooth launch
                         y: riverTop + laneHeight * (i + 0.5),
                         laneY: riverTop + laneHeight * (i + 0.5),
                         baseY: riverTop + laneHeight * (i + 0.5),
                         bobOffset: Math.random() * Math.PI * 2,
+                        phaseSeed: Math.random() * Math.PI * 2,
+                        waveFreq: 1.8 + Math.random() * 1.0,
                         progress: 0,
-                        speed: 1.0,
-                        surgeTimer: Math.random() * 2 + 1,
+                        goalProgress: goalProgress,
+                        currentSpeed: initSpeed,
+                        targetSpeed: initSpeed,
+                        velocity: baseVel * initSpeed,
+                        surgeTimer: Math.random() * 1.4 + 0.6,
                         isSurging: false,
                         wingAngle: 0,
                     };
                 });
+                this.lastUiUpdateTime = 0;
 
                 // Init background water bubbles
                 this.bubbles = [];
@@ -1173,9 +1399,15 @@
                 this.isRunning = true;
                 this.isPaused = false;
                 this.lastTime = performance.now();
+                this.lastUiUpdateTime = 0;
                 if (this.sound) this.sound.startBgm();
 
                 this.loop(this.lastTime);
+            }
+
+            resume() {
+                this.isPaused = false;
+                this.lastTime = performance.now();
             }
 
             restart() {
@@ -1189,13 +1421,17 @@
                     cancelAnimationFrame(this.animId);
                     this.animId = null;
                 }
+                if (this.finishTimeout) {
+                    clearTimeout(this.finishTimeout);
+                    this.finishTimeout = null;
+                }
                 if (this.sound) this.sound.stopBgm();
             }
 
             loop(timestamp) {
                 if (!this.isRunning) return;
 
-                const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
+                const dt = Math.min(Math.max((timestamp - this.lastTime) / 1000, 0), 0.05);
                 this.lastTime = timestamp;
 
                 if (!this.isPaused) {
@@ -1224,72 +1460,115 @@
 
                 const startX = 60;
                 const finishX = this.width * 0.88;
-                const trackLength = finishX - startX;
+                const trackLength = Math.max(100, finishX - startX);
                 const normTime = Math.min(this.elapsed / this.duration, 1.0);
+                const baseRate = 1.0 / this.duration;
 
-                // Update duck positions with physical drama
+                if (this.hasFinished) {
+                    // Continue gentle slow-mo glide after finish without freezing abruptly
+                    this.ducks.forEach(duck => {
+                        duck.wingAngle = Math.sin(this.elapsed * 12 + duck.id) * 0.4;
+                        duck.y = duck.baseY + Math.sin(this.elapsed * 4 + duck.bobOffset) * 4;
+                        duck.progress = Math.min(1.03, duck.progress + duck.velocity * 0.45 * dt);
+                        duck.x = startX + duck.progress * trackLength;
+                    });
+                    return;
+                }
+
+                const sprintStart = 0.72;
+                const remainingTime = Math.max(dt, this.duration - this.elapsed);
+
+                // Smooth velocity-integrated forward motion (eliminates sudden jumps & mid-race stalls)
                 this.ducks.forEach(duck => {
                     duck.wingAngle = Math.sin(this.elapsed * 12 + duck.id) * 0.4;
                     duck.y = duck.baseY + Math.sin(this.elapsed * 4 + duck.bobOffset) * 4;
 
-                    // Surge logic (random bursts)
-                    duck.surgeTimer -= dt;
-                    if (duck.surgeTimer <= 0) {
-                        duck.isSurging = Math.random() > 0.45;
-                        duck.surgeTimer = Math.random() * 2.5 + 1.2;
+                    if (normTime < sprintStart) {
+                        duck.surgeTimer -= dt;
+                        if (duck.surgeTimer <= 0) {
+                            duck.isSurging = Math.random() > 0.48;
+                            duck.targetSpeed = duck.isSurging
+                                ? (1.16 + Math.random() * 0.24)
+                                : (0.74 + Math.random() * 0.22);
+                            duck.surgeTimer = 1.1 + Math.random() * 1.4;
 
-                        if (duck.isSurging && Math.random() > 0.65 && this.sound) {
-                            this.sound.playQuack();
+                            if (duck.isSurging && Math.random() > 0.70 && this.sound) {
+                                this.sound.playQuack();
+                            }
                         }
-                    }
 
-                    // Progress curve calculation based on race phases
-                    let targetProg = 0;
+                        // Soft pack balancing so ducks overtake smoothly without abrupt jumps
+                        let desiredSpeed = duck.targetSpeed;
+                        const deltaAhead = duck.progress - normTime;
+                        if (deltaAhead > 0.08) {
+                            desiredSpeed = Math.min(desiredSpeed, 0.78);
+                        } else if (deltaAhead < -0.08) {
+                            desiredSpeed = Math.max(desiredSpeed, 1.24);
+                        }
 
-                    if (normTime < 0.25) {
-                        // Phase 1: Launch burst
-                        targetProg = (normTime / 0.25) * 0.25;
-                        targetProg += Math.sin(duck.id + normTime * 8) * 0.04;
-                    } else if (normTime < 0.80) {
-                        // Phase 2: Mid-race jostling (lead swaps)
-                        const midT = (normTime - 0.25) / 0.55;
-                        targetProg = 0.25 + midT * 0.50;
-                        const surgeAdd = duck.isSurging ? 0.06 : -0.04;
-                        targetProg += surgeAdd + Math.sin(duck.id * 3 + this.elapsed * 2) * 0.05;
+                        if (duck.progress > 0.68) {
+                            desiredSpeed *= Math.max(0.45, (0.82 - duck.progress) / 0.14);
+                        }
+
+                        duck.currentSpeed += (desiredSpeed - duck.currentSpeed) * Math.min(1, dt * 3.5);
+                        const waveFactor = 1.0 + 0.12 * Math.sin(this.elapsed * duck.waveFreq + duck.phaseSeed);
+                        const targetVel = baseRate * duck.currentSpeed * waveFactor;
+                        duck.velocity += (targetVel - duck.velocity) * Math.min(1, dt * 8.0);
+
+                        const minVel = baseRate * 0.40;
+                        duck.progress = Math.min(0.82, duck.progress + Math.max(minVel, duck.velocity) * dt);
                     } else {
-                        // Phase 3: Final sprint (80% - 100%)
-                        const sprintT = (normTime - 0.80) / 0.20;
+                        // Final sprint: smoothly converge velocity toward each duck's finish target
                         if (duck.isWinner) {
-                            // Winner powers through to 1.0
-                            targetProg = 0.75 + sprintT * 0.255;
-                        } else {
-                            // Close contenders reach 0.90 - 0.97
-                            const handicap = 0.02 + ((duck.id % 4) + 1) * 0.015;
-                            targetProg = 0.75 + sprintT * (0.25 - handicap);
+                            duck.isSurging = true;
+                        } else if (duck.surgeTimer > 0) {
+                            duck.surgeTimer -= dt;
+                            if (duck.surgeTimer <= 0) {
+                                duck.isSurging = Math.random() > 0.65;
+                                duck.surgeTimer = 1.0;
+                            }
                         }
+
+                        const sprintProgress = (normTime - sprintStart) / (1.0 - sprintStart);
+                        const neededVel = Math.max(0.002, (duck.goalProgress - duck.progress) / remainingTime);
+                        const subtleWave = 1.0 + (1.0 - sprintProgress) * 0.06 * Math.sin(this.elapsed * duck.waveFreq + duck.phaseSeed);
+                        const targetVel = Math.max(0.002, neededVel * subtleWave);
+                        const blendSpeed = Math.min(1, dt * (6.0 + sprintProgress * 20.0));
+                        duck.velocity += (targetVel - duck.velocity) * blendSpeed;
+
+                        duck.progress = Math.min(duck.goalProgress, Math.max(duck.progress, duck.progress + duck.velocity * dt));
                     }
 
-                    duck.progress = Math.max(0, Math.min(targetProg, 1.0));
                     duck.x = startX + duck.progress * trackLength;
                 });
 
-                // Sort for Live Leaderboard
-                const sorted = [...this.ducks].sort((a, b) => b.progress - a.progress);
-                if (this.updateCallback) {
+                // Throttle Alpine DOM leaderboard updates (~10Hz) to prevent GC/DOM layout frame stutters
+                const nowMs = performance.now();
+                if (this.updateCallback && (normTime >= 1.0 || (nowMs - this.lastUiUpdateTime) >= 100)) {
+                    this.lastUiUpdateTime = nowMs;
+                    const sorted = [...this.ducks].sort((a, b) => b.progress - a.progress);
                     const timeLeft = Math.max(0, this.duration - this.elapsed);
                     this.updateCallback(normTime, timeLeft, sorted);
                 }
 
                 // Check finish condition
                 if (normTime >= 1.0 && !this.hasFinished) {
+                    this.ducks.forEach(duck => {
+                        if (duck.isWinner) {
+                            duck.progress = 1.0;
+                            duck.x = startX + trackLength;
+                        }
+                    });
+                    const finalSorted = [...this.ducks].sort((a, b) => (b.isWinner ? 1 : 0) - (a.isWinner ? 1 : 0) || b.progress - a.progress);
+
                     this.hasFinished = true;
                     this.timeScale = 0.3; // Slow-motion dramatic effect
 
-                    setTimeout(() => {
+                    this.finishTimeout = setTimeout(() => {
                         this.destroy();
                         if (this.sound) this.sound.playVictoryFanfare();
                         if (this.finishCallback) {
-                            this.finishCallback(this.winner, sorted);
+                            this.finishCallback(this.winner, finalSorted);
                         }
                     }, 600);
                 }
@@ -2798,6 +3077,1076 @@
 
         /**
          * ============================================================
+         * GAME #3: DEEP-SEA FISHING ENGINE (Câu Cá - Hold Power & Deep Abyss)
+         * ============================================================
+         */
+        class FishingGame extends BasePickerGame {
+            constructor(canvas, options = {}) {
+                super(canvas, options);
+                this.students = [];
+                this.duration = 15;
+                this.phase = 'idle'; // idle | charging | casting | sinking | biting | done
+                this.phaseElapsed = 0;
+                this.sinkElapsed = 0;
+                this.globalTime = 0;
+                this.animId = null;
+                this.lastTime = 0;
+                this.lastUiUpdateTime = 0;
+
+                // Power cast & camera depth state
+                this.chargePower = 0;
+                this.chargeDir = 1;
+                this.castPower = 0.65;
+                this.cameraWorldY = 0;
+                this.maxWorldY = 2000;
+                this.maxDepthMeters = 150;
+                this.depthMeters = 0;
+                this.isPointerHolding = false;
+
+                // World entities
+                this.fishes = [];
+                this.bubbles = [];
+                this.plankton = [];
+                this.droplets = [];
+                this.biteRings = [];
+                this.winner = null;
+                this.winnerFish = null;
+                this.landingX = 360;
+                this.hookX = 360;
+                this.hookScreenY = 160;
+                this.castStartX = 120;
+                this.castStartY = 80;
+                this.castPosX = 120;
+                this.castPosY = 80;
+                this.finishNotified = false;
+
+                const rawFishList = options.fishImages || [
+                    { url: '/images/fishing/fish-1-catfish.png', facing: 1 },
+                    { url: '/images/fishing/fish-2-purple.png', facing: -1 },
+                    { url: '/images/fishing/fish-3-yellow.png', facing: -1 },
+                    { url: '/images/fishing/fish-4-pink.png', facing: -1 },
+                    { url: '/images/fishing/fish-5-green.png', facing: -1 },
+                    { url: '/images/fishing/fish-6-blue.png', facing: -1 },
+                    { url: '/images/fishing/fish-7-shark.png', facing: -1 },
+                ];
+
+                this.fishSprites = rawFishList.map((cfg) => {
+                    const img = new Image();
+                    const sprite = {
+                        url: cfg.url,
+                        facing: cfg.facing || -1,
+                        img,
+                        loaded: false,
+                    };
+                    img.onload = () => {
+                        sprite.loaded = true;
+                    };
+                    img.src = cfg.url;
+                    return sprite;
+                });
+
+                this.bindEvents();
+            }
+
+            bindEvents() {
+                this.resizeCanvas();
+
+                this.boundResize = () => {
+                    this.resizeCanvas();
+                    this.render();
+                };
+
+                this.boundPointerDown = (e) => {
+                    if (e.button !== undefined && e.button !== 0) return;
+                    if (this.phase === 'idle') {
+                        this.isPointerHolding = true;
+                        this.startCharge();
+                    }
+                };
+
+                this.boundPointerUp = () => {
+                    if (this.isPointerHolding) {
+                        this.isPointerHolding = false;
+                        this.releaseCast();
+                    }
+                };
+
+                window.addEventListener('resize', this.boundResize);
+                this.canvas.addEventListener('pointerdown', this.boundPointerDown);
+                window.addEventListener('pointerup', this.boundPointerUp);
+                window.addEventListener('pointercancel', this.boundPointerUp);
+            }
+
+            dispose() {
+                this.destroy();
+                if (this.boundResize) window.removeEventListener('resize', this.boundResize);
+                if (this.boundPointerDown) this.canvas.removeEventListener('pointerdown', this.boundPointerDown);
+                if (this.boundPointerUp) {
+                    window.removeEventListener('pointerup', this.boundPointerUp);
+                    window.removeEventListener('pointercancel', this.boundPointerUp);
+                }
+            }
+
+            resizeCanvas() {
+                const rect = this.canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                this.width = Math.max(300, rect.width);
+                this.height = Math.max(240, rect.height);
+
+                this.canvas.width = Math.floor(this.width * dpr);
+                this.canvas.height = Math.floor(this.height * dpr);
+
+                this.ctx.resetTransform?.();
+                this.ctx.scale(dpr, dpr);
+            }
+
+            setDuration(seconds) {
+                this.duration = Math.max(3, Number(seconds) || 15);
+                this.notifyUi(true);
+            }
+
+            cryptoRandInt(max) {
+                if (max <= 1) return 0;
+                const arr = new Uint32Array(1);
+                window.crypto.getRandomValues(arr);
+                return arr[0] % max;
+            }
+
+            cryptoShuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = this.cryptoRandInt(i + 1);
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            getSurfaceY() {
+                return Math.round(this.height * 0.32);
+            }
+
+            init(students, config = {}) {
+                this.resizeCanvas();
+                this.students = students.filter(s => s.active && !s.excluded);
+                this.duration = Math.max(3, config.duration || this.duration || 15);
+                this.phase = 'idle';
+                this.phaseElapsed = 0;
+                this.sinkElapsed = 0;
+                this.chargePower = 0;
+                this.chargeDir = 1;
+                this.castPower = 0.65;
+                this.cameraWorldY = 0;
+                this.depthMeters = 0;
+                this.maxWorldY = Math.max(900, this.duration * 135);
+                this.maxDepthMeters = Math.round(70 + this.duration * 3.5);
+                this.isPointerHolding = false;
+                this.finishNotified = false;
+                this.droplets = [];
+                this.biteRings = [];
+
+                const surfaceY = this.getSurfaceY();
+                this.landingX = this.width * 0.56;
+                this.hookX = this.landingX;
+                this.hookScreenY = surfaceY;
+
+                // Cryptographically fair random student selection for the final catch
+                if (this.students.length > 0) {
+                    const winIdx = this.cryptoRandInt(this.students.length);
+                    this.winner = this.students[winIdx];
+                } else {
+                    this.winner = null;
+                }
+
+                // Populate underwater fish sprites across depths using uploaded sprites & student names
+                const shuffledStudents = this.students.length > 0
+                    ? this.cryptoShuffleArray(this.students)
+                    : [{ id: 0, name: 'Cá May Mắn' }];
+
+                this.fishes = [];
+                const totalFishCount = Math.max(18, Math.min(34, Math.max(shuffledStudents.length, 12) + 8));
+                const maxSpawnWorldY = this.maxWorldY + this.height * 0.9;
+
+                for (let i = 0; i < totalFishCount; i++) {
+                    const student = shuffledStudents[i % shuffledStudents.length];
+                    const sprite = this.fishSprites[i % this.fishSprites.length];
+                    const dir = (i % 2 === 0) ? 1 : -1;
+                    const worldY = (i < 4)
+                        ? surfaceY + 48 + i * ((this.height - surfaceY - 70) / 4.2)
+                        : surfaceY + 60 + ((i - 3) / Math.max(1, totalFishCount - 3)) * (maxSpawnWorldY - surfaceY - 90);
+                    const isMemeLarge = sprite.url.includes('catfish') || sprite.url.includes('shark');
+                    const baseSize = isMemeLarge ? (80 + Math.random() * 24) : (62 + Math.random() * 22);
+
+                    this.fishes.push({
+                        student,
+                        sprite,
+                        dir,
+                        worldX: Math.random() * this.width,
+                        worldY,
+                        baseWorldY: worldY,
+                        speed: 38 + Math.random() * 58,
+                        baseWidth: baseSize,
+                        bobPhase: Math.random() * Math.PI * 2,
+                        bobAmp: 4 + Math.random() * 7,
+                        isWinnerFish: false,
+                    });
+                }
+
+                // Prepare dedicated winner fish that swims in smoothly to bite right as sinking ends
+                const winSpriteIdx = this.cryptoRandInt(this.fishSprites.length);
+                const winSprite = this.fishSprites[winSpriteIdx];
+                const finalHookScreenY = this.height * 0.56;
+                const biteWorldY = this.maxWorldY + finalHookScreenY;
+                const winIsMeme = winSprite.url.includes('catfish') || winSprite.url.includes('shark');
+                const approachDir = this.cryptoRandInt(2) === 0 ? 1 : -1;
+
+                this.winnerFish = {
+                    student: this.winner || { id: 0, name: 'Người Chiến Thắng' },
+                    sprite: winSprite,
+                    dir: approachDir,
+                    worldX: approachDir > 0 ? -120 : this.width + 120,
+                    worldY: biteWorldY,
+                    baseWorldY: biteWorldY,
+                    speed: 0,
+                    baseWidth: winIsMeme ? 96 : 82,
+                    bobPhase: 0,
+                    bobAmp: 4,
+                    isWinnerFish: true,
+                    approachDir,
+                };
+
+                // Ambient rising water bubbles
+                this.bubbles = [];
+                for (let i = 0; i < 36; i++) {
+                    this.bubbles.push({
+                        x: Math.random() * this.width,
+                        y: surfaceY + Math.random() * (this.height - surfaceY),
+                        r: 1.5 + Math.random() * 3.5,
+                        vy: 28 + Math.random() * 44,
+                        opacity: 0.18 + Math.random() * 0.35,
+                    });
+                }
+
+                // Deep-sea bioluminescent plankton specks
+                this.plankton = [];
+                for (let i = 0; i < 42; i++) {
+                    this.plankton.push({
+                        x: Math.random() * this.width,
+                        y: Math.random() * this.height,
+                        r: 1 + Math.random() * 2.2,
+                        phase: Math.random() * Math.PI * 2,
+                        color: i % 3 === 0 ? '#38bdf8' : (i % 3 === 1 ? '#f472b6' : '#a7f3d0'),
+                    });
+                }
+
+                this.notifyUi(true);
+                this.startLoop();
+            }
+
+            startLoop() {
+                this.isRunning = true;
+                this.isPaused = false;
+                if (this.animId) {
+                    cancelAnimationFrame(this.animId);
+                    this.animId = null;
+                }
+                this.lastTime = performance.now();
+                this.loop(this.lastTime);
+            }
+
+            start() {
+                if (this.phase === 'idle') {
+                    this.startCharge();
+                }
+            }
+
+            startCharge() {
+                if (this.phase !== 'idle' || this.students.length === 0) return;
+                this.phase = 'charging';
+                this.phaseElapsed = 0;
+                this.chargePower = 0.12;
+                this.chargeDir = 1;
+                if (this.sound) this.sound.init();
+                this.notifyUi(true);
+            }
+
+            releaseCast() {
+                if (this.phase !== 'charging') return;
+
+                this.castPower = Math.max(0.25, Math.min(1.0, this.chargePower));
+                this.maxDepthMeters = Math.round(55 + this.castPower * 125 + this.duration * 2.5);
+                this.maxWorldY = Math.max(900, this.duration * (120 + this.castPower * 45));
+
+                // Re-place fishes evenly along updated maxWorldY depth span
+                const surfaceY = this.getSurfaceY();
+                const maxSpawnWorldY = this.maxWorldY + this.height * 0.85;
+                this.fishes.forEach((f, i) => {
+                    if (i >= 4) {
+                        f.worldY = surfaceY + 70 + ((i - 3) / Math.max(1, this.fishes.length - 3)) * (maxSpawnWorldY - surfaceY - 100);
+                        f.baseWorldY = f.worldY;
+                    }
+                });
+
+                const finalHookScreenY = this.height * 0.56;
+                if (this.winnerFish) {
+                    this.winnerFish.baseWorldY = this.maxWorldY + finalHookScreenY;
+                    this.winnerFish.worldY = this.winnerFish.baseWorldY;
+                }
+
+                // Calculate launch arc from bent rod tip -> water landing X
+                const rodTip = this.getRodTipPosition(this.castPower);
+                this.castStartX = rodTip.x;
+                this.castStartY = rodTip.y;
+                this.castPosX = rodTip.x;
+                this.castPosY = rodTip.y;
+                this.landingX = this.width * (0.38 + this.castPower * 0.46);
+                this.hookX = this.landingX;
+
+                if (this.winnerFish) {
+                    this.winnerFish.worldX = this.winnerFish.approachDir > 0 ? -120 : this.width + 120;
+                }
+
+                this.phase = 'casting';
+                this.phaseElapsed = 0;
+                if (this.sound) {
+                    this.sound.playCastWhoosh();
+                }
+                this.notifyUi(true);
+            }
+
+            getRodTipPosition(bendPower = 0) {
+                const boatX = this.width * 0.14;
+                const surfaceY = this.getSurfaceY();
+                const rodBaseX = boatX + 18;
+                const rodBaseY = surfaceY - 30;
+                const tipX = rodBaseX + 54 - bendPower * 32;
+                const tipY = rodBaseY - 46 - bendPower * 12;
+                return { baseX: rodBaseX, baseY: rodBaseY, x: tipX, y: tipY };
+            }
+
+            restart() {
+                this.destroy();
+                this.init(this.students, { duration: this.duration });
+            }
+
+            destroy() {
+                this.isRunning = false;
+                if (this.animId) {
+                    cancelAnimationFrame(this.animId);
+                    this.animId = null;
+                }
+                if (this.sound) this.sound.stopBgm();
+            }
+
+            loop(timestamp) {
+                if (!this.isRunning) return;
+
+                const dt = Math.min(Math.max((timestamp - this.lastTime) / 1000, 0), 0.05);
+                this.lastTime = timestamp;
+
+                if (!this.isPaused) {
+                    this.update(dt);
+                }
+
+                this.render();
+
+                if (this.isRunning) {
+                    this.animId = requestAnimationFrame((t) => this.loop(t));
+                }
+            }
+
+            update(dt) {
+                this.globalTime += dt;
+                this.phaseElapsed += dt;
+                const surfaceY = this.getSurfaceY();
+
+                // Update horizontal swimming fish sprites
+                this.fishes.forEach((fish) => {
+                    fish.worldX += fish.dir * fish.speed * dt;
+                    fish.worldY = fish.baseWorldY + Math.sin(this.globalTime * 2.4 + fish.bobPhase) * fish.bobAmp;
+
+                    if (fish.dir > 0 && fish.worldX > this.width + 110) {
+                        fish.worldX = -110;
+                    } else if (fish.dir < 0 && fish.worldX < -110) {
+                        fish.worldX = this.width + 110;
+                    }
+                });
+
+                // Update rising bubbles
+                this.bubbles.forEach((b) => {
+                    b.y -= b.vy * dt;
+                    if (this.phase === 'sinking') {
+                        b.y -= (this.maxWorldY / this.duration) * 0.35 * dt;
+                    }
+                    const minBubbleY = this.cameraWorldY < surfaceY ? surfaceY + 8 - this.cameraWorldY : -10;
+                    if (b.y < minBubbleY) {
+                        b.y = this.height + 10 + Math.random() * 20;
+                        b.x = Math.random() * this.width;
+                    }
+                });
+
+                // Update water splash droplets
+                for (let i = this.droplets.length - 1; i >= 0; i--) {
+                    const d = this.droplets[i];
+                    d.x += d.vx * dt;
+                    d.y += d.vy * dt;
+                    d.vy += 420 * dt;
+                    d.life -= dt;
+                    if (d.life <= 0) {
+                        this.droplets.splice(i, 1);
+                    }
+                }
+
+                // Update expanding bite shockwaves
+                for (let i = this.biteRings.length - 1; i >= 0; i--) {
+                    const r = this.biteRings[i];
+                    r.radius += 165 * dt;
+                    r.alpha -= 1.15 * dt;
+                    if (r.alpha <= 0) {
+                        this.biteRings.splice(i, 1);
+                    }
+                }
+
+                if (this.phase === 'charging') {
+                    this.chargePower += this.chargeDir * dt * 0.92;
+                    if (this.chargePower >= 1.0) {
+                        this.chargePower = 1.0;
+                        this.chargeDir = -1;
+                    } else if (this.chargePower <= 0.15) {
+                        this.chargePower = 0.15;
+                        this.chargeDir = 1;
+                    }
+                    this.notifyUi(false);
+                    return;
+                }
+
+                if (this.phase === 'casting') {
+                    const castDur = 0.65;
+                    const t = Math.min(1, this.phaseElapsed / castDur);
+                    const arcPeak = 75 + this.castPower * 85;
+                    this.castPosX = this.castStartX + (this.landingX - this.castStartX) * t;
+                    this.castPosY = this.castStartY + (surfaceY - this.castStartY) * t - Math.sin(Math.PI * t) * arcPeak;
+
+                    if (t >= 1) {
+                        this.phase = 'sinking';
+                        this.phaseElapsed = 0;
+                        this.sinkElapsed = 0;
+                        this.hookScreenY = surfaceY;
+                        this.hookX = this.landingX;
+
+                        // Spawn splash droplets & ring
+                        for (let i = 0; i < 16; i++) {
+                            const angle = -Math.PI * (0.15 + Math.random() * 0.7);
+                            const spd = 90 + Math.random() * 140;
+                            this.droplets.push({
+                                x: this.landingX,
+                                y: surfaceY,
+                                vx: Math.cos(angle) * spd,
+                                vy: Math.sin(angle) * spd,
+                                r: 2 + Math.random() * 3,
+                                life: 0.45 + Math.random() * 0.25,
+                            });
+                        }
+                        this.biteRings.push({ x: this.landingX, y: surfaceY, radius: 8, alpha: 0.9, color: '#e0f2fe' });
+
+                        if (this.sound) {
+                            this.sound.playSplash();
+                            this.sound.startBgm();
+                        }
+                        this.notifyUi(true);
+                    }
+                    return;
+                }
+
+                if (this.phase === 'sinking') {
+                    this.sinkElapsed = Math.min(this.duration, this.sinkElapsed + dt);
+                    const normSink = this.sinkElapsed / this.duration;
+
+                    this.cameraWorldY = normSink * this.maxWorldY;
+                    this.depthMeters = normSink * this.maxDepthMeters;
+
+                    // Lower hook into center-stage view smoothly
+                    const targetHookScreenY = this.height * 0.56;
+                    const lowerT = Math.min(1, this.sinkElapsed / 0.9);
+                    this.hookScreenY = surfaceY + (targetHookScreenY - surfaceY) * (1 - Math.pow(1 - lowerT, 2));
+                    this.hookX = this.landingX + Math.sin(this.globalTime * 2.1) * 16;
+
+                    // Guide the winner fish in smoothly during final 28% so it strikes right at 00:00
+                    if (this.winnerFish && normSink >= 0.72) {
+                        const approachT = Math.min(1, (normSink - 0.72) / 0.28);
+                        const easedApproach = 1 - Math.pow(1 - approachT, 2);
+                        const startX = this.winnerFish.approachDir > 0 ? -90 : this.width + 90;
+                        const mouthOffset = this.winnerFish.approachDir * (this.winnerFish.baseWidth * 0.36);
+                        const targetX = this.hookX - mouthOffset;
+
+                        this.winnerFish.worldX = startX + (targetX - startX) * easedApproach;
+                        this.winnerFish.worldY = this.cameraWorldY + this.hookScreenY + Math.sin(this.globalTime * 5) * 3;
+                    }
+
+                    this.notifyUi(false);
+
+                    if (this.sinkElapsed >= this.duration) {
+                        this.phase = 'biting';
+                        this.phaseElapsed = 0;
+                        this.depthMeters = this.maxDepthMeters;
+                        this.biteRings.push({ x: this.hookX, y: this.hookScreenY, radius: 10, alpha: 1.0, color: '#ff2a85' });
+                        this.biteRings.push({ x: this.hookX, y: this.hookScreenY, radius: 22, alpha: 0.9, color: '#fde047' });
+
+                        if (this.sound) {
+                            this.sound.stopBgm();
+                            this.sound.playFishBite();
+                        }
+                        this.notifyUi(true);
+                    }
+                    return;
+                }
+
+                if (this.phase === 'biting') {
+                    // Winner fish wiggles dramatically on the hook before winner modal pops up
+                    if (this.winnerFish) {
+                        const wiggleY = Math.sin(this.globalTime * 26) * 5;
+                        const pullUp = Math.min(1, this.phaseElapsed / 1.05) * 28;
+                        this.hookScreenY = this.height * 0.56 - pullUp + wiggleY * 0.4;
+                        const mouthOffset = this.winnerFish.approachDir * (this.winnerFish.baseWidth * 0.36);
+                        this.winnerFish.worldX = this.hookX - mouthOffset;
+                        this.winnerFish.worldY = this.cameraWorldY + this.hookScreenY + wiggleY;
+                    }
+
+                    if (this.phaseElapsed >= 1.1 && !this.finishNotified) {
+                        this.finishNotified = true;
+                        this.phase = 'done';
+                        if (this.sound) {
+                            this.sound.playVictoryFanfare();
+                        }
+                        if (this.finishCallback && this.winnerFish) {
+                            const caughtDepth = Math.max(1, Math.round(this.maxDepthMeters));
+                            this.finishCallback({
+                                ...this.winnerFish.student,
+                                imageUrl: this.winnerFish.sprite.url,
+                                winMessage: `Đã cắn câu ở độ sâu ${caughtDepth}m! 🎣`,
+                            }, []);
+                        }
+                    }
+                }
+            }
+
+            notifyUi(force = false) {
+                const nowMs = performance.now();
+                if (!this.updateCallback) return;
+                const intervalMs = this.phase === 'charging' ? 30 : 90;
+                if (!force && (nowMs - this.lastUiUpdateTime) < intervalMs) return;
+
+                this.lastUiUpdateTime = nowMs;
+                const timeLeft = (this.phase === 'sinking')
+                    ? Math.max(0, this.duration - this.sinkElapsed)
+                    : (this.phase === 'biting' || this.phase === 'done' ? 0 : this.duration);
+
+                this.updateCallback(
+                    this.sinkElapsed / Math.max(1, this.duration),
+                    timeLeft,
+                    [],
+                    {
+                        phase: this.phase,
+                        power: this.phase === 'charging' ? this.chargePower : this.castPower,
+                        depth: this.depthMeters,
+                    }
+                );
+            }
+
+            lerpColor(c1, c2, t) {
+                const clamped = Math.max(0, Math.min(1, t));
+                const r = Math.round(c1[0] + (c2[0] - c1[0]) * clamped);
+                const g = Math.round(c1[1] + (c2[1] - c1[1]) * clamped);
+                const b = Math.round(c1[2] + (c2[2] - c1[2]) * clamped);
+                return `rgb(${r}, ${g}, ${b})`;
+            }
+
+            render() {
+                const ctx = this.ctx;
+                const w = this.width;
+                const h = this.height;
+                const surfaceY = this.getSurfaceY();
+                const depthRatio = Math.max(0, Math.min(1, this.cameraWorldY / Math.max(1, this.maxWorldY)));
+
+                ctx.clearRect(0, 0, w, h);
+
+                // 1. Dynamic Abyss Ocean Gradient (gets darker smoothly with depthRatio)
+                const topWaterColor = depthRatio < 0.5
+                    ? this.lerpColor([14, 116, 184], [4, 34, 64], depthRatio * 2)
+                    : this.lerpColor([4, 34, 64], [1, 5, 13], (depthRatio - 0.5) * 2);
+                const bottomWaterColor = depthRatio < 0.5
+                    ? this.lerpColor([6, 68, 118], [2, 17, 34], depthRatio * 2)
+                    : this.lerpColor([2, 17, 34], [0, 2, 6], (depthRatio - 0.5) * 2);
+
+                const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
+                oceanGrad.addColorStop(0, topWaterColor);
+                oceanGrad.addColorStop(1, bottomWaterColor);
+                ctx.fillStyle = oceanGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // 2. Sunlight Rays near surface (fade out completely as bait enters deep water)
+                const sunAlpha = Math.max(0, 1 - depthRatio * 2.1);
+                if (sunAlpha > 0.02) {
+                    ctx.save();
+                    for (let i = 0; i < 4; i++) {
+                        const rayX = w * (0.2 + i * 0.22) + Math.sin(this.globalTime * 0.6 + i) * 18;
+                        const rayGrad = ctx.createLinearGradient(rayX, 0, rayX + 40, h * 0.85);
+                        rayGrad.addColorStop(0, `rgba(125, 211, 252, ${0.14 * sunAlpha})`);
+                        rayGrad.addColorStop(1, 'rgba(125, 211, 252, 0)');
+                        ctx.fillStyle = rayGrad;
+                        ctx.beginPath();
+                        ctx.moveTo(rayX - 24, 0);
+                        ctx.lineTo(rayX + 34, 0);
+                        ctx.lineTo(rayX + 120, h);
+                        ctx.lineTo(rayX - 10, h);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                // 3. Sky & Fishing Boat Scene (scrolls smoothly upward off-screen as hook sinks)
+                const surfaceScreenY = surfaceY - this.cameraWorldY;
+                if (surfaceScreenY > -140) {
+                    ctx.save();
+                    // Evening Sky above water
+                    if (surfaceScreenY > 0) {
+                        const skyGrad = ctx.createLinearGradient(0, 0, 0, surfaceScreenY);
+                        skyGrad.addColorStop(0, '#0f172a');
+                        skyGrad.addColorStop(0.65, '#1e293b');
+                        skyGrad.addColorStop(1, '#312e81');
+                        ctx.fillStyle = skyGrad;
+                        ctx.fillRect(0, 0, w, surfaceScreenY + 4);
+
+                        // Moon & Twinkling Stars
+                        ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+                        ctx.beginPath();
+                        ctx.arc(w * 0.82, Math.max(28, surfaceScreenY * 0.34), 18, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        for (let s = 0; s < 16; s++) {
+                            const sx = ((s * 97) % Math.max(100, w - 40)) + 20;
+                            const sy = ((s * 43) % Math.max(30, surfaceScreenY - 20)) + 10;
+                            const twinkle = 0.35 + 0.5 * Math.sin(this.globalTime * 2.5 + s);
+                            ctx.fillStyle = `rgba(255, 255, 255, ${twinkle})`;
+                            ctx.fillRect(sx, sy, 2, 2);
+                        }
+                    }
+
+                    // Water Surface Wave Crest
+                    ctx.fillStyle = '#0ea5e9';
+                    ctx.beginPath();
+                    ctx.moveTo(0, surfaceScreenY);
+                    for (let x = 0; x <= w; x += 20) {
+                        const wy = surfaceScreenY + Math.sin(x * 0.03 + this.globalTime * 3) * 3.5;
+                        ctx.lineTo(x, wy);
+                    }
+                    ctx.lineTo(w, surfaceScreenY + 12);
+                    ctx.lineTo(0, surfaceScreenY + 12);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+                    ctx.fill();
+
+                    // Wooden Fishing Boat & Angler
+                    const boatX = w * 0.14;
+                    const boatBob = Math.sin(this.globalTime * 2.5) * 2.5;
+                    const by = surfaceScreenY + boatBob;
+
+                    // Boat hull
+                    ctx.fillStyle = '#78350f';
+                    ctx.strokeStyle = '#d97706';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(boatX - 42, by - 4);
+                    ctx.lineTo(boatX + 46, by - 4);
+                    ctx.lineTo(boatX + 32, by + 13);
+                    ctx.lineTo(boatX - 28, by + 13);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Angler silhouette
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.roundRect?.(boatX - 4, by - 32, 18, 28, 6);
+                    if (!ctx.roundRect) ctx.fillRect(boatX - 4, by - 32, 18, 28);
+                    ctx.fill();
+                    // Straw hat & head
+                    ctx.fillStyle = '#fde68a';
+                    ctx.beginPath();
+                    ctx.arc(boatX + 5, by - 38, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#d97706';
+                    ctx.beginPath();
+                    ctx.ellipse(boatX + 5, by - 43, 15, 4, -0.08, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Curved Fishing Rod
+                    const bend = this.phase === 'charging'
+                        ? this.chargePower
+                        : (this.phase === 'biting' ? 0.85 : 0.15);
+                    const rodBaseX = boatX + 18;
+                    const rodBaseY = by - 22;
+                    const tipX = rodBaseX + 54 - (this.phase === 'charging' ? bend * 32 : 0);
+                    const tipY = rodBaseY - 46 - (this.phase === 'charging' ? bend * 10 : -bend * 8);
+
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 3;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(rodBaseX, rodBaseY);
+                    ctx.quadraticCurveTo(rodBaseX + 26, rodBaseY - 38, tipX, tipY);
+                    ctx.stroke();
+
+                    // Aiming trajectory preview while charging
+                    if (this.phase === 'charging') {
+                        const previewLandX = w * (0.38 + this.chargePower * 0.46);
+                        const arcPeak = 75 + this.chargePower * 85;
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([6, 6]);
+                        ctx.beginPath();
+                        for (let s = 0; s <= 18; s++) {
+                            const t = s / 18;
+                            const px = tipX + (previewLandX - tipX) * t;
+                            const py = tipY + (surfaceScreenY - tipY) * t - Math.sin(Math.PI * t) * arcPeak;
+                            if (s === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    ctx.restore();
+                }
+
+                // 4. Deep-sea Bioluminescent Plankton Particles
+                if (depthRatio > 0.25) {
+                    const pAlphaBase = Math.min(1, (depthRatio - 0.25) / 0.45) * 0.65;
+                    ctx.save();
+                    this.plankton.forEach((p) => {
+                        const glow = 0.4 + 0.6 * Math.sin(this.globalTime * 3 + p.phase);
+                        ctx.globalAlpha = pAlphaBase * glow;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                    ctx.restore();
+                }
+
+                // 5. Rising Bubbles
+                ctx.save();
+                this.bubbles.forEach((b) => {
+                    ctx.fillStyle = `rgba(224, 242, 254, ${b.opacity * (1 - depthRatio * 0.4)})`;
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.restore();
+
+                // 6. Depth Scale Markers on Left Edge
+                if (this.phase === 'sinking' || this.phase === 'biting') {
+                    ctx.save();
+                    const pxPerMeter = this.maxWorldY / Math.max(1, this.maxDepthMeters);
+                    const startMeter = Math.floor(this.cameraWorldY / pxPerMeter / 20) * 20;
+                    ctx.font = 'bold 10px monospace';
+                    ctx.textAlign = 'left';
+                    for (let m = Math.max(20, startMeter); m <= this.maxDepthMeters + 20; m += 20) {
+                        const sy = m * pxPerMeter + surfaceY - this.cameraWorldY;
+                        if (sy > 20 && sy < h - 10) {
+                            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                            ctx.beginPath();
+                            ctx.moveTo(8, sy);
+                            ctx.lineTo(24, sy);
+                            ctx.stroke();
+                            ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+                            ctx.fillText(`${m}m`, 28, sy + 3);
+                        }
+                    }
+                    ctx.restore();
+                }
+
+                // 7. Swimming Fish Sprites + Student Name Tags
+                this.fishes.forEach((fish) => {
+                    const screenY = fish.worldY - this.cameraWorldY;
+                    if (screenY > -90 && screenY < h + 90) {
+                        this.drawFishSprite(ctx, fish, fish.worldX, screenY, 1.0);
+                    }
+                });
+
+                // Draw Approaching Winner Fish during final 28% / Biting
+                if (this.winnerFish && ((this.phase === 'sinking' && (this.sinkElapsed / this.duration) >= 0.70) || this.phase === 'biting' || this.phase === 'done')) {
+                    const winScreenY = this.winnerFish.worldY - this.cameraWorldY;
+                    this.drawFishSprite(ctx, this.winnerFish, this.winnerFish.worldX, winScreenY, 1.0, this.phase === 'biting');
+                }
+
+                // 8. Abyssal Darkness Vignette + Lure Spotlight (surrounding gets darker deeper down)
+                const spotlightX = (this.phase === 'sinking' || this.phase === 'biting' || this.phase === 'done')
+                    ? this.hookX
+                    : (this.phase === 'casting' ? this.castPosX : w * 0.5);
+                const spotlightY = (this.phase === 'sinking' || this.phase === 'biting' || this.phase === 'done')
+                    ? this.hookScreenY
+                    : (this.phase === 'casting' ? this.castPosY : h * 0.55);
+
+                const outerDarkAlpha = Math.min(0.90, 0.04 + depthRatio * 0.86);
+                const innerLightRadius = 46 + (1 - depthRatio) * 60;
+                const outerRadius = Math.max(w, h) * (0.85 - depthRatio * 0.36);
+
+                const darkGrad = ctx.createRadialGradient(spotlightX, spotlightY, innerLightRadius, spotlightX, spotlightY, outerRadius);
+                darkGrad.addColorStop(0, 'rgba(56, 189, 248, 0.04)');
+                darkGrad.addColorStop(0.45, `rgba(2, 10, 22, ${outerDarkAlpha * 0.55})`);
+                darkGrad.addColorStop(1, `rgba(1, 3, 9, ${outerDarkAlpha})`);
+                ctx.fillStyle = darkGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // 9. Draw Fishing Line + Lure + Hook + Splash Droplets + Bite Rings ON TOP
+                if (this.phase === 'casting') {
+                    const rodTip = this.getRodTipPosition(this.castPower);
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(rodTip.x, rodTip.y + Math.sin(this.globalTime * 2.5) * 2.5);
+                    ctx.quadraticCurveTo((rodTip.x + this.castPosX) / 2, Math.min(rodTip.y, this.castPosY) - 24, this.castPosX, this.castPosY);
+                    ctx.stroke();
+                    this.drawLureAndHook(ctx, this.castPosX, this.castPosY, 0.3);
+                    ctx.restore();
+                } else if (this.phase === 'sinking' || this.phase === 'biting' || this.phase === 'done') {
+                    ctx.save();
+                    // Line goes up to visible surface or top of viewport
+                    const lineTopY = Math.max(0, surfaceScreenY - 12);
+                    const lineTopX = surfaceScreenY > 0 ? this.landingX : this.landingX;
+                    ctx.strokeStyle = `rgba(226, 232, 240, ${0.75 - depthRatio * 0.25})`;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(lineTopX, lineTopY);
+                    ctx.quadraticCurveTo((lineTopX + this.hookX) / 2 + 8, (lineTopY + this.hookScreenY) / 2, this.hookX, this.hookScreenY - 10);
+                    ctx.stroke();
+
+                    this.drawLureAndHook(ctx, this.hookX, this.hookScreenY, depthRatio);
+                    ctx.restore();
+                }
+
+                // Splash droplets
+                ctx.save();
+                this.droplets.forEach((d) => {
+                    ctx.fillStyle = `rgba(224, 242, 254, ${Math.min(1, d.life * 2)})`;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.restore();
+
+                // Bite shockwave rings + "CẮN CÂU!" banner
+                this.biteRings.forEach((r) => {
+                    ctx.save();
+                    ctx.strokeStyle = r.color || '#ff2a85';
+                    ctx.globalAlpha = Math.max(0, r.alpha);
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                if (this.phase === 'biting' && this.winnerFish) {
+                    ctx.save();
+                    const pulse = 1 + Math.sin(this.globalTime * 22) * 0.08;
+                    ctx.translate(this.hookX, Math.max(58, this.hookScreenY - 72));
+                    ctx.scale(pulse, pulse);
+                    ctx.font = '900 18px sans-serif';
+                    const label = `🎣 CẮN CÂU: ${this.winnerFish.student.name}!`;
+                    const bw = Math.max(190, ctx.measureText(label).width + 36);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                    ctx.strokeStyle = '#ff2a85';
+                    ctx.lineWidth = 2.5;
+                    this.roundRect(ctx, -bw / 2, -18, bw, 36, 12, true, true);
+                    ctx.fillStyle = '#fde047';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(label, 0, 1);
+                    ctx.restore();
+                }
+
+                // 10. Top Power Gauge Bar HUD (visible while charging or prompt when idle)
+                if (this.phase === 'charging') {
+                    this.drawPowerGauge(ctx, w, h);
+                } else if (this.phase === 'idle' && this.students.length > 0) {
+                    ctx.save();
+                    const msg = 'Nhấn giữ chuột vào mặt nước (hoặc Space) để kéo thanh lực ném câu!';
+                    ctx.font = 'bold 12px sans-serif';
+                    const tw = ctx.measureText(msg).width + 28;
+                    ctx.fillStyle = 'rgba(9, 13, 24, 0.82)';
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+                    ctx.lineWidth = 1.2;
+                    this.roundRect(ctx, (w - tw) / 2, 16, tw, 28, 12, true, true);
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(msg, w / 2, 30);
+                    ctx.restore();
+                }
+            }
+
+            drawFishSprite(ctx, fish, x, y, alpha = 1.0, highlight = false) {
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(x, y);
+
+                if (highlight) {
+                    ctx.shadowColor = '#ff2a85';
+                    ctx.shadowBlur = 18;
+                }
+
+                const sprite = fish.sprite;
+                if (sprite && sprite.loaded && sprite.img.naturalWidth > 0) {
+                    const aspect = sprite.img.naturalHeight / sprite.img.naturalWidth;
+                    const drawW = fish.baseWidth;
+                    const drawH = drawW * aspect;
+
+                    ctx.save();
+                    // Flip sprite horizontally if sprite's natural facing differs from swim direction
+                    const scaleX = fish.dir * (sprite.facing || -1);
+                    ctx.scale(scaleX, 1);
+                    ctx.drawImage(sprite.img, -drawW / 2, -drawH / 2, drawW, drawH);
+                    ctx.restore();
+
+                    // Floating Student Name Pill below fish
+                    ctx.shadowBlur = 0;
+                    const nameText = this.fitText(ctx, fish.student.name, 135);
+                    ctx.font = highlight ? '900 12px sans-serif' : '700 10px sans-serif';
+                    const tw = Math.max(44, ctx.measureText(nameText).width + 14);
+                    const pillY = drawH / 2 + 12;
+
+                    ctx.fillStyle = highlight ? 'rgba(236, 72, 153, 0.92)' : 'rgba(6, 12, 24, 0.78)';
+                    ctx.strokeStyle = highlight ? '#fde047' : 'rgba(56, 189, 248, 0.45)';
+                    ctx.lineWidth = highlight ? 1.8 : 1;
+                    this.roundRect(ctx, -tw / 2, pillY - 9, tw, 18, 6, true, true);
+
+                    ctx.fillStyle = highlight ? '#ffffff' : '#e0f2fe';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(nameText, 0, pillY);
+                } else {
+                    // Graceful vector fallback while image decodes
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            drawLureAndHook(ctx, x, y, depthRatio) {
+                ctx.save();
+                ctx.translate(x, y);
+
+                // Soft glowing bait halo in dark deep water
+                const glowRadius = 26 + depthRatio * 24;
+                const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, glowRadius);
+                halo.addColorStop(0, `rgba(250, 204, 21, ${0.45 + depthRatio * 0.35})`);
+                halo.addColorStop(0.5, `rgba(56, 189, 248, ${0.22 + depthRatio * 0.25})`);
+                halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Sinker bead
+                ctx.fillStyle = '#f43f5e';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(0, -10, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Steel J-Hook
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, -5);
+                ctx.lineTo(0, 6);
+                ctx.arc(-5, 6, 5, 0, Math.PI, false);
+                ctx.stroke();
+
+                // Bright worm/glowing bait dot on hook tip
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(-10, 4, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            drawPowerGauge(ctx, w, h) {
+                ctx.save();
+                const barW = Math.min(320, w * 0.56);
+                const barH = 22;
+                const bx = (w - barW) / 2;
+                const by = 22;
+
+                // Outer frame
+                ctx.fillStyle = 'rgba(9, 13, 24, 0.90)';
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                ctx.lineWidth = 2;
+                this.roundRect(ctx, bx - 6, by - 6, barW + 12, barH + 34, 12, true, true);
+
+                // Inner track
+                ctx.fillStyle = '#1e293b';
+                this.roundRect(ctx, bx, by, barW, barH, 8, true, false);
+
+                // Active power fill (single bright sky-blue)
+                const fillW = Math.max(8, barW * this.chargePower);
+                ctx.fillStyle = '#38bdf8';
+                this.roundRect(ctx, bx, by, fillW, barH, 8, true, false);
+
+                // Text readout
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`🎣 LỰC NÉM: ${Math.round(this.chargePower * 100)}% — THẢ RA ĐỂ QUĂNG CÂU!`, w / 2, by + barH + 14);
+                ctx.restore();
+            }
+
+            fitText(ctx, text, maxW) {
+                if (ctx.measureText(text).width <= maxW) return text;
+                let trimmed = text;
+                while (trimmed.length > 1 && ctx.measureText(trimmed + '…').width > maxW) {
+                    trimmed = trimmed.slice(0, -1);
+                }
+                return trimmed + '…';
+            }
+
+            roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.lineTo(x + width - radius, y);
+                ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+                ctx.lineTo(x + width, y + height - radius);
+                ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                ctx.lineTo(x + radius, y + height);
+                ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+                ctx.lineTo(x, y + radius);
+                ctx.quadraticCurveTo(x, y, x + radius, y);
+                ctx.closePath();
+                if (fill) ctx.fill();
+                if (stroke) ctx.stroke();
+            }
+        }
+
+        GameRegistry.register('fishing', {
+            title: 'Câu Cá',
+            icon: '🎣',
+            status: 'ready'
+        }, FishingGame);
+
+        /**
+         * ============================================================
          * CONFETTI BURST ENGINE (Pure Canvas)
          * ============================================================
          */
@@ -2876,13 +4225,26 @@
             return {
                 sampleStudents: config.sampleStudents || [],
                 teacherCourses: config.teacherCourses || [],
+                courseSearchQuery: '',
                 clawImages: config.clawImages || [
                     '/images/claw/plush-1.jpg',
                     '/images/claw/plush-2.jpg',
                     '/images/claw/plush-3.jpg',
                 ],
+                fishImages: config.fishImages || [
+                    { url: '/images/fishing/fish-1-catfish.png', facing: 1 },
+                    { url: '/images/fishing/fish-2-purple.png', facing: -1 },
+                    { url: '/images/fishing/fish-3-yellow.png', facing: -1 },
+                    { url: '/images/fishing/fish-4-pink.png', facing: -1 },
+                    { url: '/images/fishing/fish-5-green.png', facing: -1 },
+                    { url: '/images/fishing/fish-6-blue.png', facing: -1 },
+                    { url: '/images/fishing/fish-7-shark.png', facing: -1 },
+                ],
                 activeGameId: 'duck-race',
                 clawPhase: 'idle',
+                fishingPhase: 'idle',
+                fishingPower: 0,
+                fishingDepth: 0,
                 rawStudentsText: '',
                 students: [],
                 raceDuration: 15,
@@ -2935,6 +4297,15 @@
                         }
                     }
 
+                    // Watch duration changes while idle so countdown badge & engine match immediately
+                    this.$watch('raceDuration', (val) => {
+                        const sec = Math.max(3, Number(val) || 15);
+                        if (!this.isRacing) {
+                            this.raceTimeLeft = sec;
+                            this.gameEngine?.setDuration?.(sec);
+                        }
+                    });
+
                     // Init Game Stage on NextTick
                     this.$nextTick(() => {
                         this.initGameCanvas();
@@ -2962,6 +4333,9 @@
                     this.isRacing = false;
                     this.isPaused = false;
                     this.clawPhase = 'idle';
+                    this.fishingPhase = 'idle';
+                    this.fishingPower = 0;
+                    this.fishingDepth = 0;
                     this.raceTimeLeft = this.raceDuration;
 
                     if (this.gameEngine) {
@@ -2989,6 +4363,7 @@
                     this.gameEngine = GameRegistry.create(this.activeGameId, canvas, {
                         sound: this.soundSynth,
                         clawImages: this.clawImages,
+                        fishImages: this.fishImages,
                     });
 
                     this.gameEngine.onUpdate((progress, timeLeft, leaderboard, meta = {}) => {
@@ -2997,6 +4372,18 @@
                             this.liveLeaderboard = leaderboard;
                         } else if (this.activeGameId === 'claw-machine' && meta.phase) {
                             this.clawPhase = meta.phase;
+                        } else if (this.activeGameId === 'fishing') {
+                            this.raceTimeLeft = timeLeft;
+                            if (meta.phase) {
+                                this.fishingPhase = meta.phase;
+                                this.isRacing = ['charging', 'casting', 'sinking', 'biting'].includes(meta.phase);
+                            }
+                            if (meta.power !== undefined) {
+                                this.fishingPower = meta.power;
+                            }
+                            if (meta.depth !== undefined) {
+                                this.fishingDepth = meta.depth;
+                            }
                         }
                     });
 
@@ -3004,6 +4391,8 @@
                         this.isRacing = false;
                         if (this.activeGameId === 'claw-machine') {
                             this.clawPhase = 'idle';
+                        } else if (this.activeGameId === 'fishing') {
+                            this.fishingPhase = 'idle';
                         }
                         this.currentWinner = winner;
                         this.recordHistory(winner);
@@ -3022,6 +4411,16 @@
                         this.rawStudentsText = source.join('\n');
                         this.parseStudentsList();
                     }
+                },
+
+                filteredTeacherCourses() {
+                    const q = (this.courseSearchQuery || '').trim().toLowerCase();
+                    if (!q) {
+                        return this.teacherCourses.slice(0, 50);
+                    }
+                    return this.teacherCourses
+                        .filter(c => (c.title || '').toLowerCase().includes(q))
+                        .slice(0, 50);
                 },
 
                 loadFromCourse(courseId) {
@@ -3162,6 +4561,11 @@
                 },
 
                 handleWindowKeyup(e) {
+                    if (this.activeGameId === 'fishing' && e.code === 'Space' && this.fishingPhase === 'charging') {
+                        e.preventDefault();
+                        this.releaseFishingCast();
+                        return;
+                    }
                     if (this.activeGameId !== 'claw-machine') return;
                     if (['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'].includes(e.key)) {
                         this.stopClawMove();
@@ -3178,10 +4582,29 @@
                         return;
                     }
 
+                    if (this.activeGameId === 'fishing') {
+                        if (!e.repeat && this.fishingPhase === 'idle') {
+                            this.startFishingCharge();
+                        }
+                        return;
+                    }
+
                     if (!this.isRacing) {
                         this.startRace();
                     } else {
                         this.togglePause();
+                    }
+                },
+
+                startFishingCharge() {
+                    if (this.activeGameId === 'fishing' && this.activeStudents.length > 0 && this.gameEngine?.startCharge) {
+                        this.gameEngine.startCharge();
+                    }
+                },
+
+                releaseFishingCast() {
+                    if (this.activeGameId === 'fishing' && this.gameEngine?.releaseCast) {
+                        this.gameEngine.releaseCast();
                     }
                 },
 
@@ -3331,6 +4754,9 @@
                     this.isRacing = false;
                     this.isPaused = false;
                     this.clawPhase = 'idle';
+                    this.fishingPhase = 'idle';
+                    this.fishingPower = 0;
+                    this.fishingDepth = 0;
                     this.countdownText = '';
                     this.raceTimeLeft = this.raceDuration;
                     if (this.gameEngine) {
@@ -3353,6 +4779,10 @@
                     }
 
                     this.showWinnerModal = false;
+                    if (this.activeGameId === 'fishing') {
+                        this.restartRace();
+                        return;
+                    }
                     this.startRace();
                 },
 

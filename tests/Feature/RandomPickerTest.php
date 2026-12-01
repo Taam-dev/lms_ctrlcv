@@ -20,12 +20,23 @@ class RandomPickerTest extends TestCase
         $response->assertSee('Random Gọi Tên May Mắn');
         $response->assertSee('Đua Vịt');
         $response->assertSee('Gắp Thú');
+        $response->assertSee('Câu Cá');
         $response->assertSee('Trường Đua Sông Vịt');
         $response->assertSee('Máy Gắp Thú Bông');
+        $response->assertSee('Câu Cá Đại Dương');
         $response->assertSee('ClawMachineGame');
+        $response->assertSee('FishingGame');
+        $response->assertSee('images/random/duck-icon.jpg');
         $response->assertSee('images/claw/plush-1.jpg');
         $response->assertSee('images/claw/plush-2.jpg');
         $response->assertSee('images/claw/plush-3.jpg');
+        $response->assertSee('images/fishing/fish-1-catfish.png');
+        $response->assertSee('images/fishing/fish-2-purple.png');
+        $response->assertSee('images/fishing/fish-3-yellow.png');
+        $response->assertSee('images/fishing/fish-4-pink.png');
+        $response->assertSee('images/fishing/fish-5-green.png');
+        $response->assertSee('images/fishing/fish-6-blue.png');
+        $response->assertSee('images/fishing/fish-7-shark.png');
         $response->assertSee('duckRaceCanvas');
         $response->assertSee('Nguyễn Văn An');
     }
@@ -61,5 +72,6 @@ class RandomPickerTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Khóa Học Đồ Án 1 Random');
         $response->assertSee('Học Sinh Đỗ Thủ Khoa');
+        $response->assertSee('courseSearchQuery');
     }
 }

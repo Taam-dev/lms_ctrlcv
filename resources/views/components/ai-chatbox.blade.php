@@ -290,13 +290,14 @@
             coursesCountText: '...',
             suggestedChips: [
                 'Lập trình Web',
+                'Thử thách Challenge',
+                'Mở khóa Viền Avatar',
                 'Kho tài liệu',
                 'Minigame Gold Quest',
                 'Random Gọi Tên',
-                'Ví tiền VietQR',
             ],
             messages: [],
-            storageKey: 'ctrlcv_lms_ai_chat_v4',
+            storageKey: 'ctrlcv_lms_ai_chat_v5',
 
             init() {
                 this.loadMessages();
@@ -334,7 +335,7 @@
                     {
                         id: 'welcome_' + Date.now(),
                         role: 'assistant',
-                        content: "**Xin chào!** Tôi là Trợ lý AI của **Ctrl C+V LMS**.\n\nTôi có thể hỗ trợ bạn toàn bộ tính năng trên website:\n- Tra cứu & đăng ký khóa học trực tiếp ngay trong chat\n- Tìm giáo trình trong **Kho tài liệu** (PDF, OpenStax, VOER)\n- Hướng dẫn **Minigame Gold Quest**, **Random (Đua vịt, Gắp thú)** & **Thi trắc nghiệm**\n- Kiểm tra tiến độ học tập, **Ví tiền VietQR** & hỗ trợ giảng viên\n\nBạn cần tìm khóa học hoặc hỗ trợ tính năng nào?",
+                        content: "**Xin chào!** Tôi là Trợ lý AI của **Ctrl C+V LMS**.\n\nTôi có thể hỗ trợ bạn toàn bộ tính năng trên website:\n- Tra cứu, lọc giá & đăng ký khóa học trực tiếp ngay trong chat\n- Luyện thuật toán **Code Challenge** & mở khóa **Viền Avatar Phát Sáng**\n- Tìm giáo trình trong **Kho tài liệu**, **Thi trắc nghiệm** & **Ví tiền VietQR**\n- Hướng dẫn **Minigame Gold Quest**, **Random (Đua vịt, Gắp thú, Câu cá)**, **Giảng viên** & **Admin**\n\nBạn cần tìm khóa học hoặc hỗ trợ tính năng nào?",
                         source: 'smart_fallback',
                         time: this.currentTime(),
                         relevant_courses: [],
@@ -544,7 +545,10 @@
                     if (res.ok) {
                         const data = await res.json();
                         if (data.catalog_summary) {
-                            this.coursesCountText = `${data.catalog_summary.total_courses} khóa học đã duyệt`;
+                            const ch = data.catalog_summary.total_challenges || 0;
+                            this.coursesCountText = ch > 0
+                                ? `${data.catalog_summary.total_courses} khóa học • ${ch} Challenge`
+                                : `${data.catalog_summary.total_courses} khóa học đã duyệt`;
                         }
                         if (data.ai_health && data.ai_health.online) {
                             this.statusSubtitle = 'Trực tuyến • Sẵn sàng hỗ trợ';

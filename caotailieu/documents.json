@@ -1,500 +1,1426 @@
 {
-    "crawled_at": "2026-11-25T02:45:28+00:00",
-    "total_documents": 26,
-    "total_files": 26,
-    "sources": [
+  "generated_at": "2026-11-30T18:04:27.010Z",
+  "total": 69,
+  "documents": [
+    {
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/introduction-python-programming",
+      "license": "CC BY 4.0 OpenStax",
+      "title": "[OpenStax] Introduction to Python Programming",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Giáo trình Nhập môn Lập trình Python chuẩn đại học từ OpenStax (Rice University).\n- Biến, hàm, vòng lặp, danh sách, từ điển và lập trình hướng đối tượng\n- Xử lý dữ liệu, file và thực hành thuật toán cơ bản\n- Giấy phép mở CC BY 4.0.",
+      "author_name": "Udayan Das",
+      "author_source_url": "https://openstax.org/details/books/introduction-python-programming",
+      "cover_local": "covers/os-introduction-python-programming.jpg",
+      "is_featured": true,
+      "files": [
         {
-            "name": "GoalKicker",
-            "url": "https://books.goalkicker.com/"
-        },
-        {
-            "name": "OpenStax",
-            "url": "https://openstax.org/"
-        },
-        {
-            "name": "VOER Việt Nam",
-            "url": "https://voer.edu.vn/"
+          "file_name": "introduction-python-programming.pdf",
+          "local_path": "files/introduction-python-programming.pdf",
+          "file_type": "pdf",
+          "file_size": 9963388
         }
-    ],
-    "documents": [
+      ],
+      "author_email": "udayan.das@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/principles-macroeconomics-ap-courses",
+      "license": "CC BY 4.0 OpenStax",
+      "title": "[OpenStax] Principles of Macroeconomics (AP Edition)",
+      "category": "Giáo trình & Sách Ebook",
+      "description": "Giáo trình Kinh tế Vĩ mô chuẩn đại học từ OpenStax (Rice University).\n- Tăng trưởng kinh tế, GDP, lạm phát, thất nghiệp và chính sách tiền tệ\n- Thương mại quốc tế và cân bằng kinh tế vĩ mô.",
+      "author_name": "Steven A. Greenlaw",
+      "author_source_url": "https://openstax.org/details/books/principles-macroeconomics-ap-courses",
+      "cover_local": "covers/os-principles-macroeconomics-ap-courses.jpg",
+      "is_featured": false,
+      "files": [
         {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/PythonBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Giáo trình Lập trình Python Toàn tập (GoalKicker PDF)",
-            "category": "Trí tuệ nhân tạo (AI)",
-            "description": "Tài liệu tổng hợp kiến thức lập trình Python chuyên sâu dành cho sinh viên và kỹ sư phần mềm.\n- Cấu trúc dữ liệu, OOP, Decorators, Generators\n- Xử lý file, Web scraping, Data analysis\n- Nguồn: GoalKicker Notes for Professionals.",
-            "cover_local": "covers/gk-pythonbook.png",
-            "is_featured": true,
-            "files": [
-                {
-                    "file_name": "PythonNotesForProfessionals.pdf",
-                    "local_path": "files/PythonNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 6361425
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/AlgorithmsBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Giáo trình Thuật toán & Cấu trúc dữ liệu (Algorithms PDF)",
-            "category": "Khoa học máy tính",
-            "description": "Sách chuyên khảo về các thuật toán kinh điển và cấu trúc dữ liệu trong khoa học máy tính.\n- Độ phức tạp Big-O, Sắp xếp & Tìm kiếm\n- Quy hoạch động, Đồ thị (BFS/DFS/Dijkstra), Cây tìm kiếm\n- Nguồn: GoalKicker Notes for Professionals.",
-            "cover_local": "covers/gk-algorithmsbook.png",
-            "is_featured": true,
-            "files": [
-                {
-                    "file_name": "AlgorithmsNotesForProfessionals.pdf",
-                    "local_path": "files/AlgorithmsNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 2753940
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/JavaScriptBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Cẩm nang Lập trình JavaScript Hiện đại (GoalKicker PDF)",
-            "category": "Lập trình Web",
-            "description": "Tài liệu tham khảo toàn diện về JavaScript từ cơ bản đến ES6+ bất đồng bộ.\n- Scope, Closures, Promises, Async/Await\n- Thao tác DOM, Event Loop và Fetch API\n- Nguồn: GoalKicker Notes for Professionals.",
-            "cover_local": "covers/gk-javascriptbook.png",
-            "is_featured": true,
-            "files": [
-                {
-                    "file_name": "JavaScriptNotesForProfessionals.pdf",
-                    "local_path": "files/JavaScriptNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 4293732
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/PHPBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Giáo trình Lập trình PHP Chuyên sâu (GoalKicker PDF)",
-            "category": "Lập trình Web",
-            "description": "Hướng dẫn xây dựng ứng dụng web phía server với ngôn ngữ PHP.\n- OOP trong PHP, PDO kết nối CSDL an toàn\n- Xử lý Session, Cookie, Bảo mật đầu vào và Composer\n- Nguồn: GoalKicker Notes for Professionals.",
-            "cover_local": "covers/gk-phpbook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "PHPNotesForProfessionals.pdf",
-                    "local_path": "files/PHPNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 3644961
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/ReactJSBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Giáo trình ReactJS Thực chiến (GoalKicker PDF)",
-            "category": "Lập trình Web",
-            "description": "Tài liệu học xây dựng giao diện Single Page Application với thư viện ReactJS.\n- Component, JSX, Props & State Lifecycle\n- Xử lý sự kiện, Form và kết nối API RESTful\n- Nguồn: GoalKicker Notes for Professionals.",
-            "cover_local": "covers/gk-reactjsbook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "ReactJSNotesForProfessionals.pdf",
-                    "local_path": "files/ReactJSNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 1055852
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/CSSBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Cẩm nang CSS3 & Bố cục Web Responsive (GoalKicker PDF)",
-            "category": "Lập trình Web",
-            "description": "Tổng hợp kỹ thuật tạo kiểu giao diện web hiện đại với CSS3.\n- Flexbox, CSS Grid, Animations & Transitions\n- Media Queries và tối ưu hiển thị đa thiết bị.",
-            "cover_local": "covers/gk-cssbook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "CSSNotesForProfessionals.pdf",
-                    "local_path": "files/CSSNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 3408344
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/HTML5Book/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Giáo trình HTML5 & Web APIs (GoalKicker PDF)",
-            "category": "Lập trình Web",
-            "description": "Chuẩn HTML5 ngữ nghĩa, Canvas, SVG và các trình lưu trữ Web Storage.\n- Semantic HTML, Form Validation, Audio/Video\n- Web Workers và LocalStorage.",
-            "cover_local": "covers/gk-html5book.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "HTML5NotesForProfessionals.pdf",
-                    "local_path": "files/HTML5NotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 1368925
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/SQLBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Giáo trình Cơ sở dữ liệu & Ngôn ngữ SQL (GoalKicker PDF)",
-            "category": "Cơ sở dữ liệu",
-            "description": "Tài liệu chuẩn hóa truy vấn và thiết kế cơ sở dữ liệu quan hệ với SQL.\n- SELECT, JOIN đa bảng, GROUP BY, Subqueries\n- Window Functions, Stored Procedures và Triggers.",
-            "cover_local": "covers/gk-sqlbook.png",
-            "is_featured": true,
-            "files": [
-                {
-                    "file_name": "SQLNotesForProfessionals.pdf",
-                    "local_path": "files/SQLNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 1586797
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/MySQLBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Quản trị & Tối ưu Hóa MySQL (GoalKicker PDF)",
-            "category": "Cơ sở dữ liệu",
-            "description": "Hướng dẫn cài đặt, truy vấn và tối ưu hiệu năng hệ quản trị MySQL.\n- Kiểu dữ liệu, Indexing, Backup & Restore\n- Kết nối MySQL với PHP/Laravel/NodeJS.",
-            "cover_local": "covers/gk-mysqlbook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "MySQLNotesForProfessionals.pdf",
-                    "local_path": "files/MySQLNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 1966162
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/CPlusPlusBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Giáo trình Lập trình C++ Chuẩn hiện đại (GoalKicker PDF)",
-            "category": "Khoa học máy tính",
-            "description": "Tài liệu ngôn ngữ C++ từ con trỏ, quản lý bộ nhớ tới thư viện chuẩn STL.\n- OOP, Templates, Vectors/Maps/Sets trong STL\n- Con trỏ thông minh và tối ưu hiệu suất.",
-            "cover_local": "covers/gk-cplusplusbook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "CPlusPlusNotesForProfessionals.pdf",
-                    "local_path": "files/CPlusPlusNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 5111998
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/JavaBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Giáo trình Lập trình Java Toàn tập (GoalKicker PDF)",
-            "category": "Khoa học máy tính",
-            "description": "Nền tảng phát triển phần mềm hướng đối tượng với ngôn ngữ Java.\n- Collections Framework, Streams API, Multithreading\n- Xử lý ngoại lệ và kết nối JDBC.",
-            "cover_local": "covers/gk-javabook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "JavaNotesForProfessionals.pdf",
-                    "local_path": "files/JavaNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 7386481
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/CSharpBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Tài liệu Lập trình C# & .NET (GoalKicker PDF)",
-            "category": "Khoa học máy tính",
-            "description": "Cẩm nang phát triển ứng dụng Desktop, Game và Web API trên nền tảng C#.\n- LINQ, Async/Await, Delegates & Events\n- Nguyên lý SOLID và OOP nâng cao.",
-            "cover_local": "covers/gk-csharpbook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "CSharpNotesForProfessionals.pdf",
-                    "local_path": "files/CSharpNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 6120243
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/LinuxBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Cẩm nang Quản trị Hệ thống Linux (GoalKicker PDF)",
-            "category": "DevOps & Điện toán đám mây",
-            "description": "Tài liệu dòng lệnh Linux, phân quyền hệ thống và vận hành máy chủ.\n- Quản lý tiến trình, SSH, Cronjob, Firewall\n- Phân quyền tệp tin và giám sát tài nguyên.",
-            "cover_local": "covers/gk-linuxbook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "LinuxNotesForProfessionals.pdf",
-                    "local_path": "files/LinuxNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 878053
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/GitBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Quy trình Quản lý Mã nguồn với Git (GoalKicker PDF)",
-            "category": "DevOps & Điện toán đám mây",
-            "description": "Làm chủ Git từ các lệnh cơ bản đến xử lý xung đột khi làm việc nhóm.\n- Branching, Merging, Rebasing, Cherry-pick\n- Git Hooks và quy chuẩn Git Flow.",
-            "cover_local": "covers/gk-gitbook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "GitNotesForProfessionals.pdf",
-                    "local_path": "files/GitNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 2607237
-                }
-            ]
-        },
-        {
-            "source": "GoalKicker",
-            "source_url": "https://books.goalkicker.com/AndroidBook/",
-            "license": "Free Programming Books (GoalKicker / Stack Overflow Documentation CC BY-SA)",
-            "title": "Giáo trình Lập trình Di động Android (GoalKicker PDF)",
-            "category": "Lập trình di động",
-            "description": "Hướng dẫn xây dựng ứng dụng Android với Activity, Fragment và Material UI.\n- RecyclerView, SQLite, Retrofit REST API\n- Vòng đời ứng dụng và tối ưu giao diện mobile.",
-            "cover_local": "covers/gk-androidbook.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "AndroidNotesForProfessionals.pdf",
-                    "local_path": "files/AndroidNotesForProfessionals.pdf",
-                    "file_type": "pdf",
-                    "file_size": 12482489
-                }
-            ]
-        },
-        {
-            "source": "OpenStax (Rice University)",
-            "source_url": "https://openstax.org/details/books/introduction-python-programming",
-            "license": "CC BY 4.0",
-            "title": "[OpenStax] Introduction to Python Programming",
-            "category": "Khoa học máy tính",
-            "description": "Giáo trình đại học chính quy mã nguồn mở từ dự án OpenStax (Đại học Rice, Hoa Kỳ) phát hành theo giấy phép Creative Commons CC BY 4.0.\n- Lĩnh vực: Computer Science\n- Định dạng: Sách PDF đầy đủ chương, ví dụ minh họa và bài tập.",
-            "cover_local": "covers/os-python-programming.svg",
-            "is_featured": true,
-            "files": [
-                {
-                    "file_name": "OpenStax-Introduction_to_Python_Programming-WEB.pdf",
-                    "local_path": "files/OpenStax-Introduction_to_Python_Programming-WEB.pdf",
-                    "file_type": "pdf",
-                    "file_size": 9963388
-                }
-            ],
-            "cover_source_url": "https://assets.openstax.org/oscms-prodcms/media/documents/introduction_to_python_programming_web_card.svg"
-        },
-        {
-            "source": "OpenStax (Rice University)",
-            "source_url": "https://openstax.org/details/books/principles-macroeconomics-ap-courses",
-            "license": "CC BY 4.0",
-            "title": "[OpenStax] Principles of Macroeconomics for AP® Courses",
-            "category": "Giáo trình & Sách Ebook",
-            "description": "Giáo trình đại học chính quy mã nguồn mở từ dự án OpenStax (Đại học Rice, Hoa Kỳ) phát hành theo giấy phép Creative Commons CC BY 4.0.\n- Lĩnh vực: Giáo dục Đại học\n- Định dạng: Sách PDF đầy đủ chương, ví dụ minh họa và bài tập.",
-            "cover_local": "covers/os-macroeconomics.svg",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "OpenStax-PrinciplesofMacroeconomicsforAPCourses-OP.pdf",
-                    "local_path": "files/OpenStax-PrinciplesofMacroeconomicsforAPCourses-OP.pdf",
-                    "file_type": "pdf",
-                    "file_size": 11639409
-                }
-            ],
-            "cover_source_url": "https://assets.openstax.org/oscms-prodcms/media/documents/principles_of_macroeconomics_for_ap_courses_book_card.svg"
-        },
-        {
-            "source": "OpenStax (Rice University)",
-            "source_url": "https://openstax.org/details/books/principles-microeconomics-ap-courses",
-            "license": "CC BY 4.0",
-            "title": "[OpenStax] Principles of Microeconomics for AP® Courses",
-            "category": "Giáo trình & Sách Ebook",
-            "description": "Giáo trình đại học chính quy mã nguồn mở từ dự án OpenStax (Đại học Rice, Hoa Kỳ) phát hành theo giấy phép Creative Commons CC BY 4.0.\n- Lĩnh vực: Giáo dục Đại học\n- Định dạng: Sách PDF đầy đủ chương, ví dụ minh họa và bài tập.",
-            "cover_local": "covers/os-microeconomics.svg",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "OpenStax-PrinciplesofMicroeconomicsforAPCourses-OP.pdf",
-                    "local_path": "files/OpenStax-PrinciplesofMicroeconomicsforAPCourses-OP.pdf",
-                    "file_type": "pdf",
-                    "file_size": 11083063
-                }
-            ],
-            "cover_source_url": "https://assets.openstax.org/oscms-prodcms/media/documents/micro_economics_AP_2vxFCOM.svg"
-        },
-        {
-            "source": "VOER Việt Nam",
-            "source_url": "https://voer.edu.vn/c/he-quan-tri-co-so-du-lieu/fd2f579c",
-            "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
-            "title": "[VOER] Hệ quản trị cơ sở dữ liệu",
-            "category": "Cơ sở dữ liệu",
-            "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Điều khiển cạnh tranh(concurrency control)\n- Giới thiệu hệ cơ sở dữ liệu\n- Cấu trúc lưu trữ cho CSDL hướng đối tượng\n- Lưu trữ tệp tin\n- Hệ thống phục hồi(recovery system)",
-            "cover_local": "covers/voer-database-workbench.png",
-            "is_featured": true,
-            "files": [
-                {
-                    "file_name": "VOER-he-quan-tri-co-so-du-lieu.html",
-                    "local_path": "files/VOER-he-quan-tri-co-so-du-lieu.html",
-                    "file_type": "html",
-                    "file_size": 482671
-                }
-            ],
-            "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Mysql_workbench2.png/960px-Mysql_workbench2.png"
-        },
-        {
-            "source": "VOER Việt Nam",
-            "source_url": "https://voer.edu.vn/c/phan-tich-va-thiet-ke-he-thong-thong-tin-voi-uml/01f46fc2",
-            "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
-            "title": "[VOER] Phân tích và thiết kế Hệ thống thông tin với UML",
-            "category": "Khoa học máy tính",
-            "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Giới thiệu Use Case\n- Công cụ (Tool)\n- Tìm lớp\n- Giới thiệu UML\n- Tóm tắt về mô hình đối tượng",
-            "cover_local": "covers/voer-uml-diagram.png",
-            "is_featured": true,
-            "files": [
-                {
-                    "file_name": "VOER-phan-tich-va-thiet-ke-he-thong-thong-tin-voi-uml.html",
-                    "local_path": "files/VOER-phan-tich-va-thiet-ke-he-thong-thong-tin-voi-uml.html",
-                    "file_type": "html",
-                    "file_size": 123288
-                }
-            ],
-            "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/UML_diagram_of_classes_that_model_pages_and_titles_in_MediaWiki.svg/960px-UML_diagram_of_classes_that_model_pages_and_titles_in_MediaWiki.svg.png"
-        },
-        {
-            "source": "VOER Việt Nam",
-            "source_url": "https://voer.edu.vn/c/fundamentals-of-signal-processing/f2feed3c",
-            "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
-            "title": "[VOER] Fundamentals of Signal Processing",
-            "category": "Khoa học máy tính",
-            "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Fundamentals of Signal Processing\n- Imaging: Technologies, Applications, and Research\n- Beyond DSPA summer school\n- How to Apply to US Graduate Schools\n- Overview of US Engineering Education",
-            "cover_local": "covers/voer-signal-oscilloscope.jpg",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "VOER-fundamentals-of-signal-processing.html",
-                    "local_path": "files/VOER-fundamentals-of-signal-processing.html",
-                    "file_type": "html",
-                    "file_size": 21155
-                }
-            ],
-            "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Triangular_wave_and_square_wave_on_oscilloscope_screen.jpg/960px-Triangular_wave_and_square_wave_on_oscilloscope_screen.jpg"
-        },
-        {
-            "source": "VOER Việt Nam",
-            "source_url": "https://voer.edu.vn/c/cac-ung-dung-co-ban-cua-may-vi-tinh-trong-day-hoc-vat-ly/ecacee10",
-            "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
-            "title": "[VOER] Các ứng dụng cơ bản của máy vi tính trong dạy học vật lý",
-            "category": "Slide & Bài giảng tóm tắt",
-            "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 7 bài/chương biên soạn đầy đủ:\n- Các ví dụ minh họa về sử dụng máy vi tính và phần mềm dạy học vật lý\n- Các ví dụ minh họa về sử dụng máy vi tính và phần mềm dạy học vật lý\n- Thiết kế tiến trình dạy học bài: định luật bảo toàn động lượng\n- Tài liệu tham khảo Sử dụng máy vi tính và phần mềm dạy học vât lý\n- Tài liệu tham khảo Giáo trình tổ chức hoạt động nhân thức",
-            "cover_local": "covers/voer-physics-optics-lab.jpg",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "VOER-cac-ung-dung-co-ban-cua-may-vi-tinh-trong-day-hoc-vat-ly.html",
-                    "local_path": "files/VOER-cac-ung-dung-co-ban-cua-may-vi-tinh-trong-day-hoc-vat-ly.html",
-                    "file_type": "html",
-                    "file_size": 105573
-                }
-            ],
-            "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/FZU_Optics_PJachimova_4.jpg/960px-FZU_Optics_PJachimova_4.jpg"
-        },
-        {
-            "source": "VOER Việt Nam",
-            "source_url": "https://voer.edu.vn/c/kinh-te-luong/2d2e6a46",
-            "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
-            "title": "[VOER] Kinh Tế Lượng",
-            "category": "Giáo trình & Sách Ebook",
-            "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Hàm hồi quy tổng thể và hồi quy mẫu\n- Xác Suất\n- Dự báo với mô hình hồi quy\n- Bài tập kinh tế lương\n- Giới thiệu mô hình ARIMA",
-            "cover_local": "covers/voer-econometrics-regression.png",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "VOER-kinh-te-luong.html",
-                    "local_path": "files/VOER-kinh-te-luong.html",
-                    "file_type": "html",
-                    "file_size": 111188
-                }
-            ],
-            "cover_source_url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Linear_Regression_Plot.png"
-        },
-        {
-            "source": "VOER Việt Nam",
-            "source_url": "https://voer.edu.vn/c/giao-trinh-tieng-viet-kinh-te/3ec080b8",
-            "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
-            "title": "[VOER] Giáo trình Tiếng Việt Kinh Tế",
-            "category": "Giáo trình & Sách Ebook",
-            "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Các chủ đề thảo luận (Discussion) - Tiếng Việt ngành kinh tế\n- Thị trường tiêu dùng\n- Các khái niệm kinh tế cơ bản\n- Vấn nạn thất nghiệp toàn cầu\n- Ôn tập",
-            "cover_local": "covers/voer-economics-library.jpg",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "VOER-giao-trinh-tieng-viet-kinh-te.html",
-                    "local_path": "files/VOER-giao-trinh-tieng-viet-kinh-te.html",
-                    "file_type": "html",
-                    "file_size": 107306
-                }
-            ],
-            "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/University_of_Miskolc_Library_Reading_Room_2025_01.jpg/960px-University_of_Miskolc_Library_Reading_Room_2025_01.jpg"
-        },
-        {
-            "source": "VOER Việt Nam",
-            "source_url": "https://voer.edu.vn/c/introduction-to-sociology/c3ad3533",
-            "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
-            "title": "[VOER] Introduction to Sociology",
-            "category": "Tài liệu khác",
-            "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 7 bài/chương biên soạn đầy đủ:\n- Fiscal Policy, Investment, and Economic Growth\n- Inverses and Radical Functions\n- Counting Principles\n- Insurance and Imperfect Information\n- How Individuals Make Choices Based on Their Budget Constraint",
-            "cover_local": "covers/voer-sociology-lecture.jpg",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "VOER-introduction-to-sociology.html",
-                    "local_path": "files/VOER-introduction-to-sociology.html",
-                    "file_type": "html",
-                    "file_size": 248603
-                }
-            ],
-            "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Mathematics_lecture_at_the_Helsinki_University_of_Technology.jpg/960px-Mathematics_lecture_at_the_Helsinki_University_of_Technology.jpg"
-        },
-        {
-            "source": "VOER Việt Nam",
-            "source_url": "https://voer.edu.vn/c/staying-on-top-when-your-worlds-upside-down/be82eba8",
-            "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
-            "title": "[VOER] Staying on Top When Your World's Upside Down",
-            "category": "Tài liệu khác",
-            "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- The Principles Of  Courage And Perseverance by Paul Peterson\n- Miracles Are Made To Be Shared\n- Commitment Is The Foundation Of Perseverance\n- Take Your Purpose Seriously\n- A Lucky Coin Is What You Make Of It",
-            "cover_local": "covers/voer-study-notes.jpg",
-            "is_featured": false,
-            "files": [
-                {
-                    "file_name": "VOER-staying-on-top-when-your-worlds-upside-down.html",
-                    "local_path": "files/VOER-staying-on-top-when-your-worlds-upside-down.html",
-                    "file_type": "html",
-                    "file_size": 45827
-                }
-            ],
-            "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Young_woman_taking_notes_and_studying_at_desk_with_snacks_nearby_in_a_bright_workspace_setting.jpg/960px-Young_woman_taking_notes_and_studying_at_desk_with_snacks_nearby_in_a_bright_workspace_setting.jpg"
+          "file_name": "principles-macroeconomics-ap-courses.pdf",
+          "local_path": "files/principles-macroeconomics-ap-courses.pdf",
+          "file_type": "pdf",
+          "file_size": 11639409
         }
-    ]
+      ],
+      "author_email": "steven.a.greenlaw@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/c/he-quan-tri-co-so-du-lieu/fd2f579c",
+      "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
+      "title": "[VOER] Hệ quản trị cơ sở dữ liệu",
+      "category": "Cơ sở dữ liệu",
+      "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Điều khiển cạnh tranh(concurrency control)\n- Giới thiệu hệ cơ sở dữ liệu\n- Cấu trúc lưu trữ cho CSDL hướng đối tượng\n- Lưu trữ tệp tin\n- Hệ thống phục hồi(recovery system)",
+      "cover_local": "covers/voer-database-workbench.png",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "VOER-he-quan-tri-co-so-du-lieu.html",
+          "local_path": "files/VOER-he-quan-tri-co-so-du-lieu.html",
+          "file_type": "html",
+          "file_size": 482671
+        }
+      ],
+      "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Mysql_workbench2.png/960px-Mysql_workbench2.png",
+      "author_name": "Cộng đồng VOER Việt Nam",
+      "author_source_url": "https://voer.edu.vn/profile/1412",
+      "author_email": "voer@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/c/phan-tich-va-thiet-ke-he-thong-thong-tin-voi-uml/01f46fc2",
+      "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
+      "title": "[VOER] Phân tích và thiết kế Hệ thống thông tin với UML",
+      "category": "Khoa học máy tính",
+      "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Giới thiệu Use Case\n- Công cụ (Tool)\n- Tìm lớp\n- Giới thiệu UML\n- Tóm tắt về mô hình đối tượng",
+      "cover_local": "covers/voer-uml-diagram.png",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "VOER-phan-tich-va-thiet-ke-he-thong-thong-tin-voi-uml.html",
+          "local_path": "files/VOER-phan-tich-va-thiet-ke-he-thong-thong-tin-voi-uml.html",
+          "file_type": "html",
+          "file_size": 123288
+        }
+      ],
+      "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/UML_diagram_of_classes_that_model_pages_and_titles_in_MediaWiki.svg/960px-UML_diagram_of_classes_that_model_pages_and_titles_in_MediaWiki.svg.png",
+      "author_name": "Tôn Thất Hòa An",
+      "author_source_url": "https://voer.edu.vn/profile/1514",
+      "author_email": "ton.that.hoa.an@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/c/fundamentals-of-signal-processing/f2feed3c",
+      "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
+      "title": "[VOER] Fundamentals of Signal Processing",
+      "category": "Khoa học máy tính",
+      "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Fundamentals of Signal Processing\n- Imaging: Technologies, Applications, and Research\n- Beyond DSPA summer school\n- How to Apply to US Graduate Schools\n- Overview of US Engineering Education",
+      "cover_local": "covers/voer-signal-oscilloscope.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "VOER-fundamentals-of-signal-processing.html",
+          "local_path": "files/VOER-fundamentals-of-signal-processing.html",
+          "file_type": "html",
+          "file_size": 21155
+        }
+      ],
+      "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Triangular_wave_and_square_wave_on_oscilloscope_screen.jpg/960px-Triangular_wave_and_square_wave_on_oscilloscope_screen.jpg",
+      "author_name": "Do Minh",
+      "author_source_url": "https://voer.edu.vn/profile/702",
+      "author_email": "do.minh@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/c/cac-ung-dung-co-ban-cua-may-vi-tinh-trong-day-hoc-vat-ly/ecacee10",
+      "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
+      "title": "[VOER] Các ứng dụng cơ bản của máy vi tính trong dạy học vật lý",
+      "category": "Slide & Bài giảng tóm tắt",
+      "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 7 bài/chương biên soạn đầy đủ:\n- Các ví dụ minh họa về sử dụng máy vi tính và phần mềm dạy học vật lý\n- Các ví dụ minh họa về sử dụng máy vi tính và phần mềm dạy học vật lý\n- Thiết kế tiến trình dạy học bài: định luật bảo toàn động lượng\n- Tài liệu tham khảo Sử dụng máy vi tính và phần mềm dạy học vât lý\n- Tài liệu tham khảo Giáo trình tổ chức hoạt động nhân thức",
+      "cover_local": "covers/voer-physics-optics-lab.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "VOER-cac-ung-dung-co-ban-cua-may-vi-tinh-trong-day-hoc-vat-ly.html",
+          "local_path": "files/VOER-cac-ung-dung-co-ban-cua-may-vi-tinh-trong-day-hoc-vat-ly.html",
+          "file_type": "html",
+          "file_size": 105573
+        }
+      ],
+      "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/FZU_Optics_PJachimova_4.jpg/960px-FZU_Optics_PJachimova_4.jpg",
+      "author_name": "Cộng đồng VOER Việt Nam",
+      "author_source_url": "https://voer.edu.vn/profile/789",
+      "author_email": "voer@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/c/kinh-te-luong/2d2e6a46",
+      "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
+      "title": "[VOER] Kinh Tế Lượng",
+      "category": "Giáo trình & Sách Ebook",
+      "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Hàm hồi quy tổng thể và hồi quy mẫu\n- Xác Suất\n- Dự báo với mô hình hồi quy\n- Bài tập kinh tế lương\n- Giới thiệu mô hình ARIMA",
+      "cover_local": "covers/voer-econometrics-regression.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "VOER-kinh-te-luong.html",
+          "local_path": "files/VOER-kinh-te-luong.html",
+          "file_type": "html",
+          "file_size": 111188
+        }
+      ],
+      "cover_source_url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Linear_Regression_Plot.png",
+      "author_name": "Cộng đồng VOER Việt Nam",
+      "author_source_url": "https://voer.edu.vn/profile/77",
+      "author_email": "voer@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/c/giao-trinh-tieng-viet-kinh-te/3ec080b8",
+      "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
+      "title": "[VOER] Giáo trình Tiếng Việt Kinh Tế",
+      "category": "Giáo trình & Sách Ebook",
+      "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- Các chủ đề thảo luận (Discussion) - Tiếng Việt ngành kinh tế\n- Thị trường tiêu dùng\n- Các khái niệm kinh tế cơ bản\n- Vấn nạn thất nghiệp toàn cầu\n- Ôn tập",
+      "cover_local": "covers/voer-economics-library.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "VOER-giao-trinh-tieng-viet-kinh-te.html",
+          "local_path": "files/VOER-giao-trinh-tieng-viet-kinh-te.html",
+          "file_type": "html",
+          "file_size": 107306
+        }
+      ],
+      "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/University_of_Miskolc_Library_Reading_Room_2025_01.jpg/960px-University_of_Miskolc_Library_Reading_Room_2025_01.jpg",
+      "author_name": "Cộng đồng VOER Việt Nam",
+      "author_source_url": "https://voer.edu.vn/profile/445",
+      "author_email": "voer@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/c/introduction-to-sociology/c3ad3533",
+      "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
+      "title": "[VOER] Introduction to Sociology",
+      "category": "Tài liệu khác",
+      "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 7 bài/chương biên soạn đầy đủ:\n- Fiscal Policy, Investment, and Economic Growth\n- Inverses and Radical Functions\n- Counting Principles\n- Insurance and Imperfect Information\n- How Individuals Make Choices Based on Their Budget Constraint",
+      "cover_local": "covers/voer-sociology-lecture.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "VOER-introduction-to-sociology.html",
+          "local_path": "files/VOER-introduction-to-sociology.html",
+          "file_type": "html",
+          "file_size": 248603
+        }
+      ],
+      "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Mathematics_lecture_at_the_Helsinki_University_of_Technology.jpg/960px-Mathematics_lecture_at_the_Helsinki_University_of_Technology.jpg",
+      "author_name": "Cộng đồng VOER Việt Nam",
+      "author_source_url": "https://voer.edu.vn/profile/2251",
+      "author_email": "voer@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "VOER Việt Nam",
+      "source_url": "https://voer.edu.vn/c/staying-on-top-when-your-worlds-upside-down/be82eba8",
+      "license": "CC BY 3.0 (Vietnam Open Educational Resources)",
+      "title": "[VOER] Staying on Top When Your World's Upside Down",
+      "category": "Tài liệu khác",
+      "description": "Giáo trình học liệu mở tiếng Việt từ dự án Tài nguyên Giáo dục Mở Việt Nam (VOER).\nBao gồm 8 bài/chương biên soạn đầy đủ:\n- The Principles Of Courage And Perseverance by Paul Peterson\n- Miracles Are Made To Be Shared\n- Commitment Is The Foundation Of Perseverance\n- Take Your Purpose Seriously\n- A Lucky Coin Is What You Make Of It",
+      "cover_local": "covers/voer-study-notes.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "VOER-staying-on-top-when-your-worlds-upside-down.html",
+          "local_path": "files/VOER-staying-on-top-when-your-worlds-upside-down.html",
+          "file_type": "html",
+          "file_size": 45827
+        }
+      ],
+      "cover_source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Young_woman_taking_notes_and_studying_at_desk_with_snacks_nearby_in_a_bright_workspace_setting.jpg/960px-Young_woman_taking_notes_and_studying_at_desk_with_snacks_nearby_in_a_bright_workspace_setting.jpg",
+      "author_name": "Tye Joe",
+      "author_source_url": "https://voer.edu.vn/profile/1233",
+      "author_email": "tye.joe@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/business-law-i-essentials-2e",
+      "license": "CC BY 4.0 OpenStax",
+      "title": "[OpenStax] Business Law I Essentials (2nd Edition)",
+      "category": "Giáo trình & Sách Ebook",
+      "description": "Giáo trình Luật Kinh doanh & Sở hữu trí tuệ từ OpenStax (Rice University).\n- Hợp đồng, trách nhiệm pháp lý, đạo đức doanh nghiệp và luật công nghệ\n- Giấy phép mở CC BY 4.0.",
+      "author_name": "Mirande Valbrune",
+      "author_source_url": "https://openstax.org/details/books/business-law-i-essentials-2e",
+      "cover_local": "covers/os-business-law-i-essentials-2e.webp",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "business-law-i-essentials-2e.pdf",
+          "local_path": "files/business-law-i-essentials-2e.pdf",
+          "file_type": "pdf",
+          "file_size": 13076311
+        }
+      ],
+      "author_email": "mirande.valbrune@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "OpenStax (Rice University)",
+      "source_url": "https://openstax.org/details/books/introductory-business-statistics-2e",
+      "license": "CC BY 4.0 OpenStax",
+      "title": "[OpenStax] Introductory Business Statistics (2nd Edition)",
+      "category": "Khoa học máy tính",
+      "description": "Giáo trình Thống kê Kinh doanh & Phân tích Dữ liệu từ OpenStax (Rice University).\n- Thống kê mô tả, xác suất, phân phối chuẩn, kiểm định giả thuyết và hồi quy tuyến tính\n- Giấy phép mở CC BY 4.0.",
+      "author_name": "Alexander Holmes",
+      "author_source_url": "https://openstax.org/details/books/introductory-business-statistics-2e",
+      "cover_local": "covers/os-introductory-business-statistics-2e.jpg",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "introductory-business-statistics-2e.pdf",
+          "local_path": "files/introductory-business-statistics-2e.pdf",
+          "file_type": "pdf",
+          "file_size": 22795257
+        }
+      ],
+      "author_email": "alexander.holmes@lms.edu.vn",
+      "author_avatar_local": null
+    },
+    {
+      "source": "Green Tea Press",
+      "source_url": "https://greenteapress.com/wp/think-python-2e/",
+      "license": "CC BY-NC 3.0 (Allen B. Downey)",
+      "title": "[Green Tea Press] Think Python 2e — Tư duy Lập trình Python",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Cuốn sách kinh điển dạy tư duy khoa học máy tính thông qua ngôn ngữ Python của GS. Allen B. Downey.\n- Biến, biểu thức, đệ quy, cấu trúc dữ liệu, hướng đối tượng và phân tích thuật toán\n- Phù hợp cho người mới bắt đầu lẫn sinh viên CNTT.",
+      "author_name": "Allen Downey",
+      "author_source_url": "https://github.com/AllenDowney",
+      "author_avatar_local": "avatars/gh-allen.downey.jpg",
+      "cover_local": "covers/gtp-think-python-2e.jpg",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "ThinkPython2e.pdf",
+          "local_path": "files/ThinkPython2e.pdf",
+          "file_type": "pdf",
+          "file_size": 907689
+        }
+      ],
+      "author_email": "allen.downey@lms.edu.vn"
+    },
+    {
+      "source": "Green Tea Press",
+      "source_url": "https://greenteapress.com/wp/think-java-2e/",
+      "license": "CC BY-NC-SA 3.0 (Allen B. Downey & Chris Mayfield)",
+      "title": "[Green Tea Press] Think Java 2e — Tư duy Lập trình & OOP Java",
+      "category": "Khoa học máy tính",
+      "description": "Giáo trình nhập môn Java theo hướng phát triển tư duy giải quyết vấn đề và lập trình hướng đối tượng.\n- Biến, phương thức, mảng, chuỗi, lớp và thiết kế hướng đối tượng\n- Đồng tác giả: Chris Mayfield & Allen B. Downey.",
+      "author_name": "Chris Mayfield",
+      "author_source_url": "https://greenteapress.com/wp/think-java-2e/",
+      "author_avatar_local": null,
+      "cover_local": "covers/gtp-think-java-2e.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "ThinkJava2e.pdf",
+          "local_path": "files/ThinkJava2e.pdf",
+          "file_type": "pdf",
+          "file_size": 1957655
+        }
+      ],
+      "author_email": "chris.mayfield@lms.edu.vn"
+    },
+    {
+      "source": "Green Tea Press",
+      "source_url": "https://greenteapress.com/wp/think-stats-2e/",
+      "license": "CC BY-NC-SA 3.0 (Allen B. Downey)",
+      "title": "[Green Tea Press] Think Stats 2e — Xác suất & Thống kê bằng Python",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Tài liệu thực hành phân tích dữ liệu và thống kê ứng dụng trực tiếp bằng mã nguồn Python.\n- Phân phối xác suất, kiểm định giả thuyết, ước lượng và phân tích hồi quy\n- Phù hợp cho Khoa học Dữ liệu và Machine Learning.",
+      "author_name": "Allen Downey",
+      "author_source_url": "https://github.com/AllenDowney",
+      "author_avatar_local": "avatars/gh-allen.downey.jpg",
+      "cover_local": "covers/gtp-think-stats-2e.jpg",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "ThinkStats2e.pdf",
+          "local_path": "files/ThinkStats2e.pdf",
+          "file_type": "pdf",
+          "file_size": 2088824
+        }
+      ],
+      "author_email": "allen.downey@lms.edu.vn"
+    },
+    {
+      "source": "Green Tea Press",
+      "source_url": "https://greenteapress.com/wp/think-complexity-2e/",
+      "license": "CC BY-NC-SA 3.0 (Allen B. Downey)",
+      "title": "[Green Tea Press] Think Complexity 2e — Đồ thị & Hệ thống Phức tạp",
+      "category": "Khoa học máy tính",
+      "description": "Khám phá mô hình hóa hệ thống phức tạp, lý thuyết đồ thị, Cellular Automata và thuật toán mô phỏng bằng Python.\n- Đồ thị Small-World, Scale-Free Networks và Agent-Based Models.",
+      "author_name": "Allen Downey",
+      "author_source_url": "https://github.com/AllenDowney",
+      "author_avatar_local": "avatars/gh-allen.downey.jpg",
+      "cover_local": "covers/gtp-think-complexity-2e.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "ThinkComplexity2e.pdf",
+          "local_path": "files/ThinkComplexity2e.pdf",
+          "file_type": "pdf",
+          "file_size": 6363424
+        }
+      ],
+      "author_email": "allen.downey@lms.edu.vn"
+    },
+    {
+      "source": "Green Tea Press",
+      "source_url": "https://greenteapress.com/wp/think-dsp/",
+      "license": "CC BY-NC-SA 3.0 (Allen B. Downey)",
+      "title": "[Green Tea Press] Think DSP — Xử lý Tín hiệu Số với Python",
+      "category": "Khoa học máy tính",
+      "description": "Giáo trình Xử lý Tín hiệu Số (Digital Signal Processing) trực quan sử dụng Python, NumPy và SciPy.\n- Phân tích phổ FFT, lọc tín hiệu, tương quan và biến đổi DCT.",
+      "author_name": "Allen Downey",
+      "author_source_url": "https://github.com/AllenDowney",
+      "author_avatar_local": "avatars/gh-allen.downey.jpg",
+      "cover_local": "covers/gtp-think-dsp.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "ThinkDSP.pdf",
+          "local_path": "files/ThinkDSP.pdf",
+          "file_type": "pdf",
+          "file_size": 4276930
+        }
+      ],
+      "author_email": "allen.downey@lms.edu.vn"
+    },
+    {
+      "source": "Git SCM Open Book",
+      "source_url": "https://git-scm.com/book/en/v2",
+      "license": "CC BY-NC-SA 3.0 (Scott Chacon & Ben Straub)",
+      "title": "[Pro Git 2e] Làm chủ Git & Quy trình Quản lý Mã nguồn Toàn tập",
+      "category": "DevOps & Điện toán đám mây",
+      "description": "Ấn bản đầy đủ sách Pro Git 2nd Edition của Scott Chacon & Ben Straub.\n- Cơ chế lưu trữ Git Internals, Branching, Rebasing, Submodules và CI/CD workflow.",
+      "author_name": "Scott Chacon",
+      "author_source_url": "https://github.com/schacon",
+      "author_avatar_local": "avatars/gh-scott.chacon.jpg",
+      "cover_local": "covers/book-pro-git-2e.png",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "ProGit2ndEdition.pdf",
+          "local_path": "files/ProGit2ndEdition.pdf",
+          "file_type": "pdf",
+          "file_size": 18847129
+        }
+      ],
+      "author_email": "scott.chacon@lms.edu.vn"
+    },
+    {
+      "source": "PY4E Open Textbook",
+      "source_url": "https://www.py4e.com/book",
+      "license": "CC BY-NC-SA 3.0 (Dr. Charles Severance)",
+      "title": "[PY4E] Python for Everybody — Xử lý Dữ liệu & Web APIs",
+      "category": "Lập trình Web",
+      "description": "Giáo trình Python for Everybody (University of Michigan) do TS. Charles Severance biên soạn.\n- Lập trình Python cơ bản, Regex, HTTP, JSON/XML Web Services và SQLite.",
+      "author_name": "Charles Severance",
+      "author_source_url": "https://github.com/csev",
+      "author_avatar_local": "avatars/gh-charles.severance.jpg",
+      "cover_local": "covers/book-py4e-pythonlearn.png",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "PythonForEverybody.pdf",
+          "local_path": "files/PythonForEverybody.pdf",
+          "file_type": "pdf",
+          "file_size": 2369077
+        }
+      ],
+      "author_email": "charles.severance@lms.edu.vn"
+    },
+    {
+      "title": "[GitHub] cheat-sheet-pdf — 📜 A Cheat-Sheet Collection from the WWW",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "📜 A Cheat-Sheet Collection from the WWW\n\nNguồn: GitHub Repository sk3pp3r/cheat-sheet-pdf (2,463 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "sk3pp3r",
+      "author_email": "gh_sk3pp3r@lms.edu.vn",
+      "cover_local": "covers/gh-sk3pp3r-cheat-sheet-pdf.jpg",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "AWS-Basic-Cheat-Sheet.pdf",
+          "local_path": "files/gh-sk3pp3r-cheat-sheet-pdf-aws-basic-cheat-sheet.pdf",
+          "file_type": "pdf",
+          "file_size": 366811
+        },
+        {
+          "file_name": "GoogleCloudDeveloper.pdf",
+          "local_path": "files/gh-sk3pp3r-cheat-sheet-pdf-googleclouddeveloper.pdf",
+          "file_type": "pdf",
+          "file_size": 83825
+        },
+        {
+          "file_name": "cheat-sheet-pdf-README.md",
+          "local_path": "files/gh-sk3pp3r-cheat-sheet-pdf-readme.md",
+          "file_type": "md",
+          "file_size": 8402
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] cheatsheets — JavaScript and Node.js cheatsheets",
+      "category": "Lập trình Web",
+      "description": "JavaScript and Node.js cheatsheets\n\nNguồn: GitHub Repository azat-co/cheatsheets (1,352 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "azat-co",
+      "author_email": "gh_azat-co@lms.edu.vn",
+      "cover_local": "covers/gh-azat-co-cheatsheets.png",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "es6-cheatsheet-webapplog.pdf",
+          "local_path": "files/gh-azat-co-cheatsheets-es6-cheatsheet-webapplog.pdf",
+          "file_type": "pdf",
+          "file_size": 893383
+        },
+        {
+          "file_name": "express4-cheatsheet-webapplog.pdf",
+          "local_path": "files/gh-azat-co-cheatsheets-express4-cheatsheet-webapplog.pdf",
+          "file_type": "pdf",
+          "file_size": 472031
+        },
+        {
+          "file_name": "cheatsheets-README.md",
+          "local_path": "files/gh-azat-co-cheatsheets-readme.md",
+          "file_type": "md",
+          "file_size": 985
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] markdown-cheatsheet — ⬇️ The only Markdown Cheatsheet you will ever need to raise your docs to th",
+      "category": "Lập trình Web",
+      "description": "⬇️ The only Markdown Cheatsheet you will ever need to raise your docs to the next level. PDF included.\n\nNguồn: GitHub Repository im-luka/markdown-cheatsheet (589 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "im-luka",
+      "author_email": "gh_im-luka@lms.edu.vn",
+      "cover_local": "covers/gh-im-luka-markdown-cheatsheet.png",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "complete-markdown-cheatsheet.pdf",
+          "local_path": "files/gh-im-luka-markdown-cheatsheet-complete-markdown-cheatsheet.pdf",
+          "file_type": "pdf",
+          "file_size": 4720271
+        },
+        {
+          "file_name": "markdown-cheatsheet-README.md",
+          "local_path": "files/gh-im-luka-markdown-cheatsheet-readme.md",
+          "file_type": "md",
+          "file_size": 10029
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] python-regex-cheatsheet — Python 2.7 Regular Expression cheatsheet, as a restructured text document a",
+      "category": "Đề thi & Đề cương ôn tập",
+      "description": "Python 2.7 Regular Expression cheatsheet, as a restructured text document and Makefile to convert it to PDF\n\nNguồn: GitHub Repository tartley/python-regex-cheatsheet (515 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "tartley",
+      "author_email": "gh_tartley@lms.edu.vn",
+      "cover_local": "covers/gh-tartley-python-regex-cheatsheet.png",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "python-regex-cheatsheet-master.zip",
+          "local_path": "files/gh-tartley-python-regex-cheatsheet.zip",
+          "file_type": "zip",
+          "file_size": 3510
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] free-programming-books-zh_CN — :books: 免费的计算机编程类中文书籍，欢迎投稿",
+      "category": "Lập trình Web",
+      "description": ":books: 免费的计算机编程类中文书籍，欢迎投稿\n\nNguồn: GitHub Repository justjavac/free-programming-books-zh_CN (119,739 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "justjavac",
+      "author_email": "gh_justjavac@lms.edu.vn",
+      "cover_local": "covers/gh-justjavac-free-programming-books-zh-cn.png",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "free-programming-books-zh_CN-main.zip",
+          "local_path": "files/gh-justjavac-free-programming-books-zh-cn.zip",
+          "file_type": "zip",
+          "file_size": 38577
+        },
+        {
+          "file_name": "free-programming-books-zh_CN-README.md",
+          "local_path": "files/gh-justjavac-free-programming-books-zh-cn-readme.md",
+          "file_type": "md",
+          "file_size": 46287
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] laravel-dot-env-gen — generates a .env.gen file based on the existing project source code. Analis",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "generates a .env.gen file based on the existing project source code. Analises for not used .env variables and variables used that are not defined on the .env file\n\nNguồn: GitHub Repository mathiasgrimm/laravel-dot-env-gen (168 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "mathiasgrimm",
+      "author_email": "gh_mathiasgrimm@lms.edu.vn",
+      "cover_local": "covers/gh-mathiasgrimm-laravel-dot-env-gen.png",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "laravel-dot-env-gen-master.zip",
+          "local_path": "files/gh-mathiasgrimm-laravel-dot-env-gen.zip",
+          "file_type": "zip",
+          "file_size": 109704
+        },
+        {
+          "file_name": "laravel-dot-env-gen-README.md",
+          "local_path": "files/gh-mathiasgrimm-laravel-dot-env-gen-readme.md",
+          "file_type": "md",
+          "file_size": 1592
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] material-kit-react — React Dashboard made with Material UI’s components. Our pro template contai",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "React Dashboard made with Material UI’s components. Our pro template contains features like TypeScript version, authentication system with Firebase and Auth0 plus many other \n\nNguồn: GitHub Repository devias-io/material-kit-react (5,576 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "devias-io",
+      "author_email": "gh_devias-io@lms.edu.vn",
+      "cover_local": "covers/gh-devias-io-material-kit-react.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "material-kit-react-main.zip",
+          "local_path": "files/gh-devias-io-material-kit-react.zip",
+          "file_type": "zip",
+          "file_size": 3043678
+        },
+        {
+          "file_name": "material-kit-react-README.md",
+          "local_path": "files/gh-devias-io-material-kit-react-readme.md",
+          "file_type": "md",
+          "file_size": 3403
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] tailwind-dashboard-template — Mosaic Lite is a free admin dashboard template built on top of Tailwind CSS",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Mosaic Lite is a free admin dashboard template built on top of Tailwind CSS and fully coded in React. Made by\n\nNguồn: GitHub Repository cruip/tailwind-dashboard-template (2,855 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "cruip",
+      "author_email": "gh_cruip@lms.edu.vn",
+      "cover_local": "covers/gh-cruip-tailwind-dashboard-template.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "tailwind-dashboard-template-main.zip",
+          "local_path": "files/gh-cruip-tailwind-dashboard-template.zip",
+          "file_type": "zip",
+          "file_size": 123163
+        },
+        {
+          "file_name": "tailwind-dashboard-template-README.md",
+          "local_path": "files/gh-cruip-tailwind-dashboard-template-readme.md",
+          "file_type": "md",
+          "file_size": 3273
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] materio-mui-nextjs-admin-template-free — An enterprise-grade Next.js admin dashboard template. Made with developer e",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "An enterprise-grade Next.js admin dashboard template. Made with developer experience first: Next.js v14 (App Router), Material UI (MUI), Tailwind CSS, TypeScript, ESLint, Prettier, VSCode Configs !! 🚀\n\nNguồn: GitHub Repository themeselection/materio-mui-nextjs-admin-template-free (1,976 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "themeselection",
+      "author_email": "gh_themeselection@lms.edu.vn",
+      "cover_local": "covers/gh-themeselection-materio-mui-nextjs-admin-template-free.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "materio-mui-nextjs-admin-template-free-main.zip",
+          "local_path": "files/gh-themeselection-materio-mui-nextjs-admin-template-free.zip",
+          "file_type": "zip",
+          "file_size": 3736439
+        },
+        {
+          "file_name": "materio-mui-nextjs-admin-template-free-README.md",
+          "local_path": "files/gh-themeselection-materio-mui-nextjs-admin-template-free-readme.md",
+          "file_type": "md",
+          "file_size": 17365
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] nextjs-postgres-nextauth-tailwindcss-template — Admin dashboard template.",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Admin dashboard template.\n\nNguồn: GitHub Repository vercel/nextjs-postgres-nextauth-tailwindcss-template (1,621 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "vercel",
+      "author_email": "gh_vercel@lms.edu.vn",
+      "cover_local": "covers/gh-vercel-nextjs-postgres-nextauth-tailwindcss-template.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "nextjs-postgres-nextauth-tailwindcss-template-main.zip",
+          "local_path": "files/gh-vercel-nextjs-postgres-nextauth-tailwindcss-template.zip",
+          "file_type": "zip",
+          "file_size": 80216
+        },
+        {
+          "file_name": "nextjs-postgres-nextauth-tailwindcss-template-README.md",
+          "local_path": "files/gh-vercel-nextjs-postgres-nextauth-tailwindcss-template-readme.md",
+          "file_type": "md",
+          "file_size": 2187
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] free-react-tailwind-admin-dashboard — Free React Tailwind CSS Admin Dashboard Template - TailAdmin is a free and ",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Free React Tailwind CSS Admin Dashboard Template - TailAdmin is a free and open-source admin dashboard template built on React and Tailwind CSS, providing developers with everything they need to create a comprehensive, back-end, dashboard, or admin panel solution for upcoming web projects.\n\nNguồn: GitHub Repository TailAdmin/free-react-tailwind-admin-dashboard (1,310 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "TailAdmin",
+      "author_email": "gh_tailadmin@lms.edu.vn",
+      "cover_local": "covers/gh-tailadmin-free-react-tailwind-admin-dashboard.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "free-react-tailwind-admin-dashboard-README.md",
+          "local_path": "files/gh-tailadmin-free-react-tailwind-admin-dashboard-readme.md",
+          "file_type": "md",
+          "file_size": 8768
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] shadboard — Shadboard is an open-source admin dashboard template built with Next.js 15 ",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Shadboard is an open-source admin dashboard template built with Next.js 15 and Shadcn/ui components for scalable, user-friendly web apps. It's free for the community to use, learn from, and contribute to.\n\nNguồn: GitHub Repository Qualiora/shadboard (750 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "Qualiora",
+      "author_email": "gh_qualiora@lms.edu.vn",
+      "cover_local": "covers/gh-qualiora-shadboard.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "shadboard-main.zip",
+          "local_path": "files/gh-qualiora-shadboard.zip",
+          "file_type": "zip",
+          "file_size": 2747709
+        },
+        {
+          "file_name": "shadboard-README.md",
+          "local_path": "files/gh-qualiora-shadboard-readme.md",
+          "file_type": "md",
+          "file_size": 4087
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] admin-one-react-tailwind — Free React Next Tailwind 4.x admin dashboard template with typescript and d",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Free React Next Tailwind 4.x admin dashboard template with typescript and dark mode.\n\nNguồn: GitHub Repository justboil/admin-one-react-tailwind (586 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "justboil",
+      "author_email": "gh_justboil@lms.edu.vn",
+      "cover_local": "covers/gh-justboil-admin-one-react-tailwind.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "admin-one-react-tailwind-master.zip",
+          "local_path": "files/gh-justboil-admin-one-react-tailwind.zip",
+          "file_type": "zip",
+          "file_size": 155715
+        },
+        {
+          "file_name": "admin-one-react-tailwind-README.md",
+          "local_path": "files/gh-justboil-admin-one-react-tailwind-readme.md",
+          "file_type": "md",
+          "file_size": 6141
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] prml — Repository of notes, code and notebooks in Python for the book Pattern Reco",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Repository of notes, code and notebooks in Python for the book Pattern Recognition and Machine Learning by Christopher Bishop\n\nNguồn: GitHub Repository gerdm/prml (2,640 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "gerdm",
+      "author_email": "gh_gerdm@lms.edu.vn",
+      "cover_local": "covers/gh-gerdm-prml.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "prml-README.md",
+          "local_path": "files/gh-gerdm-prml-readme.md",
+          "file_type": "md",
+          "file_size": 4520
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] Algorithm_Interview_Notes-Chinese — 2018/2019/校招/春招/秋招/自然语言处理(NLP)/深度学习(Deep Learning)/机器学习(Machine Learning)/C",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "2018/2019/校招/春招/秋招/自然语言处理(NLP)/深度学习(Deep Learning)/机器学习(Machine Learning)/C/C++/Python/面试笔记，此外，还包括创建者看到的所有机器学习/深度学习面经中的问题。 除了其中 DL/ML 相关的，其他与算法岗相关的计算机知识也会记录。 但是不会包括如前端/测试/JAVA/Android等岗位中有关的问题。\n\nNguồn: GitHub Repository DarLiner/Algorithm_Interview_Notes-Chinese (2,497 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "DarLiner",
+      "author_email": "gh_darliner@lms.edu.vn",
+      "cover_local": "covers/gh-darliner-algorithm-interview-notes-chinese.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "[2015].VGGNet.(ICLR).pdf",
+          "local_path": "files/gh-darliner-algorithm-interview-notes-chinese-2015-vggnet-iclr.pdf",
+          "file_type": "pdf",
+          "file_size": 200010
+        },
+        {
+          "file_name": "[2016].Inception-(v1、v2、v3).(CVPR).pdf",
+          "local_path": "files/gh-darliner-algorithm-interview-notes-chinese-2016-inception-v1-v2-v3-cvpr.pdf",
+          "file_type": "pdf",
+          "file_size": 517626
+        },
+        {
+          "file_name": "Algorithm_Interview_Notes-Chinese-README.md",
+          "local_path": "files/gh-darliner-algorithm-interview-notes-chinese-readme.md",
+          "file_type": "md",
+          "file_size": 6017
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] Machine-Learning-Books-With-Python — Chapter by Chapter notes, exercises and code for a variety of machine learn",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Chapter by Chapter notes, exercises and code for a variety of machine learning books using Python\n\nNguồn: GitHub Repository tdpetrou/Machine-Learning-Books-With-Python (946 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "tdpetrou",
+      "author_email": "gh_tdpetrou@lms.edu.vn",
+      "cover_local": "covers/gh-tdpetrou-machine-learning-books-with-python.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "Machine-Learning-Books-With-Python-README.md",
+          "local_path": "files/gh-tdpetrou-machine-learning-books-with-python-readme.md",
+          "file_type": "md",
+          "file_size": 632
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] MITx_6.86x — Notes of MITx 6.86x - Machine Learning with Python: from Linear Models to D",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Notes of MITx 6.86x - Machine Learning with Python: from Linear Models to Deep Learning\n\nNguồn: GitHub Repository sylvaticus/MITx_6.86x (346 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "sylvaticus",
+      "author_email": "gh_sylvaticus@lms.edu.vn",
+      "cover_local": "covers/gh-sylvaticus-mitx-6-86x.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "MITx_6.86x_notes.md.pdf",
+          "local_path": "files/gh-sylvaticus-mitx-6-86x-mitx-6-86x-notes-md.pdf",
+          "file_type": "pdf",
+          "file_size": 2320865
+        },
+        {
+          "file_name": "Calendar-spring2020.pdf",
+          "local_path": "files/gh-sylvaticus-mitx-6-86x-calendar-spring2020.pdf",
+          "file_type": "pdf",
+          "file_size": 53365
+        },
+        {
+          "file_name": "MITx_6.86x-README.md",
+          "local_path": "files/gh-sylvaticus-mitx-6-86x-readme.md",
+          "file_type": "md",
+          "file_size": 4519
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] DATA-SCIENCE-NOTES — PYTHON, MACHINE LEARNING, SQL, TABLEAU",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "PYTHON, MACHINE LEARNING, SQL, TABLEAU\n\nNguồn: GitHub Repository PAVANINADELLA/DATA-SCIENCE-NOTES (314 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "PAVANINADELLA",
+      "author_email": "gh_pavaninadella@lms.edu.vn",
+      "cover_local": "covers/gh-pavaninadella-data-science-notes.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "1. PYTHON INTRODUCTION.pdf",
+          "local_path": "files/gh-pavaninadella-data-science-notes-1-python-introduction.pdf",
+          "file_type": "pdf",
+          "file_size": 2234387
+        },
+        {
+          "file_name": "10. ACCESSING  METHODS OF CLASS.pdf",
+          "local_path": "files/gh-pavaninadella-data-science-notes-10-accessing-methods-of-class.pdf",
+          "file_type": "pdf",
+          "file_size": 3900553
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] awesome-cheatsheets — 👩‍💻👨‍💻 Awesome cheatsheets for popular programming languages, framework",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "👩‍💻👨‍💻 Awesome cheatsheets for popular programming languages, frameworks and development tools. They include everything you should know in one single file.\n\nNguồn: GitHub Repository LeCoupa/awesome-cheatsheets (46,725 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "LeCoupa",
+      "author_email": "gh_lecoupa@lms.edu.vn",
+      "cover_local": "covers/gh-lecoupa-awesome-cheatsheets.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "awesome-cheatsheets-README.md",
+          "local_path": "files/gh-lecoupa-awesome-cheatsheets-readme.md",
+          "file_type": "md",
+          "file_size": 4296
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] DevOps-Guide —  DevOps Guide - Development to Production all configurations with basic not",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": " DevOps Guide - Development to Production all configurations with basic notes to debug efficiently.\n\nNguồn: GitHub Repository Tikam02/DevOps-Guide (9,383 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "Tikam02",
+      "author_email": "gh_tikam02@lms.edu.vn",
+      "cover_local": "covers/gh-tikam02-devops-guide.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "DevOps interview questions with answers.pdf",
+          "local_path": "files/gh-tikam02-devops-guide-devops-interview-questions-with-answers.pdf",
+          "file_type": "pdf",
+          "file_size": 222776
+        },
+        {
+          "file_name": "Managing_Kubernetes.pdf",
+          "local_path": "files/gh-tikam02-devops-guide-managing-kubernetes.pdf",
+          "file_type": "pdf",
+          "file_size": 2058829
+        },
+        {
+          "file_name": "DevOps-Guide-README.md",
+          "local_path": "files/gh-tikam02-devops-guide-readme.md",
+          "file_type": "md",
+          "file_size": 23718
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] cheatsheets — My Cheatsheet Repository",
+      "category": "Cơ sở dữ liệu",
+      "description": "My Cheatsheet Repository\n\nNguồn: GitHub Repository ruanbekker/cheatsheets (536 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "ruanbekker",
+      "author_email": "gh_ruanbekker@lms.edu.vn",
+      "cover_local": "covers/gh-ruanbekker-cheatsheets.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "cheatsheets-master.zip",
+          "local_path": "files/gh-ruanbekker-cheatsheets.zip",
+          "file_type": "zip",
+          "file_size": 249156
+        },
+        {
+          "file_name": "cheatsheets-README.md",
+          "local_path": "files/gh-ruanbekker-cheatsheets-readme.md",
+          "file_type": "md",
+          "file_size": 4419
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] devops-cheatsheet — A comprehensive collection of quick-reference cheatsheets for DevOps tools,",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "A comprehensive collection of quick-reference cheatsheets for DevOps tools, covering CI/CD, containerization, monitoring, security, cloud infrastructure, and networking. Perfect for DevOps engineers, sysadmins, developers, and newcomers looking for essential commands and best practices. Contributions are welcome!\n\nNguồn: GitHub Repository NotHarshhaa/devops-cheatsheet (383 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "NotHarshhaa",
+      "author_email": "gh_notharshhaa@lms.edu.vn",
+      "cover_local": "covers/gh-notharshhaa-devops-cheatsheet.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "devops-cheatsheet-master.zip",
+          "local_path": "files/gh-notharshhaa-devops-cheatsheet.zip",
+          "file_type": "zip",
+          "file_size": 128277
+        },
+        {
+          "file_name": "devops-cheatsheet-README.md",
+          "local_path": "files/gh-notharshhaa-devops-cheatsheet-readme.md",
+          "file_type": "md",
+          "file_size": 7177
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] kubernetes-complete-reference — Kubernetes reference, awesome, cheatsheet, concepts, tools, examples",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Kubernetes reference, awesome, cheatsheet, concepts, tools, examples\n\nNguồn: GitHub Repository ssbostan/kubernetes-complete-reference (194 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "ssbostan",
+      "author_email": "gh_ssbostan@lms.edu.vn",
+      "cover_local": "covers/gh-ssbostan-kubernetes-complete-reference.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "kubernetes-complete-reference-master.zip",
+          "local_path": "files/gh-ssbostan-kubernetes-complete-reference.zip",
+          "file_type": "zip",
+          "file_size": 164185
+        },
+        {
+          "file_name": "kubernetes-complete-reference-README.md",
+          "local_path": "files/gh-ssbostan-kubernetes-complete-reference-readme.md",
+          "file_type": "md",
+          "file_size": 13261
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] hand_detection — using Neural Networks (SSD) on Tensorflow.  This repo documents steps and s",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "using Neural Networks (SSD) on Tensorflow.  This repo documents steps and scripts used to train a hand detector using Tensorflow (Object Detection API). As with any DNN based task, the most expensive (and riskiest) part of the process has to do with finding or creating the right (annotated) dataset. I was interested mainly in detecting hands on a table (egocentric view point). I experimented first with the [Oxford Hands Dataset](http://www.robots.ox.ac.uk/~vgg/data/hands/) (the results were not good). I then tried the [Egohands Dataset](http://vision.soic.indiana.edu/projects/egohands/) which was a much better fit to my requirements.  The goal of this repo/post is to demonstrate how neural networks can be applied to the (hard) problem of tracking hands (egocentric and other views). Better still, provide code that can be adapted to other uses cases.  If you use this tutorial or models in your research or project, please cite [this](#citing-this-tutorial).  Here is the detector in action.  <img src=\"images/hand1.gif\" width=\"33.3%\"><img src=\"images/hand2.gif\" width=\"33.3%\"><img src=\"images/hand3.gif\" width=\"33.3%\"> Realtime detection on video stream from a webcam .  <img src=\"images/chess1.gif\" width=\"33.3%\"><img src=\"images/chess2.gif\" width=\"33.3%\"><img src=\"images/chess3.gif\" width=\"33.3%\"> Detection on a Youtube video.  Both examples above were run on a macbook pro **CPU** (i7, 2.5GHz, 16GB). Some fps numbers are:   | FPS  | Image Size | Device| Comments| | ------------- | ------------- | ------------- | ------------- | | 21  | 320 * 240  | Macbook pro (i7, 2.5GHz, 16GB) | Run without visualizing results| | 16  | 320 * 240  | Macbook pro (i7, 2.5GHz, 16GB) | Run while visualizing results (image above) | | 11  | 640 * 480  | Macbook pro (i7, 2.5GHz, 16GB) | Run while visualizing results (image above) |  > Note: The code in this repo is written and tested with Tensorflow `1.4.0-rc0`. Using a different version may result in [some errors](https://github.com/tensorflow/models/issues/1581). You may need to [generate your own frozen model](https://pythonprogramming.net/testing-custom-object-detector-tensorflow-object-detection-api-tutorial/?completed=/training-custom-objects-tensorflow-object-detection-api-tutorial/) graph using the [model checkpoints](model-checkpoint) in the repo to fit your TF version.    **Content of this document** - Motivation - Why Track/Detect hands with Neural Networks - Data preparation and network training in Tensorflow (Dataset, Import, Training) - Training the hand detection Model - Using the Detector to Detect/Track hands - Thoughts on Optimizations.  > P.S if you are using or have used the models provided here, feel free to reach out on twitter ([@vykthur](https://twitter.com/vykthur)) and share your work!  ## Motivation - Why Track/Detect hands with Neural Networks?  There are several existing approaches to tracking hands in the computer vision domain. Incidentally, many of these approaches are rule based (e.g extracting background based on texture and boundary features, distinguishing between hands and background using color histograms and HOG classifiers,) making them not very robust. For example, these algorithms might get confused if the background is unusual or in situations where sharp changes in lighting conditions cause sharp changes in skin color or the tracked object becomes occluded.(see [here for a review](https://www.cse.unr.edu/~bebis/handposerev.pdf) paper on hand pose estimation from the HCI perspective)  With sufficiently large datasets, neural networks provide opportunity to train models that perform well and address challenges of existing object tracking/detection algorithms - varied/poor lighting, noisy environments, diverse viewpoints and even occlusion. The main drawbacks to usage for real-time tracking/detection is that they can be complex, are relatively slow compared to tracking-only algorithms and it can be quite expensive to assemble a good dataset. But things are changing with advances in fast neural networks.  Furthermore, this entire area of work has been made more approachable by deep learning frameworks (such as the tensorflow object detection api) that simplify the process of training a model for custom object detection. More importantly, the advent of fast neural network models like ssd, faster r-cnn, rfcn (see [here](https://github.com/tensorflow/models/blob/master/research/object_detection/g3doc/detection_model_zoo.md#coco-trained-models-coco-models) ) etc make neural networks an attractive candidate for real-time detection (and tracking) applications. Hopefully, this repo demonstrates this.  > If you are not interested in the process of training the detector, you can skip straight to applying the [pretrained model I provide in detecting hands](#detecting-hands).  Training a model is a multi-stage process (assembling dataset, cleaning, splitting into training/test partitions and generating an inference graph). While I lightly touch on the details of these parts, there are a few other tutorials cover training a custom object detector using the tensorflow object detection api in more detail[ see [here](https://pythonprogramming.net/training-custom-objects-tensorflow-object-detection-api-tutorial/) and [here](https://towardsdatascience.com/how-to-train-your-own-object-detector-with-tensorflows-object-detector-api-bec72ecfe1d9) ]. I recommend you walk through those if interested in training a custom object detector from scratch.  ## Data preparation and network training in Tensorflow (Dataset, Import, Training)  **The Egohands Dataset**  The hand detector model is built using data from the [Egohands Dataset](http://vision.soic.indiana.edu/projects/egohands/) dataset. This dataset works well for several reasons. It contains high quality, pixel level annotations (>15000 ground truth labels) where hands are located across 4800 images. All images are captured from an egocentric view (Google glass) across 48 different environments (indoor, outdoor) and activities (playing cards, chess, jenga, solving puzzles etc).  <img src=\"images/egohandstrain.jpg\" width=\"100%\">  If you will be using the Egohands dataset, you can cite them as follows:  > Bambach, Sven, et al. \"Lending a hand: Detecting hands and recognizing activities in complex egocentric interactions.\" Proceedings of the IEEE International Conference on Computer Vision. 2015.  The Egohands dataset (zip file with labelled data) contains 48 folders of locations where video data was collected (100 images per folder). ``` -- LOCATION_X   -- frame_1.jpg   -- frame_2.jpg   ...   -- frame_100.jpg   -- polygons.mat  // contains annotations for all 100 images in current folder -- LOCATION_Y   -- frame_1.jpg   -- frame_2.jpg   ...   -- frame_100.jpg   -- polygons.mat  // contains annotations for all 100 images in current folder   ```  **Converting data to Tensorflow Format**  Some initial work needs to be done to the Egohands dataset to transform it into the format (`tfrecord`) which Tensorflow needs to train a model. This repo contains `egohands_dataset_clean.py` a script that will help you generate these csv files.  - Downloads the egohands datasets - Renames all files to include their directory names to ensure each filename is unique - Splits the dataset into train (80%), test (10%) and eval (10%) folders. - Reads in `polygons.mat` for each folder, generates bounding boxes and visualizes them to ensure correctness (see image above). - Once the script is done running, you should have an images folder containing three folders - train, test and eval. Each of these folders should also contain a csv label document each - `train_labels.csv`, `test_labels.csv`  that can be used to generate `tfrecords`  Note: While the egohands dataset provides four separate labels for hands (own left, own right, other left, and other right), for my purpose, I am only interested in the general `hand` class and label all training data as `hand`. You can modify the data prep script to generate `tfrecords` that support 4 labels.  Next: convert your dataset + csv files to tfrecords. A helpful guide on this can be found [here](https://pythonprogramming.net/creating-tfrecord-files-tensorflow-object-detection-api-tutorial/).For each folder, you should be able to generate  `train.record`, `test.record` required in the training process.   ## Training the hand detection Model  Now that the dataset has been assembled (and your tfrecords), the next task is to train a model based on this. With neural networks, it is possible to use a process called [transfer learning](https://www.tensorflow.org/tutorials/image_retraining) to shorten the amount of time needed to train the entire model. This means we can take an existing model (that has been trained well on a related domain (here image classification) and retrain its final layer(s) to detect hands for us. Sweet!. Given that neural networks sometimes have thousands or millions of parameters that can take weeks or months to train, transfer learning helps shorten training time to possibly hours. Tensorflow does offer a few models (in the tensorflow [model zoo](https://github.com/tensorflow/models/blob/master/research/object_detection/g3doc/detection_model_zoo.md#coco-trained-models-coco-models)) and I chose to use the `ssd_mobilenet_v1_coco` model as my start point given it is currently (one of) the fastest models (read the SSD research [paper here](https://arxiv.org/pdf/1512.02325.pdf)). The training process can be done locally on your CPU machine which may take a while or better on a (cloud) GPU machine (which is what I did). For reference, training on my macbook pro (tensorflow compiled from source to take advantage of the mac's cpu architecture) the maximum speed I got was 5 seconds per step as opposed to the ~0.5 seconds per step I got with a GPU. For reference it would take about 12 days to run 200k steps on my mac (i7, 2.5GHz, 16GB) compared to ~5hrs on a GPU.  > **Training on your own images**: Please use the [guide provided by Harrison from pythonprogramming](https://pythonprogramming.net/training-custom-objects-tensorflow-object-detection-api-tutorial/) on how to generate tfrecords given your label csv files and your images. The guide also covers how to start the training process if training locally. [see [here] (https://pythonprogramming.net/training-custom-objects-tensorflow-object-detection-api-tutorial/)]. If training in the cloud using a service like GCP, see the [guide here](https://github.com/tensorflow/models/blob/master/research/object_detection/g3doc/running_on_cloud.md).  As the training process progresses, the expectation is that total loss (errors) gets reduced to its possible minimum (about a value of 1 or thereabout). By observing the tensorboard graphs for total loss(see image below), it should be possible to get an idea of when the training process is complete (total loss does not decrease with further iterations/steps). I ran my training job for 200k steps (took about 5 hours) and stopped at a total Loss (errors) value of 2.575.(In retrospect, I could have stopped the training at about 50k steps and gotten a similar total loss value). With tensorflow, you can also run an evaluation concurrently that assesses your model to see how well it performs on the test data. A commonly used metric for performance is mean average precision (mAP) which is single number used to summarize the area under the precision-recall curve.  mAP is a measure of how well the model generates a bounding box that has at least a 50% overlap with the ground truth bounding box in our test dataset. For the hand detector trained here, the mAP value was **0.9686@0.5IOU**. mAP values range from 0-1, the higher the better.     <img src=\"images/accuracy.jpg\" width=\"100%\">  Once training is completed, the trained inference graph (`frozen_inference_graph.pb`) is then exported (see the earlier referenced guides for how to do this) and saved in the `hand_inference_graph` folder. Now its time to do some interesting detection.  ## Using the Detector to Detect/Track hands   If you have not done this yet, please following the guide on installing [Tensorflow and the Tensorflow object detection api](https://github.com/tensorflow/models/blob/master/research/object_detection/g3doc/installation.md). This will walk you through setting up the tensorflow framework, cloning the tensorflow github repo and a guide on    - Load the `frozen_inference_graph.pb` trained on the hands dataset as well as the corresponding label map. In this repo, this is done in the `utils/detector_utils.py` script by the `load_inference_graph` method.   ```python   detection_graph = tf.Graph()     with detection_graph.as_default():         od_graph_def = tf.GraphDef()         with tf.gfile.GFile(PATH_TO_CKPT, 'rb') as fid:             serialized_graph = fid.read()             od_graph_def.ParseFromString(serialized_graph)             tf.import_graph_def(od_graph_def, name='')         sess = tf.Session(graph=detection_graph)     print(\">  ====== Hand Inference graph loaded.\")   ``` - Detect hands. In this repo, this is done in the `utils/detector_utils.py` script by the `detect_objects` method.   ```python   (boxes, scores, classes, num) = sess.run(         [detection_boxes, detection_scores,             detection_classes, num_detections],         feed_dict={image_tensor: image_np_expanded})   ``` - Visualize detected bounding detection_boxes. In this repo, this is done in the `utils/detector_utils.py` script by the `draw_box_on_image` method.   This repo contains two scripts that tie all these steps together.  - detect_multi_threaded.py : A threaded implementation for reading camera video input detection and detecting. Takes a set of command line flags to set parameters such as `--display` (visualize detections), image parameters `--width` and `--height`, videe `--source` (0 for camera) etc. - detect_single_threaded.py : Same as above, but single threaded. This script works for video files by setting the video source parameter videe `--source` (path to a video file).   ```cmd   # load and run detection on video at path \"videos/chess.mov\"   python detect_single_threaded.py --source videos/chess.mov ```  > Update: If you do have errors loading the frozen inference graph in this repo, feel free to generate a new graph that fits your TF version from the model-checkpoint in this repo. Use the [export_inference_graph.py](https://github.com/tensorflow/models/blob/master/research/object_detection/export_inference_graph.py) script provided in the tensorflow object detection api repo. More guidance on this [here](https://pythonprogramming.net/testing-custom-object-detector-tensorflow-object-detection-api-tutorial/?completed=/training-custom-objects-tensorflow-object-detection-api-tutorial/).  ## Thoughts on Optimization. A few things that led to noticeable performance increases.  - Threading: Turns out that reading images from a webcam is a heavy I/O event and if run on the main application thread can slow down the program. I implemented some good ideas from [Adrian Rosebuck](https://www.pyimagesearch.com/2017/02/06/faster-video-file-fps-with-cv2-videocapture-and-opencv/) on parrallelizing image capture across multiple worker threads. This mostly led to an FPS increase of about 5 points. - For those new to Opencv, images from the `cv2.read()` method return images in [BGR format](https://www.learnopencv.com/why-does-opencv-use-bgr-color-format/). Ensure you convert to RGB before detection (accuracy will be much reduced if you dont). ```python cv2.cvtColor(image_np, cv2.COLOR_BGR2RGB) ``` - Keeping your input image small will increase fps without any significant accuracy drop.(I used about 320 x 240 compared to the 1280 x 720 which my webcam provides).  - Model Quantization. Moving from the current 32 bit to 8 bit can achieve up to 4x reduction in memory required to load and store models. One way to further speed up this model is to explore the use of [8-bit fixed point quantization](https://heartbeat.fritz.ai/8-bit-quantization-and-tensorflow-lite-speeding-up-mobile-inference-with-low-precision-a882dfcafbbd).  Performance can also be increased by a clever combination of tracking algorithms with the already decent detection and this is something I am still experimenting with. Have ideas for optimizing better, please share!  <img src=\"images/general.jpg\" width=\"100%\"> Note: The detector does reflect some limitations associated with the training set. This includes non-egocentric viewpoints, very noisy backgrounds (e.g in a sea of hands) and sometimes skin tone.  There is opportunity to improve these with additional data.   ## Integrating Multiple DNNs.  One way to make things more interesting is to integrate our new knowledge of where \"hands\" are with other detectors trained to recognize other objects. Unfortunately, while our hand detector can in fact detect hands, it cannot detect other objects (a factor or how it is trained). To create a detector that classifies multiple different objects would mean a long involved process of assembling datasets for each class and a lengthy training process.    > Given the above, a potential strategy is to explore structures that allow us **efficiently** interleave output form multiple pretrained models for various object classes and have them detect multiple objects on a single image.    An example of this is with my primary use case where I am interested in understanding the position of objects on a table with respect to hands on same table. I am currently doing some work on a threaded application that loads multiple detectors and outputs bounding boxes on a single image. More on this soon.\n\nNguồn: GitHub Repository molyswu/hand_detection (288 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "molyswu",
+      "author_email": "gh_molyswu@lms.edu.vn",
+      "cover_local": "covers/gh-molyswu-hand-detection.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "hand_detection-README.md",
+          "local_path": "files/gh-molyswu-hand-detection-readme.md",
+          "file_type": "md",
+          "file_size": 18694
+        }
+      ]
+    },
+    {
+      "title": "[GitHub] Major-project-list — A list of practical projects that anyone can solve in any programming langu",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "A list of practical projects that anyone can solve in any programming language (See solutions). These projects are divided into multiple categories, and each category has its own folder.  To get started, simply fork this repo.  CONTRIBUTING See ways of contributing to this repo. You can contribute solutions (will be published in this repo) to existing problems, add new projects, or remove existing ones. Make sure you follow all instructions properly.  Solutions You can find implementations of these projects in many other languages by other users in this repo.  Credits  Problems are motivated by the ones shared at:  Martyr2’s Mega Project List Rosetta Code Table of Contents Numbers Classic Algorithms Graph Data Structures Text Networking Classes Threading Web Files Databases Graphics and Multimedia Security Numbers Find PI to the Nth Digit - Enter a number and have the program generate PI up to that many decimal places. Keep a limit to how far the program will go.  Find e to the Nth Digit - Just like the previous problem, but with e instead of PI. Enter a number and have the program generate e up to that many decimal places. Keep a limit to how far the program will go.  Fibonacci Sequence - Enter a number and have the program generate the Fibonacci sequence to that number or to the Nth number.  Prime Factorization - Have the user enter a number and find all Prime Factors (if there are any) and display them.  Next Prime Number - Have the program find prime numbers until the user chooses to stop asking for the next one.  Find Cost of Tile to Cover W x H Floor - Calculate the total cost of the tile it would take to cover a floor plan of width and height, using a cost entered by the user.  Mortgage Calculator - Calculate the monthly payments of a fixed-term mortgage over given Nth terms at a given interest rate. Also, figure out how long it will take the user to pay back the loan. For added complexity, add an option for users to select the compounding interval (Monthly, Weekly, Daily, Continually).  Change Return Program - The user enters a cost and then the amount of money given. The program will figure out the change and the number of quarters, dimes, nickels, pennies needed for the change.  Binary to Decimal and Back Converter - Develop a converter to convert a decimal number to binary or a binary number to its decimal equivalent.  Calculator - A simple calculator to do basic operators. Make it a scientific calculator for added complexity.  Unit Converter (temp, currency, volume, mass, and more) - Converts various units between one another. The user enters the type of unit being entered, the type of unit they want to convert to, and then the value. The program will then make the conversion.  Alarm Clock - A simple clock where it plays a sound after X number of minutes/seconds or at a particular time.  Distance Between Two Cities - Calculates the distance between two cities and allows the user to specify a unit of distance. This program may require finding coordinates for the cities like latitude and longitude.  Credit Card Validator - Takes in a credit card number from a common credit card vendor (Visa, MasterCard, American Express, Discoverer) and validates it to make sure that it is a valid number (look into how credit cards use a checksum).  Tax Calculator - Asks the user to enter a cost and either a country or state tax. It then returns the tax plus the total cost with tax.  Factorial Finder - The Factorial of a positive integer, n, is defined as the product of the sequence n, n-1, n-2, ...1, and the factorial of zero, 0, is defined as being 1. Solve this using both loops and recursion.  Complex Number Algebra - Show addition, multiplication, negation, and inversion of complex numbers in separate functions. (Subtraction and division operations can be made with pairs of these operations.) Print the results for each operation tested.  Happy Numbers - A happy number is defined by the following process. Starting with any positive integer, replace the number by the sum of the squares of its digits, and repeat the process until the number equals 1 (where it will stay), or it loops endlessly in a cycle which does not include 1. Those numbers for which this process ends in 1 are happy numbers, while those that do not end in 1 are unhappy numbers. Display an example of your output here. Find the first 8 happy numbers.  Number Names - Show how to spell out a number in English. You can use a preexisting implementation or roll your own, but you should support inputs up to at least one million (or the maximum value of your language's default bounded integer type if that's less). Optional: Support for inputs other than positive integers (like zero, negative integers, and floating-point numbers).  Coin Flip Simulation - Write some code that simulates flipping a single coin however many times the user decides. The code should record the outcomes and count the number of tails and heads.  Limit Calculator - Ask the user to enter f(x) and the limit value, then return the value of the limit statement Optional: Make the calculator capable of supporting infinite limits.  Fast Exponentiation - Ask the user to enter 2 integers a and b and output a^b (i.e. pow(a,b)) in O(LG n) time complexity.  Classic Algorithms Collatz Conjecture - Start with a number n > 1. Find the number of steps it takes to reach one using the following process: If n is even, divide it by 2. If n is odd, multiply it by 3 and add 1.  Sorting - Implement two types of sorting algorithms: Merge sort and bubble sort.  Closest pair problem - The closest pair of points problem or closest pair problem is a problem of computational geometry: given n points in metric space, find a pair of points with the smallest distance between them.  Sieve of Eratosthenes - The sieve of Eratosthenes is one of the most efficient ways to find all of the smaller primes (below 10 million or so).  Graph Graph from links - Create a program that will create a graph or network from a series of links.  Eulerian Path - Create a program that will take as an input a graph and output either an Eulerian path or an Eulerian cycle, or state that it is not possible. An Eulerian path starts at one node and traverses every edge of a graph through every node and finishes at another node. An Eulerian cycle is an eulerian Path that starts and finishes at the same node.  Connected Graph - Create a program that takes a graph as an input and outputs whether every node is connected or not.  Dijkstra’s Algorithm - Create a program that finds the shortest path through a graph using its edges.  Minimum Spanning Tree - Create a program that takes a connected, undirected graph with weights and outputs the minimum spanning tree of the graph i.e., a subgraph that is a tree, contains all the vertices, and the sum of its weights is the least possible.  Data Structures Inverted index - An Inverted Index is a data structure used to create full-text search. Given a set of text files, implement a program to create an inverted index. Also, create a user interface to do a search using that inverted index which returns a list of files that contain the query term/terms. The search index can be in memory.  Text Fizz Buzz - Write a program that prints the numbers from 1 to 100. But for multiples of three print “Fizz” instead of the number and for the multiples of five print “Buzz”. For numbers which are multiples of both three and five print “FizzBuzz”.  Reverse a String - Enter a string and the program will reverse it and print it out.  Pig Latin - Pig Latin is a game of alterations played in the English language game. To create the Pig Latin form of an English word the initial consonant sound is transposed to the end of the word and an ay is affixed (Ex.: \"banana\" would yield anana-bay). Read Wikipedia for more information on rules.  Count Vowels - Enter a string and the program counts the number of vowels in the text. For added complexity have it report a sum of each vowel found.  Check if Palindrome - Checks if the string entered by the user is a palindrome. That is that it reads the same forwards as backward like “racecar”  Count Words in a String - Counts the number of individual words in a string. For added complexity read these strings in from a text file and generate a summary.  Text Editor - Notepad-style application that can open, edit, and save text documents. Optional: Add syntax highlighting and other features.  RSS Feed Creator - Given a link to RSS/Atom Feed, get all posts and display them.  Quote Tracker (market symbols etc) - A program that can go out and check the current value of stocks for a list of symbols entered by the user. The user can set how often the stocks are checked. For CLI, show whether the stock has moved up or down. Optional: If GUI, the program can show green up and red down arrows to show which direction the stock value has moved.  Guestbook / Journal - A simple application that allows people to add comments or write journal entries. It can allow comments or not and timestamps for all entries. Could also be made into a shoutbox. Optional: Deploy it on Google App Engine or Heroku or any other PaaS (if possible, of course).  Vigenere / Vernam / Ceasar Ciphers - Functions for encrypting and decrypting data messages. Then send them to a friend.  Regex Query Tool - A tool that allows the user to enter a text string and then in a separate control enter a regex pattern. It will run the regular expression against the source text and return any matches or flag errors in the regular expression.  Networking FTP Program - A file transfer program that can transfer files back and forth from a remote web sever.  Bandwidth Monitor - A small utility program that tracks how much data you have uploaded and downloaded from the net during the course of your current online session. See if you can find out what periods of the day you use more and less and generate a report or graph that shows it.  Port Scanner - Enter an IP address and a port range where the program will then attempt to find open ports on the given computer by connecting to each of them. On any successful connections mark the port as open.  Mail Checker (POP3 / IMAP) - The user enters various account information include web server and IP, protocol type (POP3 or IMAP), and the application will check for email at a given interval.  Country from IP Lookup - Enter an IP address and find the country that IP is registered in. Optional: Find the Ip automatically.  Whois Search Tool - Enter an IP or host address and have it look it up through whois and return the results to you.  Site Checker with Time Scheduling - An application that attempts to connect to a website or server every so many minute or a given time and check if it is up. If it is down, it will notify you by email or by posting a notice on the screen.  Classes Product Inventory Project - Create an application that manages an inventory of products. Create a product class that has a price, id, and quantity on hand. Then create an inventory class that keeps track of various products and can sum up the inventory value.  Airline / Hotel Reservation System - Create a reservation system that books airline seats or hotel rooms. It charges various rates for particular sections of the plane or hotel. For example, first class is going to cost more than a coach. Hotel rooms have penthouse suites which cost more. Keep track of when rooms will be available and can be scheduled.  Company Manager - Create a hierarchy of classes - abstract class Employee and subclasses HourlyEmployee, SalariedEmployee, Manager, and Executive. Everyone's pay is calculated differently, research a bit about it. After you've established an employee hierarchy, create a Company class that allows you to manage the employees. You should be able to hire, fire, and raise employees.  Bank Account Manager - Create a class called Account which will be an abstract class for three other classes called CheckingAccount, SavingsAccount, and BusinessAccount. Manage credits and debits from these accounts through an ATM-style program.  Patient / Doctor Scheduler - Create a patient class and a doctor class. Have a doctor that can handle multiple patients and set up a scheduling program where a doctor can only handle 16 patients during an 8 hr workday.  Recipe Creator and Manager - Create a recipe class with ingredients and put them in a recipe manager program that organizes them into categories like desserts, main courses, or by ingredients like chicken, beef, soups, pies, etc.  Image Gallery - Create an image abstract class and then a class that inherits from it for each image type. Put them in a program that displays them in a gallery-style format for viewing.  Shape Area and Perimeter Classes - Create an abstract class called Shape and then inherit from it other shapes like diamond, rectangle, circle, triangle, etc. Then have each class override the area and perimeter functionality to handle each shape type.  Flower Shop Ordering To Go - Create a flower shop application that deals in flower objects and use those flower objects in a bouquet object which can then be sold. Keep track of the number of objects and when you may need to order more.  Family Tree Creator - Create a class called Person which will have a name, when they were born, and when (and if) they died. Allow the user to create these Person classes and put them into a family tree structure. Print out the tree to the screen.  Threading Create A Progress Bar for Downloads - Create a progress bar for applications that can keep track of a download in progress. The progress bar will be on a separate thread and will communicate with the main thread using delegates.  Bulk Thumbnail Creator - Picture processing can take a bit of time for some transformations. Especially if the image is large. Create an image program that can take hundreds of images and converts them to a specified size in the background thread while you do other things. For added complexity, have one thread handling re-sizing, have another bulk renaming of thumbnails, etc.  Web Page Scraper - Create an application that connects to a site and pulls out all links, or images, and saves them to a list. Optional: Organize the indexed content and don’t allow duplicates. Have it put the results into an easily searchable index file.  Online White Board - Create an application that allows you to draw pictures, write notes and use various colors to flesh out ideas for projects. Optional: Add a feature to invite friends to collaborate on a whiteboard online.  Get Atomic Time from Internet Clock - This program will get the true atomic time from an atomic time clock on the Internet. Use any one of the atomic clocks returned by a simple Google search.  Fetch Current Weather - Get the current weather for a given zip/postal code. Optional: Try locating the user automatically.  Scheduled Auto Login and Action - Make an application that logs into a given site on a schedule and invokes a certain action and then logs out. This can be useful for checking webmail, posting regular content, or getting info for other applications and saving it to your computer.  E-Card Generator - Make a site that allows people to generate their own little e-cards and send them to other people. Do not use Flash. Use a picture library and perhaps insightful mottos or quotes.  Content Management System - Create a content management system (CMS) like Joomla, Drupal, PHP Nuke, etc. Start small. Optional: Allow for the addition of modules/addons.  Web Board (Forum) - Create a forum for you and your buddies to post, administer and share thoughts and ideas.  CAPTCHA Maker - Ever see those images with letters numbers when you signup for a service and then ask you to enter what you see? It keeps web bots from automatically signing up and spamming. Try creating one yourself for online forms.  Files Quiz Maker - Make an application that takes various questions from a file, picked randomly, and puts together a quiz for students. Each quiz can be different and then reads a key to grade the quizzes.  Sort Excel/CSV File Utility - Reads a file of records, sorts them, and then writes them back to the file. Allow the user to choose various sort style and sorting based on a particular field.  Create Zip File Maker - The user enters various files from different directories and the program zips them up into a zip file. Optional: Apply actual compression to the files. Start with Huffman Algorithm.  PDF Generator - An application that can read in a text file, HTML file, or some other file and generates a PDF file out of it. Great for a web-based service where the user uploads the file and the program returns a PDF of the file. Optional: Deploy on GAE or Heroku if possible.  Mp3 Tagger - Modify and add ID3v1 tags to MP3 files. See if you can also add in the album art into the MP3 file’s header as well as other ID3v2 tags.  Code Snippet Manager - Another utility program that allows coders to put in functions, classes, or other tidbits to save for use later. Organized by the type of snippet or language the coder can quickly lookup code. Optional: For extra practice try adding syntax highlighting based on the language.  Databases SQL Query Analyzer - A utility application in which a user can enter a query and have it run against a local database and look for ways to make it more efficient.  Remote SQL Tool - A utility that can execute queries on remote servers from your local computer across the Internet. It should take in a remote host, user name, and password, run the query and return the results.  Report Generator - Create a utility that generates a report based on some tables in a database. Generates sales reports based on the order/order details tables or sums up the day's current database activity.  Event Scheduler and Calendar - Make an application that allows the user to enter a date and time of an event, event notes, and then schedule those events on a calendar. The user can then browse the calendar or search the calendar for specific events. Optional: Allow the application to create re-occurrence events that reoccur every day, week, month, year, etc.  Budget Tracker - Write an application that keeps track of a household’s budget. The user can add expenses, income, and recurring costs to find out how much they are saving or losing over a period of time. Optional: Allow the user to specify a date range and see the net flow of money in and out of the house budget for that time period.  TV Show Tracker - Got a favorite show you don’t want to miss? Don’t have a PVR or want to be able to find the show to then PVR it later? Make an application that can search various online TV Guide sites, locate the shows/times/channels and add them to a database application. The database/website then can send you email reminders that a show is about to start and which channel it will be on.  Travel Planner System - Make a system that allows users to put together their own little travel itinerary and keep track of the airline/hotel arrangements, points of interest, budget, and schedule.  Graphics and Multimedia Slide Show - Make an application that shows various pictures in a slide show format. Optional: Try adding various effects like fade in/out, star wipe, and window blinds transitions.  Stream Video from Online - Try to create your own online streaming video player.  Mp3 Player - A simple program for playing your favorite music files. Add features you think are missing from your favorite music player.  Watermarking Application - Have some pictures you want copyright protected? Add your own logo or text lightly across the background so that no one can simply steal your graphics off your site. Make a program that will add this watermark to the picture. Optional: Use threading to process multiple images simultaneously.  Turtle Graphics - This is a common project where you create a floor of 20 x 20 squares. Using various commands you tell a turtle to draw a line on the floor. You have moved forward, left or right, lift or drop the pen, etc. Do a search online for \"Turtle Graphics\" for more information. Optional: Allow the program to read in the list of commands from a file.  GIF Creator A program that puts together multiple images (PNGs, JPGs, TIFFs) to make a smooth GIF that can be exported. Optional: Make the program convert small video files to GIFs as well.  Security Caesar cipher - Implement a Caesar cipher, both encoding, and decoding. The key is an integer from 1 to 25. This cipher rotates the letters of the alphabet (A to Z). The encoding replaces each letter with the 1st to 25th next letter in the alphabet (wrapping Z to A). So key 2 encrypts \"HI\" to \"JK\", but key 20 encrypts \"HI\" to \"BC\". This simple \"monoalphabetic substitution cipher\" provides almost no security, because an attacker who has the encoded message can either use frequency analysis to guess the key, or just try all 25 keys.\n\nNguồn: GitHub Repository ManojKumarPatnaik/Major-project-list (266 stars). Tệp đính kèm gồm tài liệu/mã nguồn tải trực tiếp từ kho lưu trữ chính thức.",
+      "author_name": "ManojKumarPatnaik",
+      "author_email": "gh_manojkumarpatnaik@lms.edu.vn",
+      "cover_local": "covers/gh-manojkumarpatnaik-major-project-list.png",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "Major-project-list-main.zip",
+          "local_path": "files/gh-manojkumarpatnaik-major-project-list.zip",
+          "file_type": "zip",
+          "file_size": 1611710
+        },
+        {
+          "file_name": "Major-project-list-README.md",
+          "local_path": "files/gh-manojkumarpatnaik-major-project-list-readme.md",
+          "file_type": "md",
+          "file_size": 19285
+        }
+      ]
+    },
+    {
+      "title": "Effortless Continuous Deployment for Laravel with GitHub Actions",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "In this video, we'll show you how to set up effortless continuous deployment for your web projects using GitHub Actions, with a practical example in Laravel. Whether you're new to automation or looking to streamline your deployment process, this guide will walk you through every step. Say goodbye to manual deployments and hello to efficiency! \n\nIf you want to support my work:\nhttps://buymeacoffee.com/glennraya\n\nDeployment YAML Script: https://github.com/glennraya/laravel-...\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Glenn Raya (YouTube).",
+      "author_name": "Glenn Raya",
+      "author_email": "ytdoc_ucckxnahtnrlmye-h6quiqra@lms.edu.vn",
+      "cover_local": "covers/yt-C9_O9dn7SzY.jpg",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "effortless-continuous-deployment-for-laravel--notes.md",
+          "local_path": "files/yt-C9_O9dn7SzY-guide.md",
+          "file_type": "md",
+          "file_size": 857
+        }
+      ]
+    },
+    {
+      "title": "How to Run Laravel Project Downloaded from GitHub LIKE A PRO",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "🔧 How to Run Laravel Project Downloaded from GitHub | Step-by-Step Guide 🔧\n\nIn this video, you'll learn how to run a Laravel project that you've downloaded or cloned from GitHub. Whether you're working on a client project or exploring open-source Laravel applications, this tutorial will help you set up and run the project smoothly on your local machine.\n\n👉 What You’ll Learn:\n\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Web Tech Knowledge (YouTube).",
+      "author_name": "Web Tech Knowledge",
+      "author_email": "ytdoc_ucenydojo4nu2sbhz1smsbxw@lms.edu.vn",
+      "cover_local": "covers/yt-yVkx0-IASvM.jpg",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "how-to-run-laravel-project-downloaded-from-gi-notes.md",
+          "local_path": "files/yt-yVkx0-IASvM-guide.md",
+          "file_type": "md",
+          "file_size": 1984
+        }
+      ]
+    },
+    {
+      "title": "Upload Laravel Project to GitHub | Step-by-Step Beginner’s Guide",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Hi there 👋, I’m Soeng Souy (StarCode Kh)\n-------------------------------------------\n🌱 I’m currently creating a sample Laravel and React Vue Livewire\n👯 I’m looking to collaborate on open-source PHP & JavaScript projects\n💬 Ask me about Laravel, MySQL, or Flutter\n⚡ Fun fact: I love turning ☕️ into code!\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh 𝗦𝘁𝗮𝗿𝗖𝗼𝗱𝗲 𝗞𝗵 (YouTube).",
+      "author_name": "𝗦𝘁𝗮𝗿𝗖𝗼𝗱𝗲 𝗞𝗵",
+      "author_email": "ytdoc_ucdx2cu2-csmjstds34sdrfq@lms.edu.vn",
+      "cover_local": "covers/yt-8Tv1wNJg2vg.jpg",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "upload-laravel-project-to-github-step-by-step-notes.md",
+          "local_path": "files/yt-8Tv1wNJg2vg-guide.md",
+          "file_type": "md",
+          "file_size": 2985
+        }
+      ]
+    },
+    {
+      "title": "[#52] Đưa Dự Án Laravel Lên GitHub  | Lập Trình Website Laravel 11",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "🚀 XÂY DỰNG WEBSITE BÁN RAU CỦ BẰNG LARAVEL TỪ A ĐẾN Z\nToàn bộ series hướng dẫn xây dựng một website bán rau củ thực tế với Laravel 11, từ phân tích, thiết kế đến xây dựng đầy đủ các chức năng như: đăng ký/đăng nhập, giỏ hàng, thanh toán trực tuyến, gợi ý sản phẩm theo người dùng, phân quyền, trang quản trị,...\n\n✅ Phù hợp cho người mới học Laravel hoặc muốn làm dự án thực tế\n✅ Tách riêng phần client và admin chuẩn chỉnh\n✅ Hướng dẫn theo flow chuyên nghiệp, dễ hiểu\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Nguyễn Minh Diện (YouTube).",
+      "author_name": "Nguyễn Minh Diện",
+      "author_email": "ytdoc_ucll3gzfo9ivsw9d4hwkvh8a@lms.edu.vn",
+      "cover_local": "covers/yt-wB0tQo5Zwnc.jpg",
+      "is_featured": true,
+      "files": [
+        {
+          "file_name": "52-ua-du-an-laravel-len-github-lap-trinh-webs-notes.md",
+          "local_path": "files/yt-wB0tQo5Zwnc-guide.md",
+          "file_type": "md",
+          "file_size": 1318
+        }
+      ]
+    },
+    {
+      "title": "How To Upload Laravel Project On GitHub Tutorial Step By Step",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "How To Upload Laravel Project To Github Tutorial Step By Step\n\nGit Download Link : https://git-scm.com/downloads\n\n#github\n#laravel\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Web Tech Knowledge (YouTube).",
+      "author_name": "Web Tech Knowledge",
+      "author_email": "ytdoc_ucenydojo4nu2sbhz1smsbxw@lms.edu.vn",
+      "cover_local": "covers/yt-ksY7-hgmURw.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "how-to-upload-laravel-project-on-github-tutor-notes.md",
+          "local_path": "files/yt-ksY7-hgmURw-guide.md",
+          "file_type": "md",
+          "file_size": 1456
+        }
+      ]
+    },
+    {
+      "title": "React + Laravel Project in 10 hours - Build and Deploy",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "🚀 Get VPS Server with as low as $3.99 per month. Check https://hostinger.com/thecodeholic. Use coupon code \"THECODEHOLIC\" for an EXTRA 10% OFF 🚀\n\nIn this video, we will build a full-stack survey project using React and Laravel, and deploy it on a Virtual Private Server (VPS) in just 10 hours! We will start by setting up the Laravel backend and connecting it to a React frontend. Then, we will implement the survey functionality, allowing users to create and take surveys. Finally, we will deploy our project to a VPS, making it accessible to the world. Join me for this comprehensive, step-by-step guide to building and deploying a React + Laravel project.\n\n🔥 Check my 23 hours course \"Build and\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh The Codeholic (YouTube).",
+      "author_name": "The Codeholic",
+      "author_email": "ytdoc_uc-umecp-kf0z4e6kbxcpv1w@lms.edu.vn",
+      "cover_local": "covers/yt-bHRe5XNP5l8.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "react-laravel-project-in-10-hours-build-and-d-notes.md",
+          "local_path": "files/yt-bHRe5XNP5l8-guide.md",
+          "file_type": "md",
+          "file_size": 3655
+        }
+      ]
+    },
+    {
+      "title": "Run Laravel project after downloading from github/gitlab | Robot Balok",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Laravel is a free, open-source PHP web framework, created by Taylor Otwell and intended for the development of web applications following the model–view–controller architectural pattern.\n\nGitHub is a web-based hosting service for version control using git. It is mostly used for computer code. It offers all of the distributed version control and source code management functionality of Git as well as adding its own features.\n\nThis video is about how to run Laravel project after downloading from github/gitlab | Robot Balok.\n\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Robot Balok (YouTube).",
+      "author_name": "Robot Balok",
+      "author_email": "ytdoc_uc8fqyivt9w95-loy7qpk9cw@lms.edu.vn",
+      "cover_local": "covers/yt-D5MZaCmpxvM.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "run-laravel-project-after-downloading-from-gi-notes.md",
+          "local_path": "files/yt-D5MZaCmpxvM-guide.md",
+          "file_type": "md",
+          "file_size": 1583
+        }
+      ]
+    },
+    {
+      "title": "Laravel + React Ecommerce #4 — Build a Fully Editable Hero Slider (Admin to Frontend)",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "🛒 In this Episode of the Laravel + React Ecommerce series, we build a fully responsive, fully editable Hero Slider — powered by Swiper.js on the frontend and completely controllable from the admin panel. Episode (4) of the complete full stack series.\n\nTired of tutorials that stop at a to-do app? In this series, we're building a production-ready online store step by step: a powerful admin dashboard AND a modern customer storefront, using Laravel and React together with the official Laravel React starter kit (Inertia.js).\n\nIn this episode, you'll learn:\nPrompting Claude to scaffold the Hero Slider section\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Ajeet Singh Baddan (YouTube).",
+      "author_name": "Ajeet Singh Baddan",
+      "author_email": "ytdoc_uctk6cqdnr-giro-hpbmwcxq@lms.edu.vn",
+      "cover_local": "covers/yt-4_K4KeW2t8g.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "laravel-react-ecommerce-4-build-a-fully-edita-notes.md",
+          "local_path": "files/yt-4_K4KeW2t8g-guide.md",
+          "file_type": "md",
+          "file_size": 3073
+        }
+      ]
+    },
+    {
+      "title": "Demo Source Code Website Bán Sách Laravel & React Js P1 | Đồ Án 2025",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "🔗 Danh sách source code:\nhttps://docs.google.com/spreadsheets/...\n\n📌 LẬP TRÌNH VLOG\nChia sẻ kiến thức lập trình, source code, phần mềm, ứng dụng và những dự án công nghệ thực tế.\n\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Lập Trình Vlog (YouTube).",
+      "author_name": "Lập Trình Vlog",
+      "author_email": "ytdoc_ucagrcjnyhvbzuljgu84xqyg@lms.edu.vn",
+      "cover_local": "covers/yt-zvWPVcH7GVU.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "demo-source-code-website-ban-sach-laravel-rea-notes.md",
+          "local_path": "files/yt-zvWPVcH7GVU-guide.md",
+          "file_type": "md",
+          "file_size": 826
+        }
+      ]
+    },
+    {
+      "title": "How to upload laravel project into github 2023!",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Assalamualaikum \nWelcome to Code Learn Factory YouTube channel. \n\nMy name is Md. Saiful Islam.I am professional #software  #engineer  and I am able to provide you your professional #website  and #web #application  #services. I have 8 years + professional #experience  in #IT fields. I'm very passionate to my #website #designing  and #development  Skills and always try to the job most professionally and looking forward to execute and implement your great ideas, Thoughts and goals. \n\nContent Details \n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Code Learn Factory (YouTube).",
+      "author_name": "Code Learn Factory",
+      "author_email": "ytdoc_uc-istxqqxhdd1jzrkzpzu0a@lms.edu.vn",
+      "cover_local": "covers/yt-ThiUYXE9ypc.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "how-to-upload-laravel-project-into-github-202-notes.md",
+          "local_path": "files/yt-ThiUYXE9ypc-guide.md",
+          "file_type": "md",
+          "file_size": 2043
+        }
+      ]
+    },
+    {
+      "title": "React + Laravel Full-stack Application | Build and Deploy",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "🚀 Get 3 months of Hosting FOR FREE + FREE domain. Check https://hostinger.com/thecodeholic. Use coupon code \"THECODEHOLIC\" for an EXTRA 10% OFF 🚀\n\nIn this video we will learn how to build full stack application with Laravel and react and how to deploy it on custom domain.\n\nSupport me by subscribing - https://bit.ly/2xTQOI0\n\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh The Codeholic (YouTube).",
+      "author_name": "The Codeholic",
+      "author_email": "ytdoc_uc-umecp-kf0z4e6kbxcpv1w@lms.edu.vn",
+      "cover_local": "covers/yt-qJq9ZMB2Was.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "react-laravel-full-stack-application-build-an-notes.md",
+          "local_path": "files/yt-qJq9ZMB2Was-guide.md",
+          "file_type": "md",
+          "file_size": 1934
+        }
+      ]
+    },
+    {
+      "title": "Hướng Dẫn Sử Dụng Và Tải Tài Liệu Trên Github Cho Người Mới Bắt Đầu !",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Bạn đang gặp khó khăn khi tìm kiếm và sử dụng tài liệu trên Github? Video này chính là hướng dẫn sử dụng tài liệu trên Github chi tiết và dễ hiểu nhất dành cho bạn!\n\nGithub không chỉ là nơi lưu trữ mã nguồn (code) mà còn là một kho tàng tài liệu, sách, khóa học và các bộ công cụ vô giá. Tuy nhiên, giao diện của Github đôi khi làm người mới bị \"ngợp\". Trong video hôm nay, mình sẽ từng bước hướng dẫn bạn cách đọc cấu trúc của một Repository, cách tìm kiếm tài liệu (Docs, Readme), và cách tải file/tài liệu về máy một cách chuẩn xác nhất.\n\nBạn đang gặp khó khăn khi tìm kiếm và sử dụng tài liệu trên Github? Video này chính là hướng dẫn sử dụng tài liệu trên Github chi tiết và dễ hiểu nhất dành ch\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh CES GLOBAL (YouTube).",
+      "author_name": "CES GLOBAL",
+      "author_email": "ytdoc_ucsp289bvnicnr0xeywnhjqw@lms.edu.vn",
+      "cover_local": "covers/yt-v9uVMgvLNlo.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "huong-dan-su-dung-va-tai-tai-lieu-tren-github-notes.md",
+          "local_path": "files/yt-v9uVMgvLNlo-guide.md",
+          "file_type": "md",
+          "file_size": 2351
+        }
+      ]
+    },
+    {
+      "title": "Đưa code lên github trong 1 nốt nhạc",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Cũng nhờ sự uy tín, nhiệt tình, tận tâm hướng dẫn và kèm cặp hàng ngày. Mình vẫn luôn được các bạn học viên yên tâm và tin tưởng theo học kèm 1-1 ☺️\nHi vọng hình thức học kèm 1-1 sẽ luôn là hình thức tạo ra chất lượng học tập tốt nhất cho các bạn học viên. Giúp các bạn học viên học tập ở trạng thái tốt nhất. Được hướng dẫn và kèm cặp nhanh chóng khi gặp khó khăn. \nVà đặc biệt, hàng ngày các bạn học viên có thể hỏi bài và trao đổi bài thoải mái. Giúp các bạn học viên nhanh chóng hiểu bài. 🤓\nCác bạn học viên không còn lo lúc gặp khó khăn hay lỗi code không biết hỏi ai nữa nhé. Vì đã có Học Lập Trình Kèm 1-1.  😎\nBạn nào còn có thắc mắc về các khóa học lập trình kèm 1-1 thì đừng ngần ngại mà h\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Học Lập Trình Kèm 1-1 (YouTube).",
+      "author_name": "Học Lập Trình Kèm 1-1",
+      "author_email": "ytdoc_ucepq2n5udorib3iwouym3ra@lms.edu.vn",
+      "cover_local": "covers/yt-jVAeaIb-Kyg.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "ua-code-len-github-trong-1-not-nhac-notes.md",
+          "local_path": "files/yt-jVAeaIb-Kyg-guide.md",
+          "file_type": "md",
+          "file_size": 3050
+        }
+      ]
+    },
+    {
+      "title": "Hướng dẫn GitHub từ A đến Z cho người mới",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "GitHub từ A đến Z cho người mới\n\nBạn đã nghe nói đến GitHub để lưu, quản lý và làm việc nhóm nhưng ... vẫn chưa biết dùng như thế nào.\n\nVideo này đi từ đầu đến cuối bằng giao diện web, dễ hiểu cho người mới hoàn toàn.\n\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Xin chào, Tôi là Minh. (YouTube).",
+      "author_name": "Xin chào, Tôi là Minh.",
+      "author_email": "ytdoc_uczikhddjusaxsbvdpu2kbmq@lms.edu.vn",
+      "cover_local": "covers/yt-OwgooEeMj9o.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "huong-dan-github-tu-a-en-z-cho-nguoi-moi-notes.md",
+          "local_path": "files/yt-OwgooEeMj9o-guide.md",
+          "file_type": "md",
+          "file_size": 1903
+        }
+      ]
+    },
+    {
+      "title": "Dịch PDF sang tiếng Việt và 35 ngôn ngữ khác mà vẫn giữ nguyên bố cục - VI-Trans",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "https://github.com/breslee1707/VI-Tra...\n\nVI-Translate là một ứng dụng desktop mã nguồn mở giúp bạn dịch tài liệu PDF sang tiếng Việt và 35 ngôn ngữ khác mà vẫn giữ nguyên bố cục, công thức, bảng và hình ảnh. Công cụ này rất hữu ích cho những người làm việc với tài liệu PDF, đặc biệt là những ai cần dịch tài liệu chuyên môn hoặc tài liệu có nhiều định dạng nội dung. Với tính năng dễ sử dụng, VI-Translate phù hợp cho cả người mới bắt đầu và những người cần một công cụ nhanh chóng, không cần cài đặt thêm phần mềm.\n\n*Tính năng:*\n*Giữ nguyên bố cục:* Dịch tài liệu mà không làm thay đổi vị trí đoạn văn, công thức, bảng, hình, mục lục hoặc tài liệu tham khảo.\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Review Repo (YouTube).",
+      "author_name": "Review Repo",
+      "author_email": "ytdoc_ucygn9qvuqo1lnfbvvv6otva@lms.edu.vn",
+      "cover_local": "covers/yt-1a1H88Op8Bw.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "dich-pdf-sang-tieng-viet-va-35-ngon-ngu-khac--notes.md",
+          "local_path": "files/yt-1a1H88Op8Bw-guide.md",
+          "file_type": "md",
+          "file_size": 1941
+        }
+      ]
+    },
+    {
+      "title": "Từ gà tới pro Git và Github trong 20 phút - Tự học Git siêu tốc",
+      "category": "DevOps & Điện toán đám mây",
+      "description": "Hôm nay, tụi mình lại tiếp tục học Git siêu tốc trong 20 phút nha.\n\nLink slide: https://docs.google.com/presentation/...\n\nNhớ subscribe cho mình nhe: https://bit.ly/codedaotube\n\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Phạm Huy Hoàng (YouTube).",
+      "author_name": "Phạm Huy Hoàng",
+      "author_email": "ytdoc_ucdv9tn79v3ecsdpc1ajvkaw@lms.edu.vn",
+      "cover_local": "covers/yt-1JuYQgpbrW0.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "tu-ga-toi-pro-git-va-github-trong-20-phut-tu--notes.md",
+          "local_path": "files/yt-1JuYQgpbrW0-guide.md",
+          "file_type": "md",
+          "file_size": 3059
+        }
+      ]
+    },
+    {
+      "title": "Hướng Dẫn Sử Dụng Code (Repo) Trên GitHub Từ A-Z Cho Người Mới !!!",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Bạn tìm thấy một dự án (Repository) cực hay trên GitHub nhưng lại lúng túng không biết cách tải về và sử dụng như thế nào? Đừng lo, video này sẽ hướng dẫn bạn từng bước từ cách đọc hiểu một Repo, tải code về máy tính (Download ZIP & Clone), cho đến cách cài đặt để dự án có thể chạy thành công.\n\nDù bạn là lập trình viên mới vào nghề hay chỉ là người muốn ứng dụng các công cụ mã nguồn mở vào công việc, video này sẽ giúp bạn làm chủ GitHub một cách dễ dàng!\n\n🔥 ĐẶC BIỆT: NÂNG CẤP KỸ NĂNG CÔNG NGHỆ VÀ TỰ ĐỘNG HÓA CÙNG CES GLOBAL:\nĐừng bỏ lỡ cơ hội tham gia các khóa học chuyên sâu giúp bạn x10 hiệu suất làm việc bằng Trí tuệ nhân tạo.\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh CES GLOBAL (YouTube).",
+      "author_name": "CES GLOBAL",
+      "author_email": "ytdoc_ucsp289bvnicnr0xeywnhjqw@lms.edu.vn",
+      "cover_local": "covers/yt-dw8lp98WZrc.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "huong-dan-su-dung-code-repo-tren-github-tu-a--notes.md",
+          "local_path": "files/yt-dw8lp98WZrc-guide.md",
+          "file_type": "md",
+          "file_size": 2108
+        }
+      ]
+    },
+    {
+      "title": "Phần 01- Làm sao để sử dụng các AI dự án mã nguồn mở - open-source-project GitHub. Chia sẻ từng bước",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Trong video này mình sẽ lần lượt giới thiệu và chia sẻ các bước cơ bản để có thể sử dụng được các dự án AI mã nguồn mở trên Github.\n\nLINK github: https://github.com/\nLINK dự án Vall-e-x: https://github.com/Plachtaa/VALL-E-X\nLINK tải GIT hệ thống quản lý phiên bản: https://git-scm.com/\nLINK python 3.10.6: https://www.python.org/downloads/rele...\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh AI-Library360 (YouTube).",
+      "author_name": "AI-Library360",
+      "author_email": "ytdoc_uci750epovfb65g7frlncuuw@lms.edu.vn",
+      "cover_local": "covers/yt-_kmMRKiHRPg.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "VALL-E-X-README.md",
+          "local_path": "files/gh-plachtaa-vall-e-x-readme.md",
+          "file_type": "md",
+          "file_size": 14521
+        }
+      ]
+    },
+    {
+      "title": "HƯỚNG DẪN SỬ DỤNG GITHUB SIÊU DỄ HIỂU !!!",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Welcome to my Channel ! \nVideo hướng dẫn sử dụng công cụ git để tương tác vưới github nha! Toàn các câu lênh siêu dễ hiểu:\ngit clone \ngit add\ngit commit -m\ngit push origin \n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh THANH IT (YouTube).",
+      "author_name": "THANH IT",
+      "author_email": "ytdoc_uc9l5-ymfz8jfbeqtuic8-3a@lms.edu.vn",
+      "cover_local": "covers/yt-rtg6_QtEsYw.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "huong-dan-su-dung-github-sieu-de-hieu-notes.md",
+          "local_path": "files/yt-rtg6_QtEsYw-guide.md",
+          "file_type": "md",
+          "file_size": 1226
+        }
+      ]
+    },
+    {
+      "title": "Claude Code cho người làm data | Bài 42: GitHub và Claude trên GitHub",
+      "category": "Trí tuệ nhân tạo (AI)",
+      "description": "Bài 042 của khóa Claude Code cho người làm data (45 bài, từ chưa biết gì đến tự động hóa).\nĐưa dự án lên một kho chung và làm việc theo nhóm: nhận việc từ một issue, làm trên nhánh riêng, đẩy lên, duyệt thay đổi rồi mới gộp. Bạn xem một phiên chạy thật trên một kho chung đặt ngay trong máy, rồi xem từng bước ấy ứng với gì trên trang GitHub, và Claude làm được gì ngay trên GitHub.\n\nLưu ý: Mầm Studio và kênh Bếp Mầm là mô phỏng. Số liệu do máy sinh ra, không phải số liệu thật của kênh nào. Bài không dùng tài khoản GitHub thật nào.\n\nTài liệu kèm theo: file hướng dẫn làm theo và file issue mẫu của bài (link tải: https://drive.google.com/drive/folder...)\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Data Mastery (YouTube).",
+      "author_name": "Data Mastery",
+      "author_email": "ytdoc_uc2ugyr4o3gcvyt23wgkagra@lms.edu.vn",
+      "cover_local": "covers/yt-8q2w1YXarZY.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "claude-code-cho-nguoi-lam-data-bai-42-github--notes.md",
+          "local_path": "files/yt-8q2w1YXarZY-guide.md",
+          "file_type": "md",
+          "file_size": 1438
+        }
+      ]
+    },
+    {
+      "title": "Giới Thiệu Git & GitHub | Hướng Dẫn Cài Đặt & Kết Nối Code | Học Lập Trình Web với AI",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Giới Thiệu Git & GitHub | Hướng Dẫn Cài Đặt & Kết Nối Code | Học Lập Trình Web với AI.\nNội dung video:\n0:00 Giới thiệu về Git và GitHub\nGit giúp theo dõi lịch sử thay đổi của mã nguồn theo từng phiên bản.\nHỗ trợ làm việc nhóm, giúp nhiều người cùng chỉnh sửa và cập nhật code một cách mượt mà.\nGitHub là một nền tảng trực tuyến giúp lưu trữ mã nguồn, chia sẻ dự án và theo dõi các vấn đề trong quá trình phát triển phần mềm.\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh CodeFresherVN (YouTube).",
+      "author_name": "CodeFresherVN",
+      "author_email": "ytdoc_uc69ihweuqu3qfucvhmt4d3g@lms.edu.vn",
+      "cover_local": "covers/yt-aj0_K2-V7Mw.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "gioi-thieu-git-github-huong-dan-cai-at-ket-no-notes.md",
+          "local_path": "files/yt-aj0_K2-V7Mw-guide.md",
+          "file_type": "md",
+          "file_size": 2508
+        }
+      ]
+    },
+    {
+      "title": "How to Code/Download from GitHub in Under 1 Minute!",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "How to Download / Code from GitHub in under 1 minute, if you want to have the complete overview, check out this video:    • How to Code (Download) or Clone Something ...   \n\nGitHub has become the place for people to share source code for all sorts of open-source applications ranging from simple single-file Arduino sketches to huge cloud applications consisting of thousands of files, but also other things like electronics design files or simple text documents.\n\nCheck out our YouTube offers: https://www.elektor.com/youtube\nSubscribe to our Newsletter: https://www.elektormagazine.com/elekt...\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Elektor TV (YouTube).",
+      "author_name": "Elektor TV",
+      "author_email": "ytdoc_uchtg0ek8ofg-tn-vttd3stw@lms.edu.vn",
+      "cover_local": "covers/yt-8XNU00VqQWo.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "how-to-code-download-from-github-in-under-1-m-notes.md",
+          "local_path": "files/yt-8XNU00VqQWo-guide.md",
+          "file_type": "md",
+          "file_size": 1471
+        }
+      ]
+    },
+    {
+      "title": "12 FREE GitHub Repos for Claude Code: #1 Makes 600 Data Brokers Delete You",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Comment SUNDAY for the free PDF of all 12 repos (links + commands). Or get it here: https://hyperautomationlabs.co/free/s...\nWant short videos without installing anything? Make Viral Reels turns a link into a reel, first video free: https://makeviralreels.com/?ref=yt-su...\n\n12 free GitHub repos for Claude Code, week of Nov 23–29, 2026. Ten of the twelve were created in November. #1 is one Python file that writes a legal deletion letter to 600+ registered data brokers, and Claude can run it for you.\n\nI did not run these myself. Everything on screen comes from each repo's own page. Read a repo before you install it.\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Hyperautomation Labs (YouTube).",
+      "author_name": "Hyperautomation Labs",
+      "author_email": "ytdoc_uciax-xbei0p6y8c8vwzgmgq@lms.edu.vn",
+      "cover_local": "covers/yt-v2nNGPQ9A0M.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "12-free-github-repos-for-claude-code-1-makes--notes.md",
+          "local_path": "files/yt-v2nNGPQ9A0M-guide.md",
+          "file_type": "md",
+          "file_size": 4794
+        }
+      ]
+    },
+    {
+      "title": "Free: turn books into skills & the top 10 GitHub repos",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "Link to Resources: https://thenextnewthing.ai/l/github-r...\nPresented by Zapier: https://zapier.com/\nAndrew Warner and Peter Cooper break down this week's top GitHub repos for AI memory, coding agents, local models, developer workflows, and AI-powered productivity.\n\nAndrew Warner is joined by Peter Cooper to review the most interesting GitHub repositories of the week. They cover reverse engineering assistants, Microsoft's AI curriculum, running large models on low-end GPUs, Buzz, shared AI memory for teams, turning books into reusable AI skills, open-source alternatives to Claude CoWork, AI response formatting, low-cost terminal coding agents, and terminal-based code review tools. They also \n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh The Next New Thing (YouTube).",
+      "author_name": "The Next New Thing",
+      "author_email": "ytdoc_ucnzektrsm5ojz-mk4jkpmoq@lms.edu.vn",
+      "cover_local": "covers/yt-HQqX4rF1nDM.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "free-turn-books-into-skills-the-top-10-github-notes.md",
+          "local_path": "files/yt-HQqX4rF1nDM-guide.md",
+          "file_type": "md",
+          "file_size": 2305
+        }
+      ]
+    },
+    {
+      "title": "ĐỒ ÁN TỐT NGHIỆP CNTT 9.1đ | Website Kinh doanh thời trang ReactJs & NodeJs",
+      "category": "Source Code & Đồ án mẫu",
+      "description": "ĐỒ ÁN TỐT NGHIỆP 9.1đ | Website Kinh doanh thời trang ReactJs & NodeJs\n🌎 Tìm mình tại đây:\n1. Trang Facebook:   / ltfullstack  \n2. Nhóm Facebook:   / ltfullstack  \n3. Facebook cá nhân:   / bingo2706  \n4. Github: https://github.com/bingo2706\n\nVideo hướng dẫn & chia sẻ tài liệu từ kênh Lập trình FullStack (YouTube).",
+      "author_name": "Lập trình FullStack",
+      "author_email": "ytdoc_ucnz2rssow4jdyilb8aobqha@lms.edu.vn",
+      "cover_local": "covers/yt-loYMPutFEyE.jpg",
+      "is_featured": false,
+      "files": [
+        {
+          "file_name": "o-an-tot-nghiep-cntt-9-1-website-kinh-doanh-t-notes.md",
+          "local_path": "files/yt-loYMPutFEyE-guide.md",
+          "file_type": "md",
+          "file_size": 720
+        }
+      ]
+    }
+  ]
 }

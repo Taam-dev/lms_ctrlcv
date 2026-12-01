@@ -362,4 +362,42 @@ class CoursePagesTest extends TestCase
         $response->assertDontSee('Bài kiểm tra đang bị khóa');
         $response->assertSee('Làm bài thi');
     }
+
+    public function test_courses_page_updates_filtered_totals_and_wires_live_filter_controls(): void
+    {
+        $teacher = User::factory()->teacher()->create();
+
+        for ($i = 1; $i <= 26; $i++) {
+            Course::create([
+                'teacher_id' => $teacher->id,
+                'title' => "Paid Course {$i}",
+                'price' => 199000,
+                'status' => 'approved',
+            ]);
+        }
+
+        for ($i = 1; $i <= 10; $i++) {
+            Course::create([
+                'teacher_id' => $teacher->id,
+                'title' => "Free Course {$i}",
+                'price' => 0,
+                'status' => 'approved',
+            ]);
+        }
+
+        // Mặc định: tổng 36 khóa đã duyệt, trang 1 hiển thị 24 / 36
+        $allRes = $this->get(route('courses.index'));
+        $allRes->assertOk();
+        $allRes->assertSee('id="courses-count-bar"', false);
+        $allRes->assertSee('id="courses-results"', false);
+        $allRes->assertSee('applyFilters');
+        $allRes->assertSeeInOrder(['Hiện có', '36', 'khóa học đã được phê duyệt']);
+        $allRes->assertSeeInOrder(['Đang hiển thị', '24', '/', '36', 'khóa học']);
+
+        // Khi lọc Có phí: tổng đã duyệt vẫn 36 nhưng số hiển thị cập nhật thành 24 / 26
+        $paidRes = $this->get(route('courses.index', ['price' => 'paid']));
+        $paidRes->assertOk();
+        $paidRes->assertSeeInOrder(['Hiện có', '36', 'khóa học đã được phê duyệt']);
+        $paidRes->assertSeeInOrder(['Đang hiển thị', '24', '/', '26', 'khóa học']);
+    }
 }

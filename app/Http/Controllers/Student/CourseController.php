@@ -138,7 +138,7 @@ class CourseController extends Controller
         if (! $hasFilters) {
             $courses = (clone $query)->take(3)->get();
         } else {
-            $courses = $query->get();
+            $courses = (clone $query)->take(36)->get();
         }
 
         $this->attachStudentProgress($courses);
@@ -185,6 +185,9 @@ class CourseController extends Controller
         if (($min !== null || $max !== null || $custom !== null) && $price === 'all') {
             $price = 'custom';
         }
+
+        $totalApprovedCourses = Course::where('status', 'approved')->count();
+        $hasActiveFilters = ($search !== '' || $price !== 'all' || $sort !== 'latest' || $enrollment !== 'all' || $min !== null || $max !== null || $custom !== null);
 
         $query = Course::where('status', 'approved')
             ->with('teacher')
@@ -250,11 +253,11 @@ class CourseController extends Controller
             $query->latest()->latest('id');
         }
 
-        $courses = $query->get();
+        $courses = $query->paginate(24)->withQueryString();
 
         $this->attachStudentProgress($courses);
 
-        return view('student.courses.index', compact('courses', 'search', 'price', 'sort', 'enrollment', 'minPrice', 'maxPrice', 'customPrice'));
+        return view('student.courses.index', compact('courses', 'totalApprovedCourses', 'hasActiveFilters', 'search', 'price', 'sort', 'enrollment', 'minPrice', 'maxPrice', 'customPrice'));
     }
 
     /**

@@ -13,6 +13,16 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    /**
+     * Số lượng thử thách cần hoàn thành để mở khóa viền avatar phát sáng.
+     */
+    public const int GLOW_FRAME_REQUIRED_CHALLENGES = 5;
+
+    /**
+     * Bộ nhớ tạm trong phiên request tránh truy vấn lặp lại số bài đã giải.
+     */
+    protected ?int $solvedChallengesCountCache = null;
+
     // khai báo các trường cho phép điền dữ liệu, nhớ thêm role vào ko là lỗi mass assignment
     protected $fillable = [
         'name',
@@ -20,6 +30,8 @@ class User extends Authenticatable
         'password',
         'role', // thêm role vô đây để tí nữa phân quyền admin/teacher/student
         'avatar',
+        'avatar_frame',
+        'avatar_frame_color',
         'google_id',
         'balance',
     ];
@@ -206,5 +218,164 @@ class User extends Authenticatable
     public function minigameParticipations(): HasMany
     {
         return $this->hasMany(MinigameParticipant::class, 'user_id');
+    }
+
+    /**
+     * Lịch sử nộp bài thử thách lập trình.
+     */
+    public function challengeSubmissions(): HasMany
+    {
+        return $this->hasMany(ChallengeSubmission::class, 'user_id');
+    }
+
+    /**
+     * Số lượng thử thách khác nhau mà người dùng đã hoàn thành.
+     */
+    public function solvedChallengesCount(): int
+    {
+        if ($this->solvedChallengesCountCache !== null) {
+            return $this->solvedChallengesCountCache;
+        }
+
+        if (! $this->exists) {
+            return 0;
+        }
+
+        $this->solvedChallengesCountCache = (int) $this->challengeSubmissions()
+            ->where('is_passed', true)
+            ->distinct('challenge_id')
+            ->count('challenge_id');
+
+        return $this->solvedChallengesCountCache;
+    }
+
+    /**
+     * Xóa bộ nhớ tạm đếm số bài đã giải (dùng sau khi vừa nộp bài thành công).
+     */
+    public function forgetChallengeProgressCache(): void
+    {
+        $this->solvedChallengesCountCache = null;
+    }
+
+    /**
+     * Kiểm tra người dùng đã mở khóa viền avatar phát sáng hay chưa.
+     */
+    public function hasUnlockedGlowFrame(): bool
+    {
+        return $this->solvedChallengesCount() >= self::GLOW_FRAME_REQUIRED_CHALLENGES;
+    }
+
+    /**
+     * Kiểm tra người dùng đang bật viền avatar phát sáng (và hợp lệ).
+     */
+    public function hasActiveGlowFrame(): bool
+    {
+        if (($this->avatar_frame ?? 'none') !== 'glow') {
+            return false;
+        }
+
+        return $this->hasUnlockedGlowFrame();
+    }
+
+    /**
+     * Lấy mã màu HEX hợp lệ cho viền phát sáng avatar.
+     */
+    public function getAvatarGlowColorAttribute(): string
+    {
+        $color = (string) ($this->avatar_frame_color ?? '#ec4899');
+
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? strtolower($color) : '#ec4899';
+    }
+
+    /**
+     * Trả về chuỗi CSS inline tạo hiệu ứng phát sáng quanh avatar khi được kích hoạt.
+     */
+    public function getAvatarFrameStyleAttribute(): string
+    {
+        if (! $this->hasActiveGlowFrame()) {
+            return '';
+        }
+
+        $color = $this->avatar_glow_color;
+
+        return sprintf(
+            '--avatar-glow-color:%1$s; border:2px solid %1$s; box-shadow:0 0 0 2px %1$s44, 0 0 12px %1$s, 0 0 22px %1$s88;',
+            $color
+        );
+    }
+
+    /**
+     * Chuẩn hóa dữ liệu người dùng cho bộ chọn tìm kiếm ở Admin.
+     *
+     * @return array<string, mixed>
+     */
+    public function toPickerOption(): array
+    {
+        $role = (string) ($this->role ?? 'student');
+        $roleLabel = match ($role) {
+            'admin' => 'Admin',
+            'teacher' => 'Giảng viên',
+            default => 'Học viên',
+        };
+        $trimmedName = trim((string) $this->name);
+        $displayName = $trimmedName !== '' ? $trimmedName : 'Người dùng #'.$this->id;
+
+        return [
+            'id' => (int) $this->id,
+            'name' => $displayName,
+            'email' => (string) $this->email,
+            'role' => $role,
+            'role_label' => $roleLabel,
+            'label' => $displayName,
+            'sublabel' => (string) $this->email,
+            'badge' => $roleLabel,
+            'badge_tone' => $role === 'admin' ? 'pink' : 'slate',
+            'trigger_text' => "{$displayName} ({$roleLabel} - {$this->email})",
+            'avatar_url' => $this->avatar_url,
+            'initial' => mb_strtoupper(mb_substr($displayName, 0, 1, 'UTF-8'), 'UTF-8'),
+        ];
+    }
+
+    /**
+     * Lấy danh sách gọn ban đầu cho ô chọn tác giả/giảng viên có thanh tìm kiếm.
+     *
+     * @return array{options: array<int, array<string, mixed>>, total_count: int, selected: ?array<string, mixed>}
+     */
+    public static function staffPickerData(?int $selectedId = null, int $limit = 30): array
+    {
+        $baseQuery = static::whereIn('role', ['teacher', 'admin']);
+        $totalCount = (clone $baseQuery)->count();
+
+        $staff = $baseQuery
+            ->orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
+            ->orderBy('name')
+            ->limit($limit)
+            ->get(['id', 'name', 'email', 'role', 'avatar', 'avatar_frame', 'avatar_frame_color']);
+
+        $options = $staff->map(fn (self $u): array => $u->toPickerOption())->values()->all();
+        $selectedOption = null;
+
+        if ($selectedId !== null && $selectedId > 0) {
+            foreach ($options as $opt) {
+                if ($opt['id'] === $selectedId) {
+                    $selectedOption = $opt;
+                    break;
+                }
+            }
+
+            if ($selectedOption === null) {
+                $selectedUser = static::find($selectedId, ['id', 'name', 'email', 'role', 'avatar', 'avatar_frame', 'avatar_frame_color']);
+                if ($selectedUser !== null) {
+                    $selectedOption = $selectedUser->toPickerOption();
+                    array_unshift($options, $selectedOption);
+                }
+            }
+        }
+
+        return [
+            'options' => $options,
+            'total_count' => $totalCount,
+            'selected' => $selectedOption,
+        ];
     }
 }

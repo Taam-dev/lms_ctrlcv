@@ -21,7 +21,7 @@ class DocumentController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Document::with(['user:id,name,avatar,role,email', 'files'])
+        $query = Document::with(['user:id,name,avatar,avatar_frame,avatar_frame_color,role,email', 'files'])
             ->withCount('files');
 
         // Tìm kiếm
@@ -88,14 +88,10 @@ class DocumentController extends Controller
      */
     public function create(): View
     {
-        $teachers = User::whereIn('role', ['teacher', 'admin'])
-            ->orderBy('name')
-            ->get();
-
         return view('admin.documents.create', [
             'categories' => PublicDocumentController::CATEGORIES,
             'defaultCovers' => PublicDocumentController::DEFAULT_COVERS,
-            'teachers' => $teachers,
+            'staffPicker' => User::staffPickerData(auth()->id()),
         ]);
     }
 
@@ -190,15 +186,12 @@ class DocumentController extends Controller
     public function edit(Document $document): View
     {
         $document->load('files');
-        $teachers = User::whereIn('role', ['teacher', 'admin'])
-            ->orderBy('name')
-            ->get();
 
         return view('admin.documents.edit', [
             'document' => $document,
             'categories' => PublicDocumentController::CATEGORIES,
             'defaultCovers' => PublicDocumentController::DEFAULT_COVERS,
-            'teachers' => $teachers,
+            'staffPicker' => User::staffPickerData($document->user_id),
         ]);
     }
 

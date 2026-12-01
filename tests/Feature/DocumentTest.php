@@ -430,4 +430,45 @@ class DocumentTest extends TestCase
         $this->assertStringStartsWith('documents/covers/', $doc->cover_image);
         Storage::disk('public')->assertExists($doc->cover_image);
     }
+
+    public function test_admin_author_and_teacher_pickers_include_search_bar_and_ajax_endpoint(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Searchable']);
+        $teacher = User::factory()->create([
+            'role' => 'teacher',
+            'name' => 'Giảng Viên Đặc Biệt',
+            'email' => 'special-author@example.com',
+        ]);
+        $student = User::factory()->create([
+            'role' => 'student',
+            'name' => 'Special Student Ignored',
+            'email' => 'special-student@example.com',
+        ]);
+
+        // Endpoint tìm kiếm chỉ dành cho Admin
+        $this->actingAs($student)->getJson(route('admin.users.search', ['q' => 'special']))->assertForbidden();
+        $this->actingAs($teacher)->getJson(route('admin.users.search', ['q' => 'special']))->assertForbidden();
+
+        // Admin tìm theo tên hoặc email trả về giảng viên phù hợp, bỏ qua student
+        $searchRes = $this->actingAs($admin)->getJson(route('admin.users.search', ['q' => 'special']));
+        $searchRes->assertOk()
+            ->assertJsonCount(1, 'users')
+            ->assertJsonPath('users.0.id', $teacher->id)
+            ->assertJsonPath('users.0.email', 'special-author@example.com');
+
+        // Form tạo / sửa Tài liệu & Khóa học đều dùng bộ chọn có thanh tìm kiếm
+        $this->actingAs($admin)
+            ->get(route('admin.documents.create'))
+            ->assertOk()
+            ->assertSee('data-admin-user-picker="true"', false)
+            ->assertSee('data-user-picker-search="true"', false)
+            ->assertSee('adminSearchableSelect');
+
+        $this->actingAs($admin)
+            ->get(route('admin.courses.create'))
+            ->assertOk()
+            ->assertSee('data-admin-user-picker="true"', false)
+            ->assertSee('data-user-picker-search="true"', false)
+            ->assertSee('adminSearchableSelect');
+    }
 }

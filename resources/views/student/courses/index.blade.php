@@ -37,7 +37,7 @@
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-2">Tất cả khóa học</h1>
             <p class="text-neutral-400 max-w-xl text-xs sm:text-sm leading-relaxed">
                 Khám phá kho khóa học lập trình, kỹ năng trực tuyến chất lượng cao tại Ctrl C+V.
-                Hiện có <strong class="text-white font-extrabold">{{ $courses->count() }}</strong> khóa học đã được phê duyệt.
+                Hiện có <strong class="text-white font-extrabold">{{ number_format($totalApprovedCourses ?? $courses->total()) }}</strong> khóa học đã được phê duyệt.
             </p>
         </div>
     </section>
@@ -47,8 +47,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Thanh tìm kiếm & lọc khóa học -->
-            <div class="mb-8 bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs">
-                <form method="GET" action="{{ route('courses.index') }}" class="space-y-3">
+            <div x-ref="filterCard" class="mb-8 bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs">
+                <form x-ref="filterForm" method="GET" action="{{ route('courses.index') }}" @submit.prevent="applyFilters(true)" class="space-y-3">
                     <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
                         <!-- Ô tìm kiếm -->
                         <div class="relative flex-grow">
@@ -57,10 +57,10 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                 </svg>
                             </div>
-                            <input type="text" name="search" x-model="search"
+                            <input type="text" name="search" x-model="search" @input.debounce.350ms="applyFilters()"
                                    placeholder="Tìm kiếm khóa học theo tên, mô tả, giảng viên..."
                                    class="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm border-slate-200 focus:border-pink-600 focus:ring-pink-500 rounded-xl bg-slate-50/50 focus:bg-white transition">
-                            <button type="button" x-show="search && search.length > 0" @click="search = ''" style="display: none;"
+                            <button type="button" x-show="search && search.length > 0" @click="search = ''; applyFilters()" style="display: none;"
                                     class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer" title="Xóa tìm kiếm">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
@@ -81,7 +81,7 @@
                             </select>
 
                             <!-- Dropdown Sắp xếp -->
-                            <select name="sort" x-model="sort"
+                            <select name="sort" x-model="sort" @change="$nextTick(() => applyFilters())"
                                     class="text-xs font-semibold rounded-xl border-slate-200 focus:border-pink-600 focus:ring-pink-500 py-2.5 bg-slate-50/50 focus:bg-white cursor-pointer">
                                 <option value="latest">Mới nhất</option>
                                 <option value="popular">Nổi bật nhất</option>
@@ -92,7 +92,7 @@
 
                             @auth
                                 <!-- Dropdown Trạng thái đăng ký -->
-                                <select name="enrollment" x-model="enrollment"
+                                <select name="enrollment" x-model="enrollment" @change="$nextTick(() => applyFilters())"
                                         class="text-xs font-semibold rounded-xl border-slate-200 focus:border-pink-600 focus:ring-pink-500 py-2.5 bg-slate-50/50 focus:bg-white cursor-pointer">
                                     <option value="all">Tất cả trạng thái</option>
                                     <option value="enrolled">Đã đăng ký / Mua</option>
@@ -123,6 +123,7 @@
                                 <input type="number"
                                        name="min_price"
                                        x-model="minPrice"
+                                       @input.debounce.400ms="applyFilters()"
                                        min="0"
                                        step="10000"
                                        placeholder="0 đ"
@@ -134,6 +135,7 @@
                                 <input type="number"
                                        name="max_price"
                                        x-model="maxPrice"
+                                       @input.debounce.400ms="applyFilters()"
                                        min="0"
                                        step="10000"
                                        placeholder="Tối đa (đ)"
@@ -147,48 +149,85 @@
                 </form>
 
                 <!-- Kết quả hiển thị / đếm số lượng -->
-                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                    <span>Đang hiển thị <strong class="text-pink-600 font-extrabold" x-text="countVisible()">{{ $courses->count() }}</strong> khóa học</span>
+                <div id="courses-count-bar" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <span>
+                        Đang hiển thị <strong class="text-pink-600 font-extrabold">{{ number_format($courses->count()) }}</strong>
+                        @if(method_exists($courses, 'total') && $courses->total() > $courses->count())
+                            / <strong class="text-slate-800">{{ number_format($courses->total()) }}</strong>
+                        @endif
+                        khóa học
+                        <span x-show="isLoading" style="display: none;" class="ml-2 inline-flex items-center gap-1 text-[11px] text-pink-600 font-semibold">
+                            (Đang cập nhật...)
+                        </span>
+                    </span>
+                    @php
+                        $cleanMin = is_numeric($minPrice ?? null) ? (int) $minPrice : null;
+                        $cleanMax = is_numeric($maxPrice ?? null) ? (int) $maxPrice : null;
+                        $cleanCustom = is_numeric($customPrice ?? null) ? (int) $customPrice : null;
+                        $customPriceLabel = '';
+                        if ($cleanMin && $cleanMax) {
+                            $customPriceLabel = number_format(min($cleanMin, $cleanMax), 0, ',', '.').' đ - '.number_format(max($cleanMin, $cleanMax), 0, ',', '.').' đ';
+                        } elseif ($cleanMin) {
+                            $customPriceLabel = 'Từ '.number_format($cleanMin, 0, ',', '.').' đ';
+                        } elseif ($cleanMax) {
+                            $customPriceLabel = 'Đến '.number_format($cleanMax, 0, ',', '.').' đ';
+                        } elseif ($cleanCustom) {
+                            $customPriceLabel = 'Đến '.number_format($cleanCustom, 0, ',', '.').' đ';
+                        }
+                    @endphp
                     <div class="flex items-center gap-3 text-[11px] text-slate-400 flex-wrap">
-                        <span x-show="search && search.trim() !== ''" style="display: none;">
-                            Lọc theo từ khóa: "<span class="text-slate-700 font-semibold" x-text="search"></span>"
-                        </span>
-                        <span x-show="price === 'custom' && (minPrice || maxPrice)" style="display: none;">
-                            Khoảng giá: <span class="text-pink-600 font-semibold" x-text="formatCustomPriceLabel()"></span>
-                        </span>
+                        @if(!empty($search))
+                            <span>
+                                Lọc theo từ khóa: "<span class="text-slate-700 font-semibold">{{ $search }}</span>"
+                            </span>
+                        @endif
+                        @if(($price ?? 'all') === 'custom' && $customPriceLabel !== '')
+                            <span>
+                                Khoảng giá: <span class="text-pink-600 font-semibold">{{ $customPriceLabel }}</span>
+                            </span>
+                        @endif
                     </div>
                 </div>
             </div>
 
-            <!-- Empty state khi không khớp kết quả tìm kiếm -->
-            <div x-show="countVisible() === 0" style="display: none;"
-                 class="bg-white rounded-2xl border border-slate-200/80 p-12 text-center max-w-xl mx-auto shadow-xs my-6">
-                <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 mx-auto flex items-center justify-center mb-3 text-lg font-bold">
-                    🔍
-                </div>
-                <h3 class="text-lg font-extrabold text-slate-900 mb-1">Không tìm thấy khóa học nào phù hợp</h3>
-                <p class="text-slate-500 text-xs mb-4">
-                    Không có khóa học nào khớp với từ khóa tìm kiếm hoặc mức giá đã chọn.
-                </p>
-                <button type="button" @click="resetFilters()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-pink-600 text-white text-xs font-extrabold uppercase tracking-wider transition shadow-xs cursor-pointer">
-                    Xóa bộ lọc
-                </button>
-            </div>
-
-            @if($courses->isEmpty())
-                <div class="bg-white border border-pink-100 p-14 text-center rounded-3xl">
-                    <h3 class="font-black text-xl text-neutral-900 mb-2">Hiện chưa có khóa học nào được duyệt</h3>
-                    <p class="text-sm text-neutral-500">Các bài giảng và khóa học mới sẽ sớm được giảng viên tải lên và kiểm duyệt.</p>
-                </div>
-            @else
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
-                    @foreach($courses as $course)
-                        <div x-show="matches({{ $course->id }})" class="transition-all duration-200 h-full">
-                            <x-course-card :course="$course" />
+            <div id="courses-results" @click="handleResultsClick($event)" :class="{ 'opacity-60 pointer-events-none': isLoading }" class="transition-opacity duration-150">
+                @if($courses->isEmpty())
+                    @if($hasActiveFilters ?? false)
+                        <!-- Empty state khi không khớp kết quả tìm kiếm -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-12 text-center max-w-xl mx-auto shadow-xs my-6">
+                            <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 mx-auto flex items-center justify-center mb-3 text-lg font-bold">
+                                🔍
+                            </div>
+                            <h3 class="text-lg font-extrabold text-slate-900 mb-1">Không tìm thấy khóa học nào phù hợp</h3>
+                            <p class="text-slate-500 text-xs mb-4">
+                                Không có khóa học nào khớp với từ khóa tìm kiếm hoặc mức giá đã chọn.
+                            </p>
+                            <button type="button" data-reset-filters="true" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-pink-600 text-white text-xs font-extrabold uppercase tracking-wider transition shadow-xs cursor-pointer">
+                                Xóa bộ lọc
+                            </button>
                         </div>
-                    @endforeach
-                </div>
-            @endif
+                    @else
+                        <div class="bg-white border border-pink-100 p-14 text-center rounded-3xl">
+                            <h3 class="font-black text-xl text-neutral-900 mb-2">Hiện chưa có khóa học nào được duyệt</h3>
+                            <p class="text-sm text-neutral-500">Các bài giảng và khóa học mới sẽ sớm được giảng viên tải lên và kiểm duyệt.</p>
+                        </div>
+                    @endif
+                @else
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
+                        @foreach($courses as $course)
+                            <div class="transition-all duration-200 h-full">
+                                <x-course-card :course="$course" />
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @if(method_exists($courses, 'links') && $courses->hasPages())
+                        <div class="mt-10 pt-6 border-t border-pink-100">
+                            {{ $courses->links() }}
+                        </div>
+                    @endif
+                @endif
+            </div>
         </div>
     </section>
 
@@ -202,90 +241,117 @@
                 enrollment: @json($enrollment ?? 'all'),
                 minPrice: @json($minPrice ?? ''),
                 maxPrice: @json($maxPrice ?? ''),
-                courses: [
-                    @foreach($courses as $c)
-                    @php
-                        $cTeacher = $c->teacher?->name ?? 'Ban Đào Tạo';
-                        $cTeacherLower = mb_strtolower($cTeacher, 'UTF-8');
-                        $cTitleLower = mb_strtolower($c->title, 'UTF-8');
-                        $cDescLower = mb_strtolower($c->description ?? '', 'UTF-8');
-                        $cPrice = (int) ($c->price ?? 0);
-                    @endphp
-                    {
-                        id: {{ $c->id }},
-                        title: @json($cTitleLower),
-                        desc: @json($cDescLower),
-                        teacher: @json($cTeacherLower),
-                        price: {{ $cPrice }},
-                        isEnrolled: {{ ($c->is_enrolled ?? false) ? 'true' : 'false' }},
-                        rating: {{ (float) ($c->reviews_avg_rating ?? 0) }},
-                        reviewsCount: {{ (int) ($c->reviews_count ?? 0) }}
-                    },
-                    @endforeach
-                ],
+                isLoading: false,
+                activeController: null,
+                lastLoadedUrl: window.location.href,
                 onPriceChange() {
                     if (this.price !== 'custom') {
                         this.minPrice = '';
                         this.maxPrice = '';
+                        this.$nextTick(() => this.applyFilters(true));
+                    } else if ((this.minPrice !== '' && this.minPrice !== null) || (this.maxPrice !== '' && this.maxPrice !== null)) {
+                        this.$nextTick(() => this.applyFilters(true));
                     }
                 },
-                formatCustomPriceLabel() {
-                    const min = parseInt(this.minPrice) || 0;
-                    const max = parseInt(this.maxPrice) || null;
-                    if (min > 0 && max !== null) {
-                        return `${min.toLocaleString('vi-VN')} đ - ${max.toLocaleString('vi-VN')} đ`;
-                    } else if (min > 0) {
-                        return `Từ ${min.toLocaleString('vi-VN')} đ`;
-                    } else if (max !== null) {
-                        return `Đến ${max.toLocaleString('vi-VN')} đ`;
+                buildFilterUrl() {
+                    const baseUrl = @json(route('courses.index'));
+                    const params = new URLSearchParams();
+                    const trimmedSearch = (this.search || '').trim();
+                    if (trimmedSearch !== '') {
+                        params.set('search', trimmedSearch);
                     }
-                    return '';
-                },
-                matches(id) {
-                    const item = this.courses.find(x => x.id === id);
-                    if (!item) return true;
-
-                    // Lọc theo giá
-                    if (this.price === 'free' && item.price > 0) return false;
-                    if (this.price === 'paid' && item.price <= 0) return false;
-                    if (this.price === 'under_200k' && (item.price <= 0 || item.price >= 200000)) return false;
-                    if (this.price === '200k_500k' && (item.price < 200000 || item.price > 500000)) return false;
-                    if (this.price === 'over_500k' && item.price <= 500000) return false;
+                    if (this.price && this.price !== 'all') {
+                        params.set('price', this.price);
+                    }
+                    if (this.sort && this.sort !== 'latest') {
+                        params.set('sort', this.sort);
+                    }
+                    if (this.enrollment && this.enrollment !== 'all') {
+                        params.set('enrollment', this.enrollment);
+                    }
                     if (this.price === 'custom') {
-                        const min = parseInt(this.minPrice) || 0;
-                        const max = parseInt(this.maxPrice);
-                        if (min > 0 && item.price < min) return false;
-                        if (!isNaN(max) && max > 0 && item.price > max) return false;
+                        if (this.minPrice !== '' && this.minPrice !== null) {
+                            params.set('min_price', this.minPrice);
+                        }
+                        if (this.maxPrice !== '' && this.maxPrice !== null) {
+                            params.set('max_price', this.maxPrice);
+                        }
+                    }
+                    const qs = params.toString();
+                    return qs ? `${baseUrl}?${qs}` : baseUrl;
+                },
+                applyFilters(force = false) {
+                    const targetUrl = this.buildFilterUrl();
+                    if (!force && targetUrl === this.lastLoadedUrl) {
+                        return;
+                    }
+                    this.fetchUrl(targetUrl);
+                },
+                async fetchUrl(targetUrl, scrollToTop = false) {
+                    if (this.activeController) {
+                        this.activeController.abort();
+                    }
+                    const controller = new AbortController();
+                    this.activeController = controller;
+                    this.isLoading = true;
+
+                    try {
+                        const response = await fetch(targetUrl, {
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'text/html',
+                            },
+                            signal: controller.signal,
+                        });
+
+                        if (!response.ok) {
+                            window.location.href = targetUrl;
+                            return;
+                        }
+
+                        const html = await response.text();
+                        const doc = new DOMParser().parseFromString(html, 'text/html');
+                        const nextCountBar = doc.getElementById('courses-count-bar');
+                        const nextResults = doc.getElementById('courses-results');
+                        const curCountBar = document.getElementById('courses-count-bar');
+                        const curResults = document.getElementById('courses-results');
+
+                        if (!nextCountBar || !nextResults || !curCountBar || !curResults) {
+                            window.location.href = targetUrl;
+                            return;
+                        }
+
+                        curCountBar.innerHTML = nextCountBar.innerHTML;
+                        curResults.innerHTML = nextResults.innerHTML;
+                        window.history.replaceState({}, '', targetUrl);
+                        this.lastLoadedUrl = targetUrl;
+
+                        if (scrollToTop && this.$refs.filterCard) {
+                            this.$refs.filterCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    } catch (error) {
+                        if (error.name !== 'AbortError') {
+                            window.location.href = targetUrl;
+                        }
+                    } finally {
+                        if (this.activeController === controller) {
+                            this.isLoading = false;
+                        }
+                    }
+                },
+                handleResultsClick(event) {
+                    const resetBtn = event.target.closest('[data-reset-filters]');
+                    if (resetBtn) {
+                        event.preventDefault();
+                        this.resetFilters();
+                        return;
                     }
 
-                    // Lọc theo trạng thái đăng ký
-                    if (this.enrollment === 'enrolled' && !item.isEnrolled) return false;
-                    if (this.enrollment === 'not_enrolled' && item.isEnrolled) return false;
-
-                    // Lọc theo từ khóa tìm kiếm
-                    if (!this.search || !this.search.trim()) return true;
-                    const q = this.search.toLowerCase().trim();
-                    return item.title.includes(q) || item.desc.includes(q) || item.teacher.includes(q);
-                },
-                countVisible() {
-                    return this.courses.filter(item => {
-                        if (this.price === 'free' && item.price > 0) return false;
-                        if (this.price === 'paid' && item.price <= 0) return false;
-                        if (this.price === 'under_200k' && (item.price <= 0 || item.price >= 200000)) return false;
-                        if (this.price === '200k_500k' && (item.price < 200000 || item.price > 500000)) return false;
-                        if (this.price === 'over_500k' && item.price <= 500000) return false;
-                        if (this.price === 'custom') {
-                            const min = parseInt(this.minPrice) || 0;
-                            const max = parseInt(this.maxPrice);
-                            if (min > 0 && item.price < min) return false;
-                            if (!isNaN(max) && max > 0 && item.price > max) return false;
-                        }
-                        if (this.enrollment === 'enrolled' && !item.isEnrolled) return false;
-                        if (this.enrollment === 'not_enrolled' && item.isEnrolled) return false;
-                        if (!this.search || !this.search.trim()) return true;
-                        const q = this.search.toLowerCase().trim();
-                        return item.title.includes(q) || item.desc.includes(q) || item.teacher.includes(q);
-                    }).length;
+                    const pageLink = event.target.closest('nav a[href]');
+                    if (pageLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                        event.preventDefault();
+                        this.fetchUrl(pageLink.href, true);
+                    }
                 },
                 hasActiveFilters() {
                     return (this.search && this.search.trim() !== '') || this.price !== 'all' || this.sort !== 'latest' || this.enrollment !== 'all' || this.minPrice !== '' || this.maxPrice !== '';
@@ -297,9 +363,7 @@
                     this.enrollment = 'all';
                     this.minPrice = '';
                     this.maxPrice = '';
-                    if (window.location.search) {
-                        window.location.href = @json(route('courses.index'));
-                    }
+                    this.applyFilters();
                 }
             };
         }

@@ -66,15 +66,12 @@
                 <div class="relative flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-8 z-10">
                     <!-- Avatar -->
                     <div class="relative shrink-0">
-                        @if($user->avatar_url)
-                            <img src="{{ $user->avatar_url }}"
-                                 alt="{{ $user->name }}"
-                                 class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl object-cover ring-4 ring-pink-500/30 shadow-2xl">
-                        @else
-                            <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-tr from-pink-600 to-rose-400 text-white flex items-center justify-center font-black text-4xl sm:text-5xl shadow-2xl ring-4 ring-pink-500/30">
-                                {{ strtoupper(substr($user->name, 0, 1)) }}
-                            </div>
-                        @endif
+                        <x-user-avatar :user="$user"
+                                       size="w-28 h-28 sm:w-36 sm:h-36"
+                                       rounded="rounded-3xl"
+                                       textSize="text-4xl sm:text-5xl"
+                                       fallbackClass="bg-gradient-to-tr from-pink-600 to-rose-400 text-white"
+                                       :imgClass="$user->hasActiveGlowFrame() ? 'shadow-2xl' : 'ring-4 ring-pink-500/30 shadow-2xl'" />
 
                         @if($user->isTeacher() || $user->isAdmin())
                             <span class="absolute -bottom-2 -right-2 p-1.5 rounded-xl bg-pink-600 text-white shadow-lg ring-2 ring-neutral-900" title="{{ $user->role_label }}">

@@ -180,13 +180,12 @@
 
                                 <!-- Thông tin Giảng viên ra đề -->
                                 <div class="flex items-center gap-2.5 mb-3.5 pb-3 border-b border-slate-100 h-11 shrink-0">
-                                    @if($quizTeacher && $quizTeacher->avatar_url)
-                                        <img src="{{ $quizTeacher->avatar_url }}" alt="{{ $teacherName }}" class="w-7 h-7 rounded-full object-cover shrink-0 ring-1 ring-pink-200">
-                                    @else
-                                        <div class="w-7 h-7 rounded-full bg-pink-100 text-pink-700 flex items-center justify-center font-bold text-[11px] shrink-0 ring-1 ring-pink-200">
-                                            {{ strtoupper(mb_substr($teacherName, 0, 1, 'UTF-8')) }}
-                                        </div>
-                                    @endif
+                                    <x-user-avatar :user="$quizTeacher"
+                                                   :name="$teacherName"
+                                                   size="w-7 h-7"
+                                                   textSize="text-[11px]"
+                                                   fallbackClass="bg-pink-100 text-pink-700"
+                                                   :imgClass="($quizTeacher && $quizTeacher->hasActiveGlowFrame()) ? '' : 'ring-1 ring-pink-200'" />
                                     <div class="min-w-0 text-xs">
                                         <span class="block text-slate-400 text-[10px] uppercase font-bold tracking-wider leading-none">Giảng viên</span>
                                         <span class="block font-bold text-slate-800 truncate text-xs mt-0.5" title="{{ $teacherName }}">{{ $teacherName }}</span>

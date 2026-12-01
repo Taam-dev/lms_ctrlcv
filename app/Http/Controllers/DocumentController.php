@@ -56,7 +56,7 @@ class DocumentController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Document::with(['user:id,name,avatar,role', 'files'])
+        $query = Document::with(['user:id,name,avatar,avatar_frame,avatar_frame_color,role', 'files'])
             ->withCount('files');
 
         // Lọc từ khóa tìm kiếm
@@ -227,7 +227,7 @@ class DocumentController extends Controller
     {
         $document = Document::where('slug', $slugOrId)
             ->orWhere('id', is_numeric($slugOrId) ? (int) $slugOrId : 0)
-            ->with(['user:id,name,avatar,role', 'files'])
+            ->with(['user:id,name,avatar,avatar_frame,avatar_frame_color,role', 'files'])
             ->firstOrFail();
 
         // Tăng lượt xem
@@ -236,7 +236,7 @@ class DocumentController extends Controller
         // Tài liệu liên quan cùng chuyên mục
         $relatedDocuments = Document::where('category', $document->category)
             ->where('id', '!=', $document->id)
-            ->with(['user:id,name,avatar', 'files'])
+            ->with(['user:id,name,avatar,avatar_frame,avatar_frame_color', 'files'])
             ->withCount('files')
             ->take(4)
             ->get();

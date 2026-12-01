@@ -65,7 +65,8 @@ class DashboardController extends Controller
         ])
             ->withCount(['lessons', 'quizzes', 'enrollments'])
             ->where('teacher_id', $teacherId)
-            ->latest();
+            ->latest()
+            ->latest('id');
 
         if ($statusFilter && in_array($statusFilter, ['pending', 'approved', 'rejected'])) {
             $coursesBuilder->where('status', $statusFilter);
@@ -82,13 +83,14 @@ class DashboardController extends Controller
             });
         }
 
-        $courses = $coursesBuilder->get();
+        $courses = $coursesBuilder->paginate(15)->withQueryString();
 
         // Lấy danh sách Bài kiểm tra (Quizzes)
         $quizzesBuilder = Quiz::with('course')
             ->withCount(['questions', 'attempts'])
             ->where('teacher_id', $teacherId)
-            ->latest();
+            ->latest()
+            ->latest('id');
 
         if ($statusFilter && in_array($statusFilter, ['pending', 'approved', 'rejected'])) {
             $quizzesBuilder->where('status', $statusFilter);
@@ -104,7 +106,7 @@ class DashboardController extends Controller
             });
         }
 
-        $quizzes = $quizzesBuilder->get();
+        $quizzes = $quizzesBuilder->paginate(15)->withQueryString();
 
         // Lấy danh sách Bài giảng của các khóa học thuộc giảng viên
         $lessonsQuery = Lesson::with('course')
@@ -125,7 +127,7 @@ class DashboardController extends Controller
                     });
             });
         }
-        $lessons = $lessonsQuery->get();
+        $lessons = $lessonsQuery->paginate(15)->withQueryString();
 
         // Lấy danh sách kết quả học viên làm bài trắc nghiệm
         $attemptsQuery = QuizAttempt::with(['student', 'quiz.course'])

@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\ChallengeController as AdminChallengeController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\Admin\QuizController as AdminQuizController;
 use App\Http\Controllers\AiChatController;
+use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\Minigame\GoldQuestController;
 use App\Http\Controllers\Minigame\MinigameController;
@@ -57,6 +59,7 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/avatar-frame', [ProfileController::class, 'updateAvatarFrame'])->name('profile.avatar-frame.update');
     Route::patch('/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.email.update');
     Route::post('/profile/forgot-password', [ProfileController::class, 'sendPasswordResetLink'])->name('profile.forgot-password');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -102,6 +105,7 @@ Route::middleware(['auth', 'role:teacher'])->prefix('instructor')->name('instruc
     Route::get('/dashboard', [TeacherDashboardController::class, 'index']);
 
     // quản lý khóa học
+    Route::get('courses/search', [TeacherQuizController::class, 'searchCourses'])->name('courses.search');
     Route::resource('courses', TeacherCourseController::class);
 
     // quản lý bài giảng
@@ -126,6 +130,7 @@ Route::middleware(['auth', 'role:teacher'])->prefix('instructor')->name('instruc
 // alias tương thích prefix cũ
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {
     Route::get('/', [TeacherDashboardController::class, 'index'])->name('dashboard');
+    Route::get('courses/search', [TeacherQuizController::class, 'searchCourses'])->name('courses.search');
     Route::resource('courses', TeacherCourseController::class);
     Route::get('courses/{course}/lessons/create', [TeacherLessonController::class, 'create'])->name('lessons.create');
     Route::post('courses/{course}/lessons', [TeacherLessonController::class, 'store'])->name('lessons.store');
@@ -148,6 +153,7 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     // dashboard admin
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('users/search', [AdminDashboardController::class, 'searchUsers'])->name('users.search');
     Route::patch('users/{user}/role', [AdminDashboardController::class, 'updateUserRole'])->name('users.update-role');
     Route::patch('users/{user}/wallet', [AdminDashboardController::class, 'updateUserWallet'])->name('users.update-wallet');
     Route::delete('users/{user}', [AdminDashboardController::class, 'destroyUser'])->name('users.destroy');
@@ -156,6 +162,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('attempts/{attempt}', [AdminDashboardController::class, 'destroyAttempt'])->name('attempts.destroy');
 
     // duyệt và quản lý khóa học bài giảng
+    Route::get('courses/search', [AdminCourseController::class, 'search'])->name('courses.search');
     Route::resource('courses', AdminCourseController::class)->except(['show']);
     Route::post('courses/{id}/approve', [AdminCourseController::class, 'approve'])->name('courses.approve');
     Route::post('courses/{id}/reject', [AdminCourseController::class, 'reject'])->name('courses.reject');
@@ -186,6 +193,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // quản lý kho tài liệu học tập
     Route::get('documents/stats', [AdminDocumentController::class, 'stats'])->name('documents.stats');
     Route::resource('documents', AdminDocumentController::class)->except(['show']);
+
+    // quản lý thử thách lập trình (HackerRank style - chỉ dành cho Admin)
+    Route::resource('challenges', AdminChallengeController::class)->except(['show']);
 });
 
 // ==========================================
@@ -294,5 +304,18 @@ Route::prefix('documents')->name('documents.')->group(function () {
 // VÒNG QUAY / RANDOM PICKER (ĐUA VỊT GỌI TÊN)
 // ==========================================
 Route::get('/random', [RandomPickerController::class, 'index'])->name('random.index');
+
+// ==========================================
+// THỬ THÁCH LẬP TRÌNH (CHALLENGE - HACKERRANK)
+// ==========================================
+Route::prefix('challenges')->name('challenges.')->group(function () {
+    Route::get('/', [ChallengeController::class, 'index'])->name('index');
+    Route::get('/{challenge:slug}', [ChallengeController::class, 'show'])->name('show');
+
+    Route::middleware(['auth'])->group(function () {
+        Route::post('/{challenge:slug}/run', [ChallengeController::class, 'run'])->name('run');
+        Route::post('/{challenge:slug}/submit', [ChallengeController::class, 'submit'])->name('submit');
+    });
+});
 
 require __DIR__.'/auth.php';

@@ -141,13 +141,11 @@
 
                         <!-- Author Row -->
                         <div class="flex items-center gap-3 pt-1">
-                            @if($document->user?->avatar_url)
-                                <img src="{{ $document->user->avatar_url }}" alt="{{ $document->user->name }}" class="w-9 h-9 rounded-full object-cover border border-white/10 shrink-0">
-                            @else
-                                <div class="w-9 h-9 rounded-full bg-pink-600 text-white flex items-center justify-center font-black text-xs shrink-0">
-                                    {{ strtoupper(substr($document->user?->name ?? 'U', 0, 1)) }}
-                                </div>
-                            @endif
+                            <x-user-avatar :user="$document->user"
+                                           :name="$document->user?->name ?? 'Ban Quản Trị'"
+                                           size="w-9 h-9"
+                                           textSize="text-xs"
+                                           :imgClass="($document->user && $document->user->hasActiveGlowFrame()) ? '' : 'border border-white/10'" />
                             <div>
                                 <div class="text-xs font-bold text-white">{{ $document->user?->name ?? 'Ban Quản Trị' }}</div>
                                 <div class="text-[11px] font-semibold text-pink-400">
@@ -296,13 +294,11 @@
                     <div class="bg-[#141417] border border-white/10 rounded-2xl p-6 space-y-4 shadow-xl">
                         <h3 class="text-xs font-black uppercase tracking-wider text-neutral-400">Người đăng tải</h3>
                         <div class="flex items-center gap-3">
-                            @if($document->user?->avatar_url)
-                                <img src="{{ $document->user->avatar_url }}" alt="{{ $document->user->name }}" class="w-12 h-12 rounded-full object-cover border-2 border-pink-500/30">
-                            @else
-                                <div class="w-12 h-12 rounded-full bg-pink-600 text-white flex items-center justify-center font-black text-sm shrink-0">
-                                    {{ strtoupper(substr($document->user?->name ?? 'U', 0, 1)) }}
-                                </div>
-                            @endif
+                            <x-user-avatar :user="$document->user"
+                                           :name="$document->user?->name ?? 'Người dùng'"
+                                           size="w-12 h-12"
+                                           textSize="text-sm"
+                                           :imgClass="($document->user && $document->user->hasActiveGlowFrame()) ? '' : 'border-2 border-pink-500/30'" />
                             <div class="min-w-0">
                                 <div class="text-sm font-bold text-white truncate">{{ $document->user?->name ?? 'Người dùng' }}</div>
                                 <div class="text-xs font-semibold text-pink-400">

@@ -53,16 +53,11 @@
                                 <label for="course_id" class="block text-sm font-bold text-slate-900 mb-2">
                                     1. Áp dụng cho Khóa học nào?
                                 </label>
-                                <select name="course_id" id="course_id" class="w-full rounded-xl border-slate-200 focus:border-pink-600 focus:ring-pink-500 text-sm py-2.5">
-                                    <option value="" {{ old('course_id') === '' || !old('course_id') ? 'selected' : '' }}>
-                                        Tự do (Không theo khóa học nào)
-                                    </option>
-                                    @foreach($courses as $course)
-                                        <option value="{{ $course->id }}" {{ old('course_id') == $course->id ? 'selected' : '' }}>
-                                            {{ $course->title }} (Giảng viên: {{ $course->teacher->name ?? 'Admin' }}) - [{{ $course->status === 'approved' ? 'Đã duyệt' : 'Chờ duyệt' }}]
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <x-admin.course-picker
+                                    name="course_id"
+                                    input-id="course_id"
+                                    :picker-data="$coursePicker ?? null"
+                                    :default-selected-id="request('course_id')" />
                             </div>
 
                             <!-- 2. Loại bài kiểm tra -->

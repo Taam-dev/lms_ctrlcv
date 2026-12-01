@@ -18,13 +18,11 @@
                     @endphp
                     <span class="text-neutral-600 hidden md:inline text-xs">&bull;</span>
                     <div class="hidden md:inline-flex items-center gap-1.5 text-xs text-neutral-400">
-                        @if($quizTeacher && $quizTeacher->avatar_url)
-                            <img src="{{ $quizTeacher->avatar_url }}" alt="{{ $teacherName }}" class="w-3.5 h-3.5 rounded-full object-cover">
-                        @else
-                            <span class="w-3.5 h-3.5 rounded-full bg-white/10 text-neutral-300 text-[8px] font-bold inline-flex items-center justify-center">
-                                {{ strtoupper(mb_substr($teacherName, 0, 1, 'UTF-8')) }}
-                            </span>
-                        @endif
+                        <x-user-avatar :user="$quizTeacher"
+                                       :name="$teacherName"
+                                       size="w-4 h-4"
+                                       textSize="text-[8px]"
+                                       fallbackClass="bg-white/10 text-neutral-300" />
                         <span class="text-[11px]">GV: <strong class="text-neutral-300 font-medium">{{ $teacherName }}</strong></span>
                     </div>
                 </div>

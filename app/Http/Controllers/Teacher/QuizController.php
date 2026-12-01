@@ -13,6 +13,7 @@ use App\Models\QuizQuestion;
 use App\Models\User;
 use App\Services\AiQuizGeneratorService;
 use App\Services\QuizJsonService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -30,11 +31,42 @@ class QuizController extends Controller
     /**
      * Form tạo bài kiểm tra mới
      */
-    public function create()
+    public function create(Request $request)
     {
-        $courses = Course::where('teacher_id', auth()->id())->get();
+        $selectedCourseId = old('course_id', $request->query('course_id'));
+        $selectedCourseId = is_numeric($selectedCourseId) ? (int) $selectedCourseId : null;
+        $coursePicker = Course::pickerData($selectedCourseId, 30, auth()->id());
 
-        return view('teacher.quizzes.create', compact('courses'));
+        return view('teacher.quizzes.create', compact('coursePicker'));
+    }
+
+    /**
+     * Tìm kiếm nhanh khóa học thuộc giảng viên đang đăng nhập.
+     */
+    public function searchCourses(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('q', ''));
+        $limit = max(5, min(50, (int) $request->query('limit', 30)));
+
+        $query = Course::with('teacher:id,name')
+            ->where('teacher_id', auth()->id());
+
+        if ($search !== '') {
+            $query->where('title', 'like', "%{$search}%");
+        }
+
+        $totalMatches = (clone $query)->count();
+        $items = $query
+            ->latest('id')
+            ->limit($limit)
+            ->get(['id', 'title', 'teacher_id', 'status'])
+            ->map(fn (Course $course): array => $course->toPickerOption())
+            ->values();
+
+        return response()->json([
+            'items' => $items,
+            'total_matches' => $totalMatches,
+        ]);
     }
 
     /**
@@ -182,9 +214,11 @@ class QuizController extends Controller
     {
         abort_if($quiz->teacher_id !== auth()->id(), 403, 'Bạn không có quyền chỉnh sửa bài kiểm tra này.');
 
-        $courses = Course::where('teacher_id', auth()->id())->get();
+        $selectedCourseId = old('course_id', $quiz->course_id);
+        $selectedCourseId = is_numeric($selectedCourseId) ? (int) $selectedCourseId : null;
+        $coursePicker = Course::pickerData($selectedCourseId, 30, auth()->id());
 
-        return view('teacher.quizzes.edit', compact('quiz', 'courses'));
+        return view('teacher.quizzes.edit', compact('quiz', 'coursePicker'));
     }
 
     /**

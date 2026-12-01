@@ -308,13 +308,10 @@
 
                                     <!-- Author Info -->
                                     <div class="flex items-center gap-2.5 pt-2 border-t border-white/5">
-                                        @if($doc->user?->avatar_url)
-                                            <img src="{{ $doc->user->avatar_url }}" alt="{{ $doc->user->name }}" class="w-7 h-7 rounded-full object-cover shrink-0">
-                                        @else
-                                            <div class="w-7 h-7 rounded-full bg-pink-600 text-white flex items-center justify-center font-black text-[10px] shrink-0">
-                                                {{ strtoupper(substr($doc->user?->name ?? 'U', 0, 1)) }}
-                                            </div>
-                                        @endif
+                                        <x-user-avatar :user="$doc->user"
+                                                       :name="$doc->user?->name ?? 'Giảng viên'"
+                                                       size="w-7 h-7"
+                                                       textSize="text-[10px]" />
                                         <div class="min-w-0 flex-grow">
                                             <div class="text-xs font-bold text-neutral-200 truncate">{{ $doc->user?->name ?? 'Giảng viên' }}</div>
                                             <div class="text-[10px] font-semibold text-pink-400">

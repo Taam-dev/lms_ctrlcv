@@ -88,13 +88,12 @@
                             <label for="teacher_id" class="block text-sm font-bold text-slate-900 mb-1.5">
                                 Giảng viên phụ trách
                             </label>
-                            <select name="teacher_id" id="teacher_id" class="w-full rounded-xl border-slate-200 focus:border-pink-600 focus:ring-pink-500 text-sm py-2.5">
-                                @foreach($teachers as $t)
-                                    <option value="{{ $t->id }}" {{ old('teacher_id', $course->teacher_id) == $t->id ? 'selected' : '' }}>
-                                        {{ $t->name }} ({{ $t->email }} - {{ $t->role }})
-                                    </option>
-                                @endforeach
-                            </select>
+                            <x-admin.user-picker
+                                name="teacher_id"
+                                input-id="teacher_id"
+                                :picker-data="$staffPicker ?? null"
+                                :default-selected-id="$course->teacher_id"
+                                placeholder="Tìm giảng viên hoặc Admin theo tên, email..." />
                             @error('teacher_id')
                                 <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
                             @enderror

@@ -224,7 +224,7 @@
                        class="pb-4 text-sm font-bold flex items-center gap-2 border-b-2 transition whitespace-nowrap shrink-0 {{ in_array($currentTab, ['courses', 'lessons']) ? 'border-pink-600 text-pink-700' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
                         Khóa học / Bài học
                         <span class="px-2 py-0.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 {{ in_array($currentTab, ['courses', 'lessons']) ? 'bg-pink-100 text-pink-700' : 'bg-slate-200 text-slate-600' }}">
-                            {{ $courses->count() }} khóa ({{ $stats['total_lessons'] }} bài)
+                            {{ method_exists($courses, 'total') ? $courses->total() : $courses->count() }} khóa ({{ $stats['total_lessons'] }} bài)
                         </span>
                     </a>
 
@@ -233,7 +233,7 @@
                        class="pb-4 text-sm font-bold flex items-center gap-2 border-b-2 transition whitespace-nowrap shrink-0 {{ $currentTab === 'quizzes' ? 'border-pink-600 text-pink-700' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
                         Đề thi Trắc nghiệm (Quizzes)
                         <span class="px-2 py-0.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 {{ $currentTab === 'quizzes' ? 'bg-pink-100 text-pink-700' : 'bg-slate-200 text-slate-600' }}">
-                            {{ $quizzes->count() }}
+                            {{ method_exists($quizzes, 'total') ? $quizzes->total() : $quizzes->count() }}
                         </span>
                     </a>
 
@@ -255,7 +255,7 @@
                             <div class="p-3.5 mx-6 mt-4 rounded-2xl bg-white border border-pink-100 flex items-center justify-between gap-3 shadow-2xs text-xs">
                                 <div class="flex items-center gap-2 text-slate-700">
                                     <span class="w-2 h-2 rounded-full bg-pink-600"></span>
-                                    <span>Kết quả tìm kiếm cho: <strong class="text-pink-600">"{{ $search }}"</strong> ({{ $courses->count() }} khóa học khớp)</span>
+                                    <span>Kết quả tìm kiếm cho: <strong class="text-pink-600">"{{ $search }}"</strong> ({{ method_exists($courses, 'total') ? $courses->total() : $courses->count() }} khóa học khớp)</span>
                                 </div>
                                 <a href="{{ route('instructor.dashboard', array_filter(['tab' => 'courses', 'status' => $statusFilter])) }}"
                                    class="font-bold text-slate-500 hover:text-pink-600 transition">
@@ -494,6 +494,15 @@
                                     </tbody>
                                 </table>
                             </div>
+
+                            @if(method_exists($courses, 'hasPages') && $courses->hasPages())
+                                <div class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50">
+                                    <span class="text-xs text-slate-500">
+                                        Hiển thị <strong class="text-slate-800">{{ $courses->firstItem() }}–{{ $courses->lastItem() }}</strong> / <strong class="text-slate-800">{{ number_format($courses->total()) }}</strong> khóa học
+                                    </span>
+                                    <div>{{ $courses->appends(array_filter(['tab' => 'courses', 'status' => $statusFilter, 'search' => $search]))->links() }}</div>
+                                </div>
+                            @endif
                         @endif
 
                     <!-- TAB 2: BÀI KIỂM TRA (QUIZZES) -->
@@ -502,7 +511,7 @@
                             <div class="p-3.5 mx-6 mt-4 rounded-2xl bg-white border border-pink-100 flex items-center justify-between gap-3 shadow-2xs text-xs">
                                 <div class="flex items-center gap-2 text-slate-700">
                                     <span class="w-2 h-2 rounded-full bg-pink-600"></span>
-                                    <span>Kết quả tìm kiếm cho: <strong class="text-pink-600">"{{ $search }}"</strong> ({{ $quizzes->count() }} bài kiểm tra khớp)</span>
+                                    <span>Kết quả tìm kiếm cho: <strong class="text-pink-600">"{{ $search }}"</strong> ({{ method_exists($quizzes, 'total') ? $quizzes->total() : $quizzes->count() }} bài kiểm tra khớp)</span>
                                 </div>
                                 <a href="{{ route('instructor.dashboard', array_filter(['tab' => 'quizzes', 'status' => $statusFilter])) }}"
                                    class="font-bold text-slate-500 hover:text-pink-600 transition">
@@ -648,6 +657,15 @@
                                     </tbody>
                                 </table>
                             </div>
+
+                            @if(method_exists($quizzes, 'hasPages') && $quizzes->hasPages())
+                                <div class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50">
+                                    <span class="text-xs text-slate-500">
+                                        Hiển thị <strong class="text-slate-800">{{ $quizzes->firstItem() }}–{{ $quizzes->lastItem() }}</strong> / <strong class="text-slate-800">{{ number_format($quizzes->total()) }}</strong> bài kiểm tra
+                                    </span>
+                                    <div>{{ $quizzes->appends(array_filter(['tab' => 'quizzes', 'status' => $statusFilter, 'search' => $search]))->links() }}</div>
+                                </div>
+                            @endif
                         @endif
 
                     <!-- TAB 4: KẾT QUẢ HỌC VIÊN -->

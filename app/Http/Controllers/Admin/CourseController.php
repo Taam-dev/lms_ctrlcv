@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Notification;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -23,7 +24,7 @@ class CourseController extends Controller
         $search = trim((string) $request->query('search', ''));
         $query = Course::with(['teacher', 'lessons' => function ($q) {
             $q->orderBy('order_number');
-        }])->withCount('lessons')->latest();
+        }])->withCount('lessons')->latest()->latest('id');
 
         $totalCount = Course::count();
 
@@ -45,9 +46,42 @@ class CourseController extends Controller
             });
         }
 
-        $courses = $query->get();
+        $courses = $query->paginate(20)->withQueryString();
 
         return view('admin.courses.index', compact('courses', 'status', 'totalCount', 'search'));
+    }
+
+    /**
+     * Tìm kiếm nhanh danh sách khóa học cho bộ chọn ở Admin Panel.
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('q', ''));
+        $limit = max(5, min(50, (int) $request->query('limit', 30)));
+
+        $query = Course::with('teacher:id,name');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search): void {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('teacher', function ($t) use ($search): void {
+                        $t->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $totalMatches = (clone $query)->count();
+        $items = $query
+            ->latest('id')
+            ->limit($limit)
+            ->get(['id', 'title', 'teacher_id', 'status'])
+            ->map(fn (Course $course): array => $course->toPickerOption())
+            ->values();
+
+        return response()->json([
+            'items' => $items,
+            'total_matches' => $totalMatches,
+        ]);
     }
 
     /**
@@ -55,9 +89,9 @@ class CourseController extends Controller
      */
     public function create()
     {
-        $teachers = User::whereIn('role', ['teacher', 'admin'])->orderBy('name')->get();
+        $staffPicker = User::staffPickerData(auth()->id());
 
-        return view('admin.courses.create', compact('teachers'));
+        return view('admin.courses.create', compact('staffPicker'));
     }
 
     /**
@@ -166,9 +200,9 @@ class CourseController extends Controller
      */
     public function edit(Course $course)
     {
-        $teachers = User::whereIn('role', ['teacher', 'admin'])->orderBy('name')->get();
+        $staffPicker = User::staffPickerData($course->teacher_id);
 
-        return view('admin.courses.edit', compact('course', 'teachers'));
+        return view('admin.courses.edit', compact('course', 'staffPicker'));
     }
 
     /**

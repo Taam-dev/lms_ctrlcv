@@ -65,13 +65,12 @@
                         @if($course->teacher_id)
                             <a href="{{ route('users.profile', $course->teacher_id) }}" class="flex items-center gap-2 hover:opacity-90 transition" title="Xem hồ sơ giảng viên {{ $course->teacher->name ?? '' }}">
                         @endif
-                        @if($course->teacher && $course->teacher->avatar_url)
-                            <img src="{{ $course->teacher->avatar_url }}" alt="{{ $course->teacher->name }}" class="w-6 h-6 rounded-full object-cover border border-slate-200 shadow-2xs shrink-0">
-                        @else
-                            <div class="w-6 h-6 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
-                                {{ strtoupper(substr($course->teacher->name ?? 'G', 0, 1)) }}
-                            </div>
-                        @endif
+                        <x-user-avatar :user="$course->teacher"
+                                       :name="$course->teacher->name ?? 'Ban Đào Tạo'"
+                                       size="w-6 h-6"
+                                       textSize="text-[10px]"
+                                       fallbackClass="bg-neutral-900 text-white"
+                                       :imgClass="($course->teacher && $course->teacher->hasActiveGlowFrame()) ? '' : 'border border-slate-200 shadow-2xs'" />
                         <span>Giảng viên: <strong class="text-slate-800 font-bold hover:text-pink-600 transition-colors">{{ $course->teacher->name ?? 'Ban Đào Tạo' }}</strong></span>
                         @if($course->teacher_id)
                             </a>

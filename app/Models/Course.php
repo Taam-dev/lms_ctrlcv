@@ -219,4 +219,85 @@ class Course extends Model
 
         return $banners[$index];
     }
+
+    /**
+     * Chuẩn hóa dữ liệu khóa học cho bộ chọn tìm kiếm ở Admin.
+     *
+     * @return array<string, mixed>
+     */
+    public function toPickerOption(): array
+    {
+        $statusLabel = match ($this->status) {
+            'approved' => 'Đã duyệt',
+            'rejected' => 'Từ chối',
+            default => 'Chờ duyệt',
+        };
+        $badgeTone = match ($this->status) {
+            'approved' => 'emerald',
+            'rejected' => 'rose',
+            default => 'amber',
+        };
+        $teacherName = $this->teacher->name ?? 'Admin';
+
+        return [
+            'id' => (int) $this->id,
+            'label' => (string) $this->title,
+            'sublabel' => "Giảng viên: {$teacherName}",
+            'badge' => $statusLabel,
+            'badge_tone' => $badgeTone,
+            'trigger_text' => "{$this->title} (Giảng viên: {$teacherName}) - [{$statusLabel}]",
+            'avatar_url' => null,
+            'initial' => null,
+        ];
+    }
+
+    /**
+     * Lấy danh sách gọn ban đầu cho ô chọn khóa học có thanh tìm kiếm.
+     *
+     * @return array{options: array<int, array<string, mixed>>, total_count: int, selected: ?array<string, mixed>}
+     */
+    public static function pickerData(?int $selectedId = null, int $limit = 30, ?int $teacherId = null): array
+    {
+        $baseQuery = static::with('teacher:id,name');
+        if ($teacherId !== null) {
+            $baseQuery->where('teacher_id', $teacherId);
+        }
+
+        $totalCount = (clone $baseQuery)->count();
+
+        $courses = (clone $baseQuery)
+            ->latest('id')
+            ->limit($limit)
+            ->get(['id', 'title', 'teacher_id', 'status']);
+
+        $options = $courses->map(fn (self $c): array => $c->toPickerOption())->values()->all();
+        $selectedOption = null;
+
+        if ($selectedId !== null && $selectedId > 0) {
+            foreach ($options as $opt) {
+                if ($opt['id'] === $selectedId) {
+                    $selectedOption = $opt;
+                    break;
+                }
+            }
+
+            if ($selectedOption === null) {
+                $selectedCourseQuery = static::with('teacher:id,name');
+                if ($teacherId !== null) {
+                    $selectedCourseQuery->where('teacher_id', $teacherId);
+                }
+                $selectedCourse = $selectedCourseQuery->find($selectedId, ['id', 'title', 'teacher_id', 'status']);
+                if ($selectedCourse !== null) {
+                    $selectedOption = $selectedCourse->toPickerOption();
+                    array_unshift($options, $selectedOption);
+                }
+            }
+        }
+
+        return [
+            'options' => $options,
+            'total_count' => $totalCount,
+            'selected' => $selectedOption,
+        ];
+    }
 }

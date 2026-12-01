@@ -149,13 +149,11 @@
 
                                                         <div class="flex items-center justify-between gap-2 text-xs text-neutral-400">
                                                             <div class="flex items-center gap-2 min-w-0">
-                                                                @if($course->teacher && $course->teacher->avatar_url)
-                                                                    <img src="{{ $course->teacher->avatar_url }}" alt="{{ $course->teacher->name }}" class="w-4 h-4 rounded-full object-cover shrink-0">
-                                                                @else
-                                                                    <div class="w-4 h-4 rounded-full bg-neutral-700 text-neutral-300 flex items-center justify-center text-[9px] font-bold shrink-0">
-                                                                        {{ strtoupper(substr($course->teacher->name ?? 'B', 0, 1)) }}
-                                                                    </div>
-                                                                @endif
+                                                                <x-user-avatar :user="$course->teacher"
+                                                                               :name="$course->teacher->name ?? 'Ban Đào Tạo'"
+                                                                               size="w-5 h-5"
+                                                                               textSize="text-[9px]"
+                                                                               fallbackClass="bg-neutral-700 text-neutral-300" />
                                                                 <span class="truncate">GV: {{ $course->teacher->name ?? 'Ban Đào Tạo' }}</span>
                                                             </div>
                                                             @php

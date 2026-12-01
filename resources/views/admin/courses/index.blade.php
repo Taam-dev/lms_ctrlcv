@@ -82,7 +82,7 @@
             <div class="p-3.5 rounded-2xl bg-white border border-pink-100 flex items-center justify-between gap-3 shadow-2xs text-xs">
                 <div class="flex items-center gap-2 text-slate-700">
                     <span class="w-2 h-2 rounded-full bg-pink-600"></span>
-                    <span>Kết quả tìm kiếm cho: <strong class="text-pink-600">"{{ $search }}"</strong> ({{ $courses->count() }} khóa học)</span>
+                    <span>Kết quả tìm kiếm cho: <strong class="text-pink-600">"{{ $search }}"</strong> ({{ method_exists($courses, 'total') ? $courses->total() : $courses->count() }} khóa học)</span>
                 </div>
                 <a href="{{ route('admin.courses.index', array_filter(['status' => $status])) }}"
                    class="font-bold text-slate-500 hover:text-pink-600 transition">
@@ -388,6 +388,15 @@
                     </table>
                 </div>
             </div>
+
+            @if(method_exists($courses, 'hasPages') && $courses->hasPages())
+                <div class="px-5 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50">
+                    <span class="text-xs text-slate-500">
+                        Hiển thị <strong class="text-slate-800">{{ $courses->firstItem() }}–{{ $courses->lastItem() }}</strong> / <strong class="text-slate-800">{{ number_format($courses->total()) }}</strong> khóa học
+                    </span>
+                    <div>{{ $courses->links() }}</div>
+                </div>
+            @endif
             @endif
         </div>
     </div>

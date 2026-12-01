@@ -111,10 +111,11 @@
              nickname: '{{ Auth::check() ? Auth::user()->name : '' }}',
              isShaking: false,
              activeTab: '{{ (Auth::check() && Auth::user()->canManageMinigames()) ? 'hub' : 'play' }}',
-             selectedBlook: 'avatar-1',
              hostModalOpen: false,
              jsonModalOpen: false,
              selectedDuration: '5',
+             selectedQuizId: '{{ $quizzes->firstWhere('questions_count', '>', 0)?->id ?? ($quizzes->first()?->id ?? '') }}',
+             modalQuizSearch: '',
              searchQuery: '',
 
              triggerShake() {
@@ -207,60 +208,6 @@
                             <p class="text-sm sm:text-base mg-text-subtitle font-normal max-w-xl leading-relaxed">
                                 Trả lời trắc nghiệm theo tốc độ cá nhân, mở rương may mắn nhân bội số vàng khủng, tung chiêu hoán đổi vị trí ngoạn mục để chiếm lĩnh <strong class="mg-text-white font-bold">Top 1 Vinh Quang</strong>!
                             </p>
-                        </div>
-
-                        <!-- Mascot (Blook) Character Selector -->
-                        <div class="p-3.5 mg-card-inner rounded-xl inline-block w-full sm:w-auto text-left">
-                            <div class="mb-2.5">
-                                <span class="text-xs font-bold uppercase tracking-wider mg-text-subtitle">Chọn ảnh đại diện:</span>
-                            </div>
-
-                            <div class="flex items-center gap-2.5 justify-center sm:justify-start">
-                                <!-- Avatar 1: Mèo thè lưỡi -->
-                                <button type="button"
-                                        @click="selectedBlook = 'avatar-1'"
-                                        :class="selectedBlook === 'avatar-1' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
-                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
-                                        title="Mèo thè lưỡi">
-                                    <img src="{{ asset('images/avatars/avatar-1.jpg') }}" alt="Mèo thè lưỡi" class="w-full h-full object-cover rounded-[10px]">
-                                </button>
-
-                                <!-- Avatar 2: Chó liếc mắt -->
-                                <button type="button"
-                                        @click="selectedBlook = 'avatar-2'"
-                                        :class="selectedBlook === 'avatar-2' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
-                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
-                                        title="Chó liếc mắt">
-                                    <img src="{{ asset('images/avatars/avatar-2.jpg') }}" alt="Chó liếc mắt" class="w-full h-full object-cover rounded-[10px]">
-                                </button>
-
-                                <!-- Avatar 3: Hamster mít ướt -->
-                                <button type="button"
-                                        @click="selectedBlook = 'avatar-3'"
-                                        :class="selectedBlook === 'avatar-3' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
-                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
-                                        title="Hamster mít ướt">
-                                    <img src="{{ asset('images/avatars/avatar-3.jpg') }}" alt="Hamster mít ướt" class="w-full h-full object-cover rounded-[10px]">
-                                </button>
-
-                                <!-- Avatar 4: Husky cười ngáo -->
-                                <button type="button"
-                                        @click="selectedBlook = 'avatar-4'"
-                                        :class="selectedBlook === 'avatar-4' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
-                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
-                                        title="Husky cười ngáo">
-                                    <img src="{{ asset('images/avatars/avatar-4.jpg') }}" alt="Husky cười ngáo" class="w-full h-full object-cover rounded-[10px]">
-                                </button>
-
-                                <!-- Avatar 5: Chim béo tròn xoe -->
-                                <button type="button"
-                                        @click="selectedBlook = 'avatar-5'"
-                                        :class="selectedBlook === 'avatar-5' ? 'border-pink-500 bg-pink-500/20 ring-2 ring-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.45)] scale-105' : 'border-white/10 bg-[#141417] hover:border-white/30 opacity-75 hover:opacity-100'"
-                                        class="w-11 h-11 rounded-xl border overflow-hidden p-0.5 flex items-center justify-center transition cursor-pointer"
-                                        title="Chim béo tròn xoe">
-                                    <img src="{{ asset('images/avatars/avatar-5.jpg') }}" alt="Chim béo tròn xoe" class="w-full h-full object-cover rounded-[10px]">
-                                </button>
-                            </div>
                         </div>
                     </div>
 
@@ -362,13 +309,10 @@
                                 @auth
                                     <div class="p-2.5 rounded-xl mg-card-inner flex items-center justify-between">
                                         <div class="flex items-center gap-3">
-                                            @if(Auth::user()->avatar_url)
-                                                <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-white/20" />
-                                            @else
-                                                <div class="w-8 h-8 rounded-full bg-pink-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                                                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                                </div>
-                                            @endif
+                                            <x-user-avatar :user="Auth::user()"
+                                                           size="w-8 h-8"
+                                                           textSize="text-xs"
+                                                           :imgClass="Auth::user()->hasActiveGlowFrame() ? '' : 'border border-white/20'" />
                                             <div class="leading-tight">
                                                 <div class="text-[10px] font-bold uppercase tracking-wider mg-text-subtitle">Tài khoản tham gia</div>
                                                 <div class="text-xs font-bold mg-text-white truncate max-w-[170px] sm:max-w-[200px]">{{ Auth::user()->name }}</div>
@@ -917,22 +861,52 @@
                     <form action="{{ route('minigame.rooms.create') }}" method="POST" class="space-y-5">
                         @csrf
 
-                        <!-- Select Quiz -->
-                        <div>
-                            <label for="modal_quiz_id" class="block text-xs font-bold uppercase tracking-wider mg-text-white mb-2">
+                        <!-- Select Quiz with Live Search -->
+                        <div class="space-y-2">
+                            <label for="modal_quiz_search" class="block text-xs font-bold uppercase tracking-wider mg-text-white">
                                 1. Chọn Bộ Câu Hỏi Thi Đấu
                             </label>
-                            <select name="quiz_id"
-                                    id="modal_quiz_id"
-                                    x-model="selectedQuizId"
-                                    required
-                                    class="w-full text-xs sm:text-sm rounded-xl py-2.5 px-3">
+                            <input type="hidden" name="quiz_id" :value="selectedQuizId" required>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-zinc-400">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                    </svg>
+                                </span>
+                                <input type="text"
+                                       id="modal_quiz_search"
+                                       x-model="modalQuizSearch"
+                                       placeholder="Tìm kiếm bộ câu hỏi theo tên..."
+                                       class="w-full pl-9 pr-8 py-2 text-xs rounded-xl">
+                                <button type="button"
+                                        x-show="modalQuizSearch.length > 0"
+                                        @click="modalQuizSearch = ''"
+                                        class="absolute inset-y-0 right-2.5 flex items-center text-zinc-400 hover:text-white text-sm font-bold">
+                                    &times;
+                                </button>
+                            </div>
+
+                            <div class="max-h-48 overflow-y-auto rounded-xl mg-card-inner divide-y divide-white/5">
                                 @foreach($quizzes as $q)
-                                    <option value="{{ $q->id }}" {{ $q->questions_count === 0 ? 'disabled' : '' }}>
-                                        {{ $q->title }} ({{ $q->questions_count }} câu hỏi) {{ $q->questions_count === 0 ? '- [Chưa có câu hỏi]' : '' }}
-                                    </option>
+                                    @php
+                                        $isDisabled = $q->questions_count === 0;
+                                    @endphp
+                                    <button type="button"
+                                            x-show="modalQuizSearch.trim() === '' || @js(mb_strtolower($q->title, 'UTF-8')).includes(modalQuizSearch.toLowerCase().trim())"
+                                            @if(! $isDisabled)
+                                                @click="selectedQuizId = '{{ $q->id }}'"
+                                            @else
+                                                disabled
+                                            @endif
+                                            :class="String(selectedQuizId) === '{{ $q->id }}' ? 'bg-pink-600/20 border-l-2 border-pink-500' : 'hover:bg-white/5'"
+                                            class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 transition {{ $isDisabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer' }}">
+                                        <span class="text-xs font-bold mg-text-white truncate">{{ $q->title }}</span>
+                                        <span class="text-[11px] font-mono shrink-0 {{ $isDisabled ? 'text-zinc-500' : 'text-pink-400' }}">
+                                            {{ $q->questions_count }} câu{{ $isDisabled ? ' (Trống)' : '' }}
+                                        </span>
+                                    </button>
                                 @endforeach
-                            </select>
+                            </div>
                         </div>
 
                         <!-- Match Duration Pills & Custom Input -->

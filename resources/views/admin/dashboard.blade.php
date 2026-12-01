@@ -105,6 +105,11 @@
                             + Tạo bài kiểm tra (quiz)
                         </a>
                     @endif
+                    @if($currentTab === 'overview')
+                        <a href="{{ route('admin.challenges.create') }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-900 hover:bg-neutral-800 text-white shadow-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                            + Tạo Challenge
+                        </a>
+                    @endif
                 </div>
 
                 @if(in_array($currentTab, ['courses', 'quizzes', 'attempts', 'users', 'reports']))
@@ -522,7 +527,7 @@
 
                     @if(!empty($search))
                         <div class="text-xs text-slate-500 flex items-center gap-2">
-                            <span>Kết quả cho <strong class="text-pink-600">"{{ $search }}"</strong> ({{ $courses->count() }} khóa học)</span>
+                            <span>Kết quả cho <strong class="text-pink-600">"{{ $search }}"</strong> ({{ method_exists($courses, 'total') ? $courses->total() : $courses->count() }} khóa học)</span>
                             <a href="{{ route('admin.dashboard', array_filter(['tab' => 'courses', 'status' => $statusFilter])) }}"
                                class="font-bold text-pink-600 hover:underline">Xóa</a>
                         </div>
@@ -823,6 +828,15 @@
                         </table>
                     </div>
                 </div>
+
+                @if(method_exists($courses, 'hasPages') && $courses->hasPages())
+                    <div class="px-5 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50">
+                        <span class="text-xs text-slate-500">
+                            Hiển thị <strong class="text-slate-800">{{ $courses->firstItem() }}–{{ $courses->lastItem() }}</strong> / <strong class="text-slate-800">{{ number_format($courses->total()) }}</strong> khóa học
+                        </span>
+                        <div>{{ $courses->appends(array_filter(['tab' => 'courses', 'status' => $statusFilter, 'search' => $search]))->links() }}</div>
+                    </div>
+                @endif
                 @endif
             </div>
 
@@ -1035,6 +1049,15 @@
                             </table>
                         </div>
                     </div>
+
+                    @if(method_exists($quizzes, 'hasPages') && $quizzes->hasPages())
+                        <div class="px-5 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50">
+                            <span class="text-xs text-slate-500">
+                                Hiển thị <strong class="text-slate-800">{{ $quizzes->firstItem() }}–{{ $quizzes->lastItem() }}</strong> / <strong class="text-slate-800">{{ number_format($quizzes->total()) }}</strong> bài kiểm tra
+                            </span>
+                            <div>{{ $quizzes->appends(array_filter(['tab' => 'quizzes', 'status' => $statusFilter, 'search' => $search]))->links() }}</div>
+                        </div>
+                    @endif
                 @endif
             </div>
 
@@ -1802,7 +1825,7 @@
                         </div>
 
                         <div class="p-5 border-t border-slate-100">
-                            {{ $reports->links() }}
+                            {{ $reports->appends(array_filter(['tab' => 'reports', 'status' => $statusFilter, 'search' => $search]))->links() }}
                         </div>
                     @endif
                 </div>

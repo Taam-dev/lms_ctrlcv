@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Challenge;
+use App\Models\ChallengeSubmission;
 use App\Models\Course;
 use App\Models\CourseReview;
 use App\Models\Document;
@@ -866,6 +868,93 @@ class AiChatTest extends TestCase
             'amount' => 200000,
             'reference_id' => $paidCourse->id,
         ]);
+    }
+
+    public function test_chat_understands_challenges_avatar_glow_frame_admin_and_updated_platform_features(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+
+        $challenge = Challenge::create([
+            'title' => 'Simple Array Sum',
+            'slug' => 'simple-array-sum',
+            'difficulty' => 'easy',
+            'category' => 'Warmup / Arrays',
+            'language' => 'javascript',
+            'description' => 'Tinh tong cac phan tu trong mang.',
+            'starter_code' => 'function solve(input) { return 0; }',
+            'test_cases' => [
+                ['input' => "3\n1 2 3", 'output' => '6', 'is_sample' => true],
+            ],
+            'is_active' => true,
+        ]);
+
+        // Tạo 3 lần pass challenge cho student để kiểm tra AI đọc đúng tiến độ 3/5
+        ChallengeSubmission::create([
+            'user_id' => $student->id,
+            'challenge_id' => $challenge->id,
+            'language' => 'javascript',
+            'code' => 'return 6;',
+            'passed_count' => 1,
+            'total_count' => 1,
+            'is_passed' => true,
+            'execution_time_ms' => 1,
+        ]);
+
+        // 1. Hỏi về Code Challenge
+        $chRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Challenge là gì và chấm code được những ngôn ngữ nào?',
+        ]);
+        $chRes->assertOk();
+        $this->assertEquals('challenge', $chRes->json('intent'));
+        $this->assertStringContainsString('JavaScript', $chRes->json('message'));
+        $this->assertStringContainsString('Python', $chRes->json('message'));
+        $this->assertStringContainsString(route('challenges.index'), $chRes->json('message'));
+
+        // 2. Hỏi đúng tên 1 bài Challenge cụ thể
+        $titleRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Simple Array Sum là bài gì?',
+        ]);
+        $titleRes->assertOk();
+        $this->assertEquals('challenge', $titleRes->json('intent'));
+        $this->assertStringContainsString('Simple Array Sum', $titleRes->json('message'));
+        $this->assertStringContainsString(route('challenges.show', $challenge->slug), $titleRes->json('message'));
+
+        // 3. Hỏi về Viền Avatar Phát Sáng (hiển thị đúng tiến độ 1/5 và link Hồ sơ)
+        $avatarRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'Làm sao mở khóa khung viền avatar phát sáng?',
+        ]);
+        $avatarRes->assertOk();
+        $this->assertEquals('challenge', $avatarRes->json('intent'));
+        $this->assertStringContainsString('5 bài Challenge', $avatarRes->json('message'));
+        $this->assertStringContainsString('1/5', $avatarRes->json('message'));
+        $this->assertStringContainsString(route('profile.edit'), $avatarRes->json('message'));
+
+        // 4. Hỏi về Admin quản lý Challenge & tìm kiếm tác giả/khóa học
+        $adminRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Ai có quyền tạo và quản lý Challenge?',
+        ]);
+        $adminRes->assertOk();
+        $this->assertStringContainsString('Admin', $adminRes->json('message'));
+
+        $adminPanelRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Admin Panel quản lý được những tính năng nào?',
+        ]);
+        $adminPanelRes->assertOk();
+        $this->assertEquals('admin_guide', $adminPanelRes->json('intent'));
+        $this->assertStringContainsString(route('admin.challenges.index'), $adminPanelRes->json('message'));
+
+        // 5. System prompt chứa thông tin cập nhật mới và bỏ nội dung cũ lỗi thời
+        $contextService = app(LmsContextService::class);
+        $prompt = $contextService->buildSystemPrompt($student, [], [], $contextService->getUserLearningProgress($student));
+        $this->assertStringContainsString('Viền Avatar', $prompt);
+        $this->assertStringContainsString('Câu Cá', $prompt);
+        $this->assertStringNotContainsString('chọn Linh vật (Blook)', $prompt);
+        $this->assertStringNotContainsString('GoalKicker, OpenStax, VOER', $prompt);
+
+        // 6. Endpoint ai.status trả đủ trường thống kê mở rộng
+        $this->getJson(route('ai.status'))
+            ->assertOk()
+            ->assertJsonPath('catalog_summary.total_challenges', 1);
     }
 
     public function test_casual_vietnamese_greetings_and_how_to_questions_do_not_trigger_course_not_found(): void

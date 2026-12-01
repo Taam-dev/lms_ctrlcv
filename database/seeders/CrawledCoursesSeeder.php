@@ -11,19 +11,32 @@ use App\Models\MinigameQuiz;
 use App\Models\Quiz;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CrawledCoursesSeeder extends Seeder
 {
+    private const DEFAULT_CRAWLED_PASSWORD = '12345678910tam';
+
     /**
-     * Replace existing courses and lessons with the scraped dataset from caodata/courses.json.
+     * Replace existing courses and lessons with cover-verified courses and mined users from caodata/.
      */
     public function run(): void
     {
-        $jsonPath = base_path('caodata/courses.json');
+        $this->seedFromDirectory(base_path('caodata'));
+    }
+
+    /**
+     * Seed cover-verified courses and mined users from a custom caodata directory.
+     */
+    public function seedFromDirectory(string $caodataDir): void
+    {
+        $caodataDir = rtrim($caodataDir, '/\\');
+        $jsonPath = $caodataDir.'/courses.json';
         if (! File::exists($jsonPath)) {
             $this->command?->warn('Khong tim thay file caodata/courses.json');
 
@@ -38,66 +51,55 @@ class CrawledCoursesSeeder extends Seeder
             return;
         }
 
-        // Prepare instructors mapped by source / teacher_name
-        $defaultTeacher = User::firstOrCreate(
-            ['email' => 'howkteam@lms.edu.vn'],
-            [
-                'name' => 'Đội ngũ HowKteam',
-                'password' => bcrypt('password'),
-                'role' => 'teacher',
-                'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&fit=crop&q=80',
-            ]
-        );
+        $hashedPassword = Hash::make(self::DEFAULT_CRAWLED_PASSWORD);
 
-        $mitTeacher = User::firstOrCreate(
-            ['email' => 'mitocw@lms.edu.vn'],
-            [
-                'name' => 'MIT OpenCourseWare Faculty',
-                'password' => bcrypt('password'),
-                'role' => 'teacher',
-                'avatar' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&fit=crop&q=80',
-            ]
-        );
-
-        $odinTeacher = User::firstOrCreate(
-            ['email' => 'odinproject@lms.edu.vn'],
-            [
-                'name' => 'The Odin Project Community',
-                'password' => bcrypt('password'),
-                'role' => 'teacher',
-                'avatar' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&fit=crop&q=80',
-            ]
-        );
-
-        $microsoftTeacher = User::firstOrCreate(
-            ['email' => 'microsoftedu@lms.edu.vn'],
-            [
-                'name' => 'Microsoft Cloud & AI Advocates',
-                'password' => bcrypt('password'),
-                'role' => 'teacher',
-                'avatar' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&fit=crop&q=80',
-            ]
-        );
-
-        $extraTeachers = User::where('role', 'teacher')->get()->values();
-
-        $reviewerStudents = collect(range(1, 5))->map(function (int $i): User {
-            return User::firstOrCreate(
-                ['email' => "student_review_{$i}@lms.edu.vn"],
-                [
-                    'name' => "Học viên Nguyễn Văn {$i}",
-                    'password' => bcrypt('password'),
-                    'role' => 'student',
-                ]
-            );
-        });
-
-        // Clean existing crawled thumbnails in storage
-        if (Storage::disk('public')->exists('courses/crawled')) {
-            Storage::disk('public')->deleteDirectory('courses/crawled');
+        // Clean existing crawled thumbnails and avatars in storage
+        foreach (['courses/crawled', 'avatars/crawled'] as $dir) {
+            if (Storage::disk('public')->exists($dir)) {
+                Storage::disk('public')->deleteDirectory($dir);
+            }
         }
 
-        DB::transaction(function () use ($coursesData, $defaultTeacher, $mitTeacher, $odinTeacher, $microsoftTeacher, $extraTeachers, $reviewerStudents): void {
+        // Seed mined teachers & students from caodata/users.json
+        [$teachersByEmail, $teachersByName, $minedStudents] = $this->seedMinedUsers($caodataDir, $hashedPassword);
+
+        // Ensure all crawled/seeded @lms.edu.vn accounts use the unified password
+        User::where('email', 'like', '%@lms.edu.vn')->update(['password' => $hashedPassword]);
+
+        $defaultTeacher = $teachersByEmail['kteam@lms.edu.vn']
+            ?? $teachersByEmail['howkteam@lms.edu.vn']
+            ?? User::updateOrCreate(
+                ['email' => 'howkteam@lms.edu.vn'],
+                [
+                    'name' => 'Đội ngũ HowKteam',
+                    'password' => $hashedPassword,
+                    'role' => 'teacher',
+                ]
+            );
+
+        $reviewerStudents = $minedStudents;
+        if ($reviewerStudents->isEmpty()) {
+            $reviewerStudents = collect(range(1, 5))->map(function (int $i) use ($hashedPassword): User {
+                return User::updateOrCreate(
+                    ['email' => "student_review_{$i}@lms.edu.vn"],
+                    [
+                        'name' => "Học viên Nguyễn Văn {$i}",
+                        'password' => $hashedPassword,
+                        'role' => 'student',
+                    ]
+                );
+            });
+        }
+
+        DB::transaction(function () use (
+            $coursesData,
+            $caodataDir,
+            $defaultTeacher,
+            &$teachersByEmail,
+            &$teachersByName,
+            $reviewerStudents,
+            $hashedPassword
+        ): void {
             // Detach nullable course links before replacing courses
             Quiz::whereNotNull('course_id')->update(['course_id' => null]);
             MinigameQuiz::whereNotNull('course_id')->update(['course_id' => null]);
@@ -110,45 +112,34 @@ class CrawledCoursesSeeder extends Seeder
 
             $sampleComments = [
                 'Khóa học miễn phí rất chất lượng, lộ trình bài giảng dễ hiểu!',
-                'Video hướng dẫn chi tiết, ví dụ thực hành sát với thực tế.',
+                'Nội dung hướng dẫn chi tiết, ví dụ thực hành sát với thực tế.',
                 'Rất hữu ích cho người mới bắt đầu tự học lập trình.',
                 'Kiến thức hệ thống rõ ràng, trình bày ngắn gọn súc tích.',
-                'Nội dung hay và miễn phí hoàn toàn, cảm ơn giảng viên!',
+                'Tài liệu hay và miễn phí hoàn toàn, cảm ơn giảng viên!',
             ];
 
             $usedSlugs = [];
+            $importedIndex = 0;
 
-            foreach ($coursesData as $index => $cData) {
-                $title = trim((string) ($cData['title'] ?? ''));
+            foreach ($coursesData as $cData) {
+                $title = preg_replace('/\s+/u', ' ', self::sanitizePlainText((string) ($cData['title'] ?? ''))) ?? '';
                 if ($title === '') {
                     continue;
                 }
 
-                // Resolve teacher account
-                $source = (string) ($cData['source'] ?? '');
-                if ($source === 'MIT OpenCourseWare') {
-                    $teacher = $mitTeacher;
-                } elseif ($source === 'The Odin Project') {
-                    $teacher = $odinTeacher;
-                } elseif ($source === 'Microsoft Open Curricula') {
-                    $teacher = $microsoftTeacher;
-                } elseif ($index % 5 === 0 || $extraTeachers->isEmpty()) {
-                    $teacher = $defaultTeacher;
-                } else {
-                    $teacher = $extraTeachers->get($index % $extraTeachers->count()) ?? $defaultTeacher;
+                // Skip any course without a valid cover image
+                $thumbnailPath = $this->resolveAndStoreCourseCover($cData, $caodataDir);
+                if ($thumbnailPath === null) {
+                    continue;
                 }
 
-                // Copy local thumbnail to storage/app/public/courses/crawled/
-                $thumbnailPath = $cData['thumbnail_remote'] ?? null;
-                $localRel = $cData['thumbnail_local'] ?? null;
-                if (! empty($localRel)) {
-                    $absThumb = base_path('caodata/'.$localRel);
-                    if (File::exists($absThumb)) {
-                        $destRel = 'courses/crawled/'.basename($localRel);
-                        Storage::disk('public')->put($destRel, File::get($absThumb));
-                        $thumbnailPath = $destRel;
-                    }
-                }
+                $teacher = $this->resolveCourseTeacher(
+                    $cData,
+                    $teachersByEmail,
+                    $teachersByName,
+                    $defaultTeacher,
+                    $hashedPassword
+                );
 
                 // Generate unique slug
                 $baseSlug = Str::slug($title) ?: 'khoa-hoc';
@@ -164,7 +155,7 @@ class CrawledCoursesSeeder extends Seeder
                     'teacher_id' => $teacher->id,
                     'title' => $title,
                     'slug' => $slug,
-                    'description' => (string) ($cData['description'] ?? ''),
+                    'description' => self::sanitizePlainText((string) ($cData['description'] ?? '')),
                     'price' => (int) ($cData['price'] ?? 0),
                     'status' => 'approved',
                     'thumbnail' => $thumbnailPath,
@@ -192,8 +183,9 @@ class CrawledCoursesSeeder extends Seeder
                 }
 
                 // Seed realistic enrollments and reviews on top courses for Hero Gallery & ratings
-                if ($index < 18) {
-                    $pickedStudents = $reviewerStudents->random(rand(2, 4));
+                if ($importedIndex < 24 && $reviewerStudents->isNotEmpty()) {
+                    $pickCount = min($reviewerStudents->count(), rand(2, 4));
+                    $pickedStudents = $reviewerStudents->random($pickCount);
                     foreach ($pickedStudents as $student) {
                         Enrollment::create([
                             'course_id' => $course->id,
@@ -204,12 +196,203 @@ class CrawledCoursesSeeder extends Seeder
                         CourseReview::create([
                             'course_id' => $course->id,
                             'user_id' => $student->id,
-                            'rating' => $index < 5 ? 5 : fake()->randomElement([4, 5, 5]),
-                            'comment' => $sampleComments[($index + $student->id) % count($sampleComments)],
+                            'rating' => $importedIndex < 5 ? 5 : fake()->randomElement([4, 5, 5]),
+                            'comment' => $sampleComments[($importedIndex + $student->id) % count($sampleComments)],
                         ]);
                     }
                 }
+
+                $importedIndex++;
             }
         });
+    }
+
+    /**
+     * Seed mined teacher and student accounts from caodata/users.json.
+     *
+     * @return array{0: array<string, User>, 1: array<string, User>, 2: Collection<int, User>}
+     */
+    private function seedMinedUsers(string $caodataDir, string $hashedPassword): array
+    {
+        $teachersByEmail = [];
+        $teachersByName = [];
+        $students = collect();
+
+        $usersPath = $caodataDir.'/users.json';
+        if (! File::exists($usersPath)) {
+            return [$teachersByEmail, $teachersByName, $students];
+        }
+
+        $usersPayload = json_decode((string) File::get($usersPath), true);
+        foreach ($usersPayload['users'] ?? [] as $uData) {
+            $email = trim((string) ($uData['email'] ?? ''));
+            $name = trim((string) ($uData['name'] ?? ''));
+            if ($email === '' || $name === '') {
+                continue;
+            }
+
+            $role = ($uData['role'] ?? 'teacher') === 'student' ? 'student' : 'teacher';
+            $avatarPath = null;
+            $localAvatar = (string) ($uData['avatar_local'] ?? '');
+            if ($localAvatar !== '') {
+                $absAvatar = $caodataDir.'/'.$localAvatar;
+                if (File::exists($absAvatar) && File::size($absAvatar) > 500) {
+                    $destAvatar = 'avatars/crawled/'.basename($localAvatar);
+                    Storage::disk('public')->put($destAvatar, File::get($absAvatar));
+                    $avatarPath = $destAvatar;
+                }
+            } elseif (! empty($uData['avatar_remote'])) {
+                $avatarPath = (string) $uData['avatar_remote'];
+            }
+
+            $user = User::updateOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $name,
+                    'password' => $hashedPassword,
+                    'role' => $role,
+                    'avatar' => $avatarPath,
+                ]
+            );
+
+            if ($role === 'teacher') {
+                $teachersByEmail[strtolower($email)] = $user;
+                $teachersByName[mb_strtolower($name)] = $user;
+            } else {
+                $students->push($user);
+            }
+        }
+
+        return [$teachersByEmail, $teachersByName, $students];
+    }
+
+    /**
+     * Validate that a course has a genuine cover image and copy local files to public storage.
+     *
+     * @param  array<string, mixed>  $courseData
+     */
+    private function resolveAndStoreCourseCover(array $courseData, string $caodataDir): ?string
+    {
+        $localRel = trim((string) ($courseData['thumbnail_local'] ?? ''));
+        if ($localRel !== '') {
+            $absThumb = $caodataDir.'/'.$localRel;
+            if (! File::exists($absThumb)) {
+                return null;
+            }
+
+            $ext = strtolower(pathinfo($absThumb, PATHINFO_EXTENSION));
+            if ($ext === 'svg' || $ext === '' || File::size($absThumb) < 5000) {
+                return null;
+            }
+
+            $imageInfo = @getimagesize($absThumb);
+            if (! is_array($imageInfo)) {
+                return null;
+            }
+
+            $width = (int) ($imageInfo[0] ?? 0);
+            $height = (int) ($imageInfo[1] ?? 0);
+            if ($width < 250 || $height < 120 || $height < ($width * 0.22)) {
+                return null;
+            }
+
+            $destRel = 'courses/crawled/'.basename($localRel);
+            Storage::disk('public')->put($destRel, File::get($absThumb));
+
+            return $destRel;
+        }
+
+        $remote = trim((string) ($courseData['thumbnail_remote'] ?? ''));
+        if ($remote !== '' && str_starts_with($remote, 'http') && ! str_ends_with(strtolower($remote), '.svg')) {
+            return $remote;
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve or create the teacher user corresponding to a crawled course.
+     *
+     * @param  array<string, mixed>  $courseData
+     * @param  array<string, User>  $teachersByEmail
+     * @param  array<string, User>  $teachersByName
+     */
+    private function resolveCourseTeacher(
+        array $courseData,
+        array &$teachersByEmail,
+        array &$teachersByName,
+        User $defaultTeacher,
+        string $hashedPassword
+    ): User {
+        $teacherEmail = strtolower(trim((string) ($courseData['teacher_email'] ?? '')));
+        if ($teacherEmail !== '' && isset($teachersByEmail[$teacherEmail])) {
+            return $teachersByEmail[$teacherEmail];
+        }
+
+        $teacherName = trim((string) ($courseData['teacher_name'] ?? ''));
+        if ($teacherName !== '') {
+            $nameKey = mb_strtolower($teacherName);
+            if (isset($teachersByName[$nameKey])) {
+                return $teachersByName[$nameKey];
+            }
+
+            $emailLocal = Str::slug(preg_replace('/^(?:prof\.?|dr\.?|mr\.?|ms\.?)\s+/iu', '', $teacherName) ?? $teacherName, '.');
+            $resolvedEmail = $teacherEmail !== '' ? $teacherEmail : (($emailLocal !== '' ? $emailLocal : 'giangvien').'@lms.edu.vn');
+            $user = User::updateOrCreate(
+                ['email' => $resolvedEmail],
+                [
+                    'name' => $teacherName,
+                    'password' => $hashedPassword,
+                    'role' => 'teacher',
+                ]
+            );
+            $teachersByEmail[strtolower($resolvedEmail)] = $user;
+            $teachersByName[$nameKey] = $user;
+
+            return $user;
+        }
+
+        return $defaultTeacher;
+    }
+
+    /**
+     * Convert crawled HTML fragments and encoded entities into clean readable plain text.
+     */
+    public static function sanitizePlainText(string $text): string
+    {
+        if (trim($text) === '') {
+            return '';
+        }
+
+        // Decode up to 3 passes in case attributes were double-encoded
+        for ($i = 0; $i < 3; $i++) {
+            $decoded = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if ($decoded === $text) {
+                break;
+            }
+            $text = $decoded;
+        }
+
+        // Preserve paragraph and list formatting before stripping tags
+        $text = preg_replace('/<\/\s*(?:p|div|ul|ol|h[1-6]|blockquote|tr)\s*>|<\s*br\s*\/?>/iu', "\n\n", $text) ?? $text;
+        $text = preg_replace('/\s*<\s*li\b[^>]*>/iu', "\n- ", $text) ?? $text;
+        $text = preg_replace('/<\/\s*li\s*>/iu', '', $text) ?? $text;
+        $text = strip_tags($text);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = str_replace("\xC2\xA0", ' ', $text);
+
+        // Clean stray standalone markdown underscores wrapping words (e.g. _Gilbert Strang and_)
+        $text = preg_replace('/(?<=^|\s)_([^\s_\n][^_\n]*[^\s_\n])_(?=\s|[.,;:!?\)]|$)/u', '$1', $text) ?? $text;
+
+        $lines = array_map(
+            static fn (string $line): string => trim((string) preg_replace('/[ \t]+/u', ' ', $line)),
+            explode("\n", str_replace(["\r\n", "\r"], "\n", $text))
+        );
+
+        $normalized = implode("\n", $lines);
+        $normalized = preg_replace("/\n{3,}/", "\n\n", $normalized) ?? $normalized;
+        $normalized = preg_replace("/(\n- [^\n]+)\n{2,}(?=- )/u", "$1\n", $normalized) ?? $normalized;
+
+        return trim($normalized);
     }
 }
