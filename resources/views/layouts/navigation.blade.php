@@ -2,9 +2,9 @@
     <!-- Solid accent line -->
     <div class="h-0.5 bg-pink-600"></div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-3 h-16">
-            <div class="flex items-stretch min-w-0 h-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-8">
+        <div class="flex items-center justify-between gap-2 xl:gap-3 h-16">
+            <div class="flex items-stretch min-w-0 h-full overflow-hidden">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('home') }}">
@@ -13,9 +13,9 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden lg:ms-5 xl:ms-8 lg:flex items-stretch gap-0.5 xl:gap-1">
+                <div class="hidden lg:ms-3 xl:ms-8 lg:flex items-stretch gap-0.5 xl:gap-1 min-w-0">
                     @php
-                        $navLink = fn (bool $active) => 'inline-flex items-center whitespace-nowrap shrink-0 px-2.5 xl:px-3.5 text-xs font-extrabold uppercase tracking-[0.08em] xl:tracking-[0.14em] border-b-2 transition-colors duration-150 '
+                        $navLink = fn (bool $active) => 'inline-flex items-center whitespace-nowrap shrink-0 px-1.5 xl:px-3.5 text-[11px] xl:text-xs font-extrabold uppercase tracking-[0.04em] xl:tracking-[0.14em] border-b-2 transition-colors duration-150 '
                             . ($active ? 'text-white border-pink-500' : 'text-neutral-400 border-transparent hover:text-white hover:border-pink-500/60');
                     @endphp
                     <a href="{{ route('home') }}" class="{{ $navLink(request()->routeIs('home')) }}">Trang chủ</a>
@@ -31,7 +31,7 @@
             </div>
 
             <!-- Auth -->
-            <div class="hidden lg:flex lg:items-center lg:gap-2.5 lg:ms-4 shrink-0">
+            <div class="hidden lg:flex lg:items-center lg:gap-2 xl:gap-2.5 lg:ms-2 xl:ms-4 shrink-0">
                 @auth
                     <!-- Icon chuông thông báo trắng đen (kế bên và bên trái profile) -->
                     <div class="shrink-0">
@@ -40,10 +40,10 @@
 
                     <x-dropdown align="right" width="64">
                         <x-slot name="trigger">
-                            <button class="inline-flex items-center gap-2.5 px-3 py-1.5 border border-white/15 hover:border-pink-500 text-left focus:outline-none transition duration-150 shrink-0">
+                            <button class="inline-flex items-center gap-2 xl:gap-2.5 px-2.5 xl:px-3 py-1.5 border border-white/15 hover:border-pink-500 text-left focus:outline-none transition duration-150 shrink-0">
                                 <x-user-avatar :user="Auth::user()" size="w-8 h-8" textSize="text-xs" />
                                 <div class="leading-tight min-w-0">
-                                    <div class="font-bold text-white text-xs whitespace-nowrap truncate max-w-[115px] xl:max-w-[150px]" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</div>
+                                    <div class="font-bold text-white text-xs whitespace-nowrap truncate max-w-[95px] xl:max-w-[150px]" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</div>
                                     <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-500 whitespace-nowrap">
                                         @if(Auth::user()->isAdmin())
                                             Admin

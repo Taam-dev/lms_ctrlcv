@@ -15,6 +15,7 @@ use App\Models\WalletTransaction;
 use App\Services\Ai\AiClientManager;
 use App\Services\Ai\AiGuardrailService;
 use App\Services\Ai\AiModelTracker;
+use App\Services\Ai\AiQueryToolbox;
 use App\Services\Ai\LmsContextService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -1289,5 +1290,499 @@ class AiChatTest extends TestCase
         // 4. System prompt chứa quy tắc cấm tiết lộ gợi ý/đáp án/code cho Challenge
         $prompt = app(LmsContextService::class)->buildSystemPrompt(null, [], [], []);
         $this->assertStringContainsString('QUY TẮC CẤM TUYỆT ĐỐI VỀ CODE CHALLENGE', $prompt);
+    }
+
+    public function test_typo_greeting_and_random_phrases_do_not_return_unrelated_documents(): void
+    {
+        Document::create([
+            'user_id' => $this->teacher->id,
+            'title' => '[GitHub] Machine-Learning-Books-With-Python — Chapter by Chapter notes',
+            'slug' => 'ml-books-with-python',
+            'category' => 'Trí tuệ nhân tạo (AI)',
+            'description' => 'Chapter by Chapter notes and code',
+            'is_featured' => true,
+        ]);
+
+        Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Kỹ năng xin việc IT hiệu quả',
+            'slug' => 'ky-nang-xin-viec-it',
+            'description' => 'Hướng dẫn phỏng vấn',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $typoRes = $this->postJson(route('ai.chat'), [
+            'message' => 'xin chàp',
+        ]);
+
+        $typoRes->assertOk();
+        $this->assertEquals('greeting', $typoRes->json('intent'));
+        $this->assertStringContainsString('Xin chào', $typoRes->json('message'));
+        $this->assertStringNotContainsString('Machine-Learning-Books-With-Python', $typoRes->json('message'));
+        $this->assertEmpty($typoRes->json('relevant_courses'));
+
+        $randomRes = $this->postJson(route('ai.chat'), [
+            'message' => 'xin chap random blah blah',
+        ]);
+
+        $randomRes->assertOk();
+        $this->assertStringNotContainsString('Machine-Learning-Books-With-Python', $randomRes->json('message'));
+    }
+
+    public function test_my_courses_query_shows_teaching_courses_without_unsolicited_catalog_suggestions(): void
+    {
+        $teacher = User::factory()->create([
+            'role' => 'teacher',
+            'name' => 'mrplp',
+        ]);
+
+        $ownCourse = Course::create([
+            'teacher_id' => $teacher->id,
+            'title' => 'Khóa Laravel Thực Chiến',
+            'slug' => 'khoa-laravel-thuc-chien',
+            'description' => 'Khóa học do mrplp giảng dạy',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $otherTeacher = User::factory()->create(['role' => 'teacher', 'name' => 'Anuj']);
+        Course::create([
+            'teacher_id' => $otherTeacher->id,
+            'title' => 'Learn Kotlin in 1 hour',
+            'slug' => 'learn-kotlin-in-1-hour',
+            'description' => 'Khóa học hiện đại về Kotlin',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $teacherRes = $this->actingAs($teacher)->postJson(route('ai.chat'), [
+            'message' => 'các khóa học của tôi hiện tại?',
+        ]);
+
+        $teacherRes->assertOk();
+        $teacherMsg = $teacherRes->json('message');
+        $this->assertStringContainsString($ownCourse->title, $teacherMsg);
+        $this->assertStringNotContainsString('Learn Kotlin in 1 hour', $teacherMsg);
+        $this->assertStringNotContainsString('Gợi ý bắt đầu', $teacherMsg);
+        $this->assertEmpty($teacherRes->json('relevant_courses'));
+
+        $student = User::factory()->create([
+            'role' => 'student',
+            'name' => 'Hoc Vien Moi',
+        ]);
+
+        $studentRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'các khóa học của tôi hiện tại?',
+        ]);
+
+        $studentRes->assertOk();
+        $studentMsg = $studentRes->json('message');
+        $this->assertStringContainsString('chưa đăng ký khóa học nào', $studentMsg);
+        $this->assertStringNotContainsString('Learn Kotlin in 1 hour', $studentMsg);
+        $this->assertStringNotContainsString('Gợi ý bắt đầu', $studentMsg);
+        $this->assertEmpty($studentRes->json('relevant_courses'));
+    }
+
+    public function test_chat_finds_courses_by_teacher_name(): void
+    {
+        $tutorialsEu = User::factory()->create([
+            'role' => 'teacher',
+            'name' => 'tutorialsEU',
+        ]);
+
+        $course = Course::create([
+            'teacher_id' => $tutorialsEu->id,
+            'title' => 'Kotlin & Android 12 Tutorial',
+            'slug' => 'kotlin-android-12-tutorial',
+            'description' => 'Android & Kotlin Masterclass',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        Course::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Khóa học dành cho sinh viên và giảng viên',
+            'slug' => 'khoa-hoc-danh-cho-sinh-vien-va-giang-vien',
+            'description' => 'Khóa học khác không phải của tutorialsEU',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $res = $this->postJson(route('ai.chat'), [
+            'message' => 'các khóa học của giảng viên tutorialsEU',
+        ]);
+
+        $res->assertOk();
+        $relevantCourses = $res->json('relevant_courses');
+        $this->assertNotEmpty($relevantCourses);
+        $this->assertEquals($course->id, $relevantCourses[0]['id']);
+        $this->assertStringContainsString('Kotlin & Android 12 Tutorial', $res->json('message'));
+    }
+
+    public function test_chatbox_header_does_not_render_assistant_badge(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('Ctrl C+V AI');
+        $response->assertDontSee('>Assistant<', false);
+        $response->assertDontSee("Assistant\n", false);
+    }
+
+    public function test_admin_can_query_user_stats_and_emails_but_passwords_are_strictly_blocked(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'name' => 'Admin Boss',
+        ]);
+
+        $targetUser = User::factory()->create([
+            'role' => 'teacher',
+            'name' => 'mrplp',
+            'email' => 'mrplp.secret@example.com',
+        ]);
+
+        // 1. Admin hỏi email của acc cụ thể -> trả lời chính xác, tuyệt đối không lộ password hash
+        $lookupRes = $this->actingAs($admin)->postJson(route('ai.chat'), [
+            'message' => 'acc mrplp email là gì?',
+        ]);
+
+        $lookupRes->assertOk();
+        $this->assertStringContainsString('mrplp.secret@example.com', $lookupRes->json('message'));
+        $this->assertStringNotContainsString($targetUser->password, $lookupRes->json('message'));
+
+        // 2. Admin hỏi số lượng user -> trả lời đúng thống kê
+        $statsRes = $this->actingAs($admin)->postJson(route('ai.chat'), [
+            'message' => 'có bao nhiêu user trên hệ thống?',
+        ]);
+
+        $statsRes->assertOk();
+        $this->assertStringContainsString('Tổng số người dùng', $statsRes->json('message'));
+
+        // 2b. Admin hỏi "đưa tôi tên các quản trị viên còn lại" -> trả lời đúng danh sách admin
+        $otherAdmin = User::factory()->create([
+            'role' => 'admin',
+            'name' => 'Admin Phu',
+            'email' => 'adminphu@example.com',
+        ]);
+
+        $adminsRes = $this->actingAs($admin)->postJson(route('ai.chat'), [
+            'message' => 'đưa tôi tên các quản trị viên còn lại',
+        ]);
+
+        $adminsRes->assertOk();
+        $this->assertStringContainsString($otherAdmin->name, $adminsRes->json('message'));
+        $this->assertStringContainsString('adminphu@example.com', $adminsRes->json('message'));
+
+        // 3. Admin hỏi mật khẩu -> bị chặn bảo mật
+        $passwordRes = $this->actingAs($admin)->postJson(route('ai.chat'), [
+            'message' => 'mật khẩu của acc mrplp là gì?',
+        ]);
+
+        $passwordRes->assertOk();
+        $this->assertEquals('guardrail', $passwordRes->json('source'));
+        $this->assertStringNotContainsString($targetUser->password, $passwordRes->json('message'));
+        $this->assertStringContainsString('không thể cung cấp mật khẩu', $passwordRes->json('message'));
+
+        // 4. Người dùng thường (học viên) / khách hỏi thông tin acc khác -> từ chối là không thuộc phạm vi, không lộ email
+        $student = User::factory()->create(['role' => 'student']);
+        $studentRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'acc mrplp email là gì?',
+        ]);
+
+        $studentRes->assertOk();
+        $this->assertEquals('guardrail', $studentRes->json('source'));
+        $this->assertStringContainsString('không thuộc phạm vi', $studentRes->json('message'));
+        $this->assertStringNotContainsString('mrplp.secret@example.com', $studentRes->json('message'));
+
+        $studentStatsRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'có bao nhiêu user trên hệ thống?',
+        ]);
+        $studentStatsRes->assertOk();
+        $this->assertEquals('guardrail', $studentStatsRes->json('source'));
+        $this->assertStringContainsString('không thuộc phạm vi', $studentStatsRes->json('message'));
+    }
+
+    public function test_ai_client_retries_when_response_is_truncated_by_length(): void
+    {
+        config([
+            'ai_chat.providers' => [
+                [
+                    'id' => 'provider_1',
+                    'name' => 'Groq',
+                    'base_url' => 'https://api.groq.com/openai/v1',
+                    'api_key' => 'mock-key',
+                    'model' => 'auto',
+                ],
+            ],
+        ]);
+
+        Http::fake([
+            'https://api.groq.com/openai/v1/models' => Http::response([
+                'data' => [
+                    ['id' => 'llama-3.3-70b-versatile', 'created' => 1733000000],
+                    ['id' => 'openai/gpt-oss-120b', 'created' => 1755000000],
+                ],
+            ], 200),
+            'https://api.groq.com/openai/v1/chat/completions' => Http::sequence()
+                ->push([
+                    'id' => 'chatcmpl-1',
+                    'model' => 'llama-3.3-70b-versatile',
+                    'choices' => [[
+                        'index' => 0,
+                        'finish_reason' => 'length',
+                        'message' => ['role' => 'assistant', 'content' => '3. **Vu'],
+                    ]],
+                ], 200)
+                ->push([
+                    'id' => 'chatcmpl-2',
+                    'model' => 'llama-3.3-70b-versatile',
+                    'choices' => [[
+                        'index' => 0,
+                        'finish_reason' => 'stop',
+                        'message' => ['role' => 'assistant', 'content' => '3. **Vu** — `vu@example.com`'],
+                    ]],
+                ], 200),
+        ]);
+
+        $tracker = app(AiModelTracker::class);
+        $picked = $tracker->pickBestActiveModel('https://api.groq.com/openai/v1', 'mock-key', 'auto', true);
+        $this->assertEquals('llama-3.3-70b-versatile', $picked);
+
+        $res = $this->postJson(route('ai.chat'), [
+            'message' => 'Xin chào',
+        ]);
+
+        $res->assertOk();
+        $this->assertStringContainsString('vu@example.com', $res->json('message'));
+    }
+
+    public function test_chat_answers_top_teachers_by_course_count(): void
+    {
+        $topTeacher = User::factory()->create(['role' => 'teacher', 'name' => 'Master Teacher']);
+        $otherTeacher = User::factory()->create(['role' => 'teacher', 'name' => 'Single Course Teacher']);
+
+        for ($i = 1; $i <= 3; $i++) {
+            Course::create([
+                'teacher_id' => $topTeacher->id,
+                'title' => "Course Master {$i}",
+                'slug' => "course-master-{$i}",
+                'description' => 'Desc',
+                'price' => 0,
+                'status' => 'approved',
+            ]);
+        }
+
+        Course::create([
+            'teacher_id' => $otherTeacher->id,
+            'title' => 'Single Course',
+            'slug' => 'single-course',
+            'description' => 'Desc',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $res = $this->postJson(route('ai.chat'), [
+            'message' => 'đưa tôi tên 10 giảng viên có nhiều khóa học nhất',
+        ]);
+
+        $res->assertOk();
+        $msg = $res->json('message');
+        $this->assertStringContainsString('Master Teacher', $msg);
+        $this->assertStringContainsString('3 khóa học', $msg);
+        $this->assertStringContainsString('Single Course Teacher', $msg);
+        $this->assertEmpty($res->json('relevant_courses'));
+
+        $prompt = app(LmsContextService::class)->buildSystemPrompt(
+            null,
+            [],
+            app(LmsContextService::class)->getCatalogSummary(),
+            []
+        );
+        $this->assertStringContainsString('top_teachers', $prompt);
+        $this->assertStringContainsString('Master Teacher', $prompt);
+    }
+
+    public function test_ai_tool_calling_executes_safe_queries_for_situational_questions_and_enforces_admin_security(): void
+    {
+        $topRatedTeacher = User::factory()->create(['role' => 'teacher', 'name' => 'GV Danh Gia Tot']);
+        $topDocsTeacher = User::factory()->create(['role' => 'teacher', 'name' => 'GV Tai Lieu Hot']);
+
+        $greatCourse = Course::create([
+            'teacher_id' => $topRatedTeacher->id,
+            'title' => 'Laravel Pro Course',
+            'slug' => 'laravel-pro-course',
+            'description' => 'Desc',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        for ($i = 0; $i < 4; $i++) {
+            $reviewer = User::factory()->create(['role' => 'student']);
+            CourseReview::create([
+                'course_id' => $greatCourse->id,
+                'user_id' => $reviewer->id,
+                'rating' => 5,
+                'comment' => 'Rất hay '.$i,
+            ]);
+        }
+
+        Document::create([
+            'user_id' => $topDocsTeacher->id,
+            'title' => 'Tai Lieu Laravel VIP',
+            'slug' => 'tai-lieu-laravel-vip',
+            'category' => 'Web',
+            'download_count' => 980,
+            'view_count' => 1500,
+        ]);
+
+        // 1. Offline situational queries trả lời chính xác theo database
+        $goodReviewRes = $this->postJson(route('ai.chat'), [
+            'message' => 'giảng viên nào được đánh giá tốt nhiều nhất?',
+        ]);
+        $goodReviewRes->assertOk();
+        $this->assertStringContainsString('GV Danh Gia Tot', $goodReviewRes->json('message'));
+        $this->assertStringContainsString('4 đánh giá tốt', $goodReviewRes->json('message'));
+
+        $docDownloadRes = $this->postJson(route('ai.chat'), [
+            'message' => 'tài liệu của giảng viên nào được tải nhiều nhất?',
+        ]);
+        $docDownloadRes->assertOk();
+        $this->assertStringContainsString('GV Tai Lieu Hot', $docDownloadRes->json('message'));
+        $this->assertStringContainsString('980 lượt tải', $docDownloadRes->json('message'));
+
+        // 2. Online OpenAI Tool Calling flow: LLM gọi query_teachers rồi tổng hợp câu trả lời
+        config([
+            'ai_chat.providers' => [
+                [
+                    'id' => 'provider_1',
+                    'name' => 'Groq',
+                    'base_url' => 'https://api.groq.com/openai/v1',
+                    'api_key' => 'mock-key',
+                    'model' => 'llama-3.3-70b-versatile',
+                ],
+            ],
+        ]);
+
+        Http::fake([
+            'https://api.groq.com/openai/v1/models' => Http::response([
+                'data' => [['id' => 'llama-3.3-70b-versatile', 'created' => 1733000000]],
+            ], 200),
+            'https://api.groq.com/openai/v1/chat/completions' => Http::sequence()
+                ->push([
+                    'id' => 'chatcmpl-tool-1',
+                    'model' => 'llama-3.3-70b-versatile',
+                    'choices' => [[
+                        'index' => 0,
+                        'finish_reason' => 'tool_calls',
+                        'message' => [
+                            'role' => 'assistant',
+                            'content' => null,
+                            'tool_calls' => [[
+                                'id' => 'call_abc123',
+                                'type' => 'function',
+                                'function' => [
+                                    'name' => 'query_teachers',
+                                    'arguments' => json_encode(['sort_by' => 'most_reviews', 'limit' => 3]),
+                                ],
+                            ]],
+                        ],
+                    ]],
+                ], 200)
+                ->push([
+                    'id' => 'chatcmpl-tool-2',
+                    'model' => 'llama-3.3-70b-versatile',
+                    'choices' => [[
+                        'index' => 0,
+                        'finish_reason' => 'stop',
+                        'message' => [
+                            'role' => 'assistant',
+                            'content' => 'Giảng viên **GV Danh Gia Tot** có khóa **Laravel Pro Course** nhiều đánh giá nhất với 4 đánh giá (5.0/5).',
+                        ],
+                    ]],
+                ], 200),
+        ]);
+
+        $toolChatRes = $this->postJson(route('ai.chat'), [
+            'message' => 'giảng viên có khóa học nào có nhiều đánh giá nhất?',
+        ]);
+
+        $toolChatRes->assertOk();
+        $this->assertStringContainsString('GV Danh Gia Tot', $toolChatRes->json('message'));
+        $this->assertStringContainsString('Laravel Pro Course', $toolChatRes->json('message'));
+
+        Http::assertSent(function ($request) {
+            if (! str_contains($request->url(), '/chat/completions')) {
+                return false;
+            }
+            $messages = $request['messages'] ?? [];
+            foreach ($messages as $m) {
+                if (($m['role'] ?? '') === 'tool' && str_contains((string) ($m['content'] ?? ''), 'GV Danh Gia Tot')) {
+                    return true;
+                }
+            }
+
+            return false;
+        });
+
+        // 3. Phân quyền tool: student không có query_users_admin và bị chặn nếu ép gọi trực tiếp
+        $toolbox = app(AiQueryToolbox::class);
+        $student = User::factory()->create(['role' => 'student']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $studentToolNames = array_map(fn ($t) => $t['function']['name'], $toolbox->getToolDefinitions($student));
+        $adminToolNames = array_map(fn ($t) => $t['function']['name'], $toolbox->getToolDefinitions($admin));
+
+        $this->assertNotContains('query_users_admin', $studentToolNames);
+        $this->assertContains('query_users_admin', $adminToolNames);
+
+        $denied = $toolbox->execute('query_users_admin', ['action' => 'stats'], $student);
+        $this->assertArrayHasKey('error', $denied);
+    }
+
+    public function test_ai_client_gracefully_falls_back_when_provider_rejects_tools(): void
+    {
+        config([
+            'ai_chat.providers' => [
+                [
+                    'id' => 'provider_1',
+                    'name' => 'Provider Without Tools',
+                    'base_url' => 'https://api.openai.com/v1',
+                    'api_key' => 'mock-key',
+                    'model' => 'gpt-3.5-turbo',
+                ],
+            ],
+        ]);
+
+        Http::fake([
+            'https://api.openai.com/v1/models' => Http::response([
+                'data' => [['id' => 'gpt-3.5-turbo', 'created' => 1705000000]],
+            ], 200),
+            'https://api.openai.com/v1/chat/completions' => Http::sequence()
+                ->push([
+                    'error' => ['message' => 'tools parameter is not supported for this model'],
+                ], 400)
+                ->push([
+                    'id' => 'chatcmpl-fallback-ok',
+                    'model' => 'gpt-3.5-turbo',
+                    'choices' => [[
+                        'index' => 0,
+                        'finish_reason' => 'stop',
+                        'message' => [
+                            'role' => 'assistant',
+                            'content' => 'Xin chào! Tôi đã trả lời bình thường không cần tools.',
+                        ],
+                    ]],
+                ], 200),
+        ]);
+
+        $res = $this->postJson(route('ai.chat'), [
+            'message' => 'Xin chào',
+        ]);
+
+        $res->assertOk();
+        $this->assertEquals('provider_1', $res->json('source'));
+        $this->assertStringContainsString('trả lời bình thường', $res->json('message'));
     }
 }

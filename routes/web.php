@@ -20,6 +20,7 @@ use App\Http\Controllers\Student\QuizController as StudentQuizController;
 use App\Http\Controllers\Student\WalletController;
 use App\Http\Controllers\Teacher\CourseController as TeacherCourseController;
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
+use App\Http\Controllers\Teacher\DocumentController as TeacherDocumentController;
 use App\Http\Controllers\Teacher\LessonController as TeacherLessonController;
 use App\Http\Controllers\Teacher\QuizController as TeacherQuizController;
 use Illuminate\Support\Facades\Route;
@@ -125,6 +126,10 @@ Route::middleware(['auth', 'role:teacher'])->prefix('instructor')->name('instruc
     Route::delete('quizzes/{quiz}/questions/{question}', [TeacherQuizController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
     Route::put('quizzes/{quiz}/questions/{question}', [TeacherQuizController::class, 'updateQuestion'])->name('quizzes.questions.update');
     Route::get('quizzes/{quiz}/results', [TeacherQuizController::class, 'results'])->name('quizzes.results');
+
+    // quản lý kho tài liệu của giảng viên
+    Route::get('documents/stats', [TeacherDocumentController::class, 'stats'])->name('documents.stats');
+    Route::resource('documents', TeacherDocumentController::class)->except(['show']);
 });
 
 // alias tương thích prefix cũ
@@ -147,6 +152,8 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
     Route::delete('quizzes/{quiz}/questions/{question}', [TeacherQuizController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
     Route::put('quizzes/{quiz}/questions/{question}', [TeacherQuizController::class, 'updateQuestion'])->name('quizzes.questions.update');
     Route::get('quizzes/{quiz}/results', [TeacherQuizController::class, 'results'])->name('quizzes.results');
+    Route::get('documents/stats', [TeacherDocumentController::class, 'stats'])->name('documents.stats');
+    Route::resource('documents', TeacherDocumentController::class)->except(['show']);
 });
 
 // route cho admin

@@ -5,6 +5,7 @@ namespace App\Services\Ai;
 use App\Models\Challenge;
 use App\Models\Course;
 use App\Models\Document;
+use App\Models\User;
 use Illuminate\Support\Str;
 
 class AiGuardrailService
@@ -16,7 +17,7 @@ class AiGuardrailService
      *
      * @param  array<int, array<string, mixed>>  $history
      */
-    public function isOffTopic(string $query, array $history = []): bool
+    public function isOffTopic(string $query, array $history = [], ?User $user = null): bool
     {
         $trimmed = trim($query);
         if ($trimmed === '') {
@@ -25,6 +26,18 @@ class AiGuardrailService
 
         $lower = mb_strtolower($trimmed, 'UTF-8');
         $ascii = Str::ascii($lower);
+
+        $contextService = app(LmsContextService::class);
+
+        // Chặn tuyệt đối các câu hỏi xin xem mật khẩu của người dùng khác / tài khoản (kể cả Admin)
+        if ($contextService->isPasswordLookupAttempt($trimmed)) {
+            return true;
+        }
+
+        // Cho phép Admin tra cứu thống kê và thông tin tài khoản người dùng an toàn (không bao gồm mật khẩu)
+        if ($contextService->isAdminUserLookupInquiry($trimmed)) {
+            return ! ($user && $user->isAdmin());
+        }
 
         // 0. Chặn tuyệt đối các câu hỏi xin gợi ý, đáp án, code lời giải, cách giải hoặc nội dung đề bài Challenge
         if ($this->isChallengeHintOrSolution($trimmed, $history)) {
@@ -458,7 +471,7 @@ class AiGuardrailService
     protected function isGreetingOrCourtesy(string $lower, string $ascii): bool
     {
         $patterns = [
-            '/^(xin\s*chao[sp]?|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|e\s+bot|bot\s+oi|ad\s+oi|ban\s+oi|good\s*(morning|afternoon|evening))/iu',
+            '/^(xin\s*ch[aào][ops]?|xin\s*chap|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|e\s+bot|bot\s+oi|ad\s+oi|ban\s+oi|good\s*(morning|afternoon|evening))/iu',
             '/^(ban\s+la\s+ai|ban\s+ten\s+gi|who\s+are\s+you|gioi\s+thieu|co\s+ai\s+khong|co\s+ai\s+o\s+do\s+khong|ban\s+lam\s+duoc\s+gi)/iu',
             '/^(cam\s+on|thanks|thank\s+you|tks|tam\s+biet|bye+|goodbye)/iu',
             '/^(giup\s+toi|tro\s+giup|help|huong\s+dan\s+toi)$/iu',
@@ -500,8 +513,9 @@ class AiGuardrailService
             'tao bai giang', 'tạo bài giảng', 'tao bai hoc', 'tạo bài học', 'them bai giang', 'thêm bài giảng',
             'tao khoa hoc', 'tạo khóa học', 'tao quiz', 'tạo quiz',
             'bảng điều khiển giảng viên', 'bang dieu khien giang vien', 'teacher portal',
-            'danh gia', 'đánh giá', 'review', 'rating',
+            'danh gia', 'đánh giá', 'danh gia tot', 'đánh giá tốt', 'review', 'rating', '5 sao', '4 sao',
             'hoc vien', 'học viên', 'dang ky', 'đăng ký', 'enroll', 'mua khoa', 'mua khóa',
+            'luot tai', 'lượt tải', 'tai nhieu', 'tải nhiều', 'luot xem', 'lượt xem', 'luot lam', 'lượt làm',
             'mien phi', 'miễn phí', 'tien do', 'tiến độ', 'hoan thanh', 'hoàn thành',
 
             // Trắc nghiệm / Quiz
@@ -579,12 +593,20 @@ class AiGuardrailService
             'toi', 'muon', 'cho', 'hoi', 've', 'la', 'gi', 'co', 'khong', 'nao', 'the',
             'nay', 'kia', 'day', 'mot', 'cac', 'nhung', 'cua', 'voi', 'trong', 'tren',
             'duoi', 'xem', 'tim', 'biet', 'chi', 'tiet', 'duoc', 'hay', 'ban', 'minh',
-            'em', 'anh', 'chi', 'giup', 'di', 'nha', 'nhe', 'a', 'uh', 'sao',
+            'em', 'anh', 'giup', 'di', 'nha', 'nhe', 'a', 'uh', 'sao',
+            'xin', 'chao', 'chap', 'vui', 'buon', 'roi', 'chua', 'hien', 'tai', 'nhieu',
+            'bao', 'lam', 'moi', 'cu', 'dau', 'vay', 'thi', 'ma', 'nua', 'luon', 'ngay',
+            'thu', 'test', 'ok', 'alo',
+        ];
+        $shortTechTokens = [
+            'ai', 'ml', 'js', 'ts', 'ui', 'ux', 'sql', 'php', 'css', 'ios', 'git',
+            'api', 'oop', 'dsa', 'web', 'c#', 'c++', 'go', 'vue', 'aws', 'dev',
         ];
 
         $tokens = array_values(array_filter(
             preg_split('/[\s,\.\?\!\:\;\(\)\[\]\/\-]+/', $ascii) ?: [],
-            fn (string $t) => strlen($t) >= 3 && ! in_array($t, $stopWords, true)
+            fn (string $t) => ! in_array($t, $stopWords, true)
+                && (strlen($t) >= 4 || in_array($t, $shortTechTokens, true))
         ));
 
         if (empty($tokens)) {
@@ -594,6 +616,7 @@ class AiGuardrailService
         $titleCollections = [
             Course::where('status', 'approved')->pluck('title'),
             Document::pluck('title'),
+            User::whereHas('courses', fn ($q) => $q->where('status', 'approved'))->pluck('name'),
         ];
 
         foreach ($titleCollections as $titles) {

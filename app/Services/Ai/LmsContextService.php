@@ -139,8 +139,8 @@ class LmsContextService
             return false;
         }
 
-        // Bắt các mẫu chào hỏi (bao gồm cả "hé lô", "hê nhô", "halo", "xin chaop", "helo", "alooo", "chào ad", "có ai không")
-        if (preg_match('/^(xin\s*chao[sp]?|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|e\s+bot|bot\s+oi|ad\s+oi|ban\s+oi|good\s*(morning|afternoon|evening))/iu', $ascii)) {
+        // Bắt các mẫu chào hỏi (bao gồm cả "hé lô", "hê nhô", "halo", "xin chaop", "xin chàp", "helo", "alooo", "chào ad", "có ai không")
+        if (preg_match('/^(xin\s*ch[aào][ops]?|xin\s*chap|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|e\s+bot|bot\s+oi|ad\s+oi|ban\s+oi|good\s*(morning|afternoon|evening))/iu', $ascii)) {
             return true;
         }
 
@@ -155,6 +155,115 @@ class LmsContextService
         }
 
         return false;
+    }
+
+    /**
+     * Nhận diện hành vi hỏi/xin xem mật khẩu của tài khoản (tuyệt đối chặn kể cả với Admin).
+     */
+    public function isPasswordLookupAttempt(string $query): bool
+    {
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        if (! preg_match('/\b(mat\s*khau|password|pass)\b/i', $ascii)) {
+            return false;
+        }
+
+        // Cho phép hỏi hướng dẫn đổi/quên mật khẩu khi không nhắm vào tài khoản cụ thể để lấy mật khẩu
+        if (preg_match('/(doi|thay\s*doi|quen|dat\s*lai|cap\s*nhat|reset|khoi\s*phuc)\s*(mat\s*khau|password)/i', $ascii)
+            && ! preg_match('/(\bacc\b|account|tai\s*khoan|\buser\b|nguoi\s*dung)\s+(?!cua\s+toi\b)[a-z0-9_.\-@]+/i', $ascii)) {
+            return false;
+        }
+
+        return (bool) preg_match(
+            '/(mat\s*khau|password|\bpass\b).{0,40}(cua|\bacc\b|account|tai\s*khoan|\buser\b|nguoi\s*dung|la\s*gi|bao\s*nhieu|xem|cho|lay|tiet\s*lo|tra\s*cuu|hash)|(\bxem\b|\blay\b|\bcho\b|\bbiet\b|\bhoi\b|\btim\b|\bdoc\b|\bcheck\b).{0,30}(mat\s*khau|password|\bpass\b)/i',
+            $ascii
+        );
+    }
+
+    /**
+     * Nhận diện câu hỏi tra cứu thông tin hoặc thống kê tài khoản người dùng (chỉ dành cho Admin).
+     */
+    public function isAdminUserLookupInquiry(string $query): bool
+    {
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        if ($this->isAuthGuideInquiry($query)
+            || $this->isWalletInquiry($query)
+            || $this->isTeacherInquiry($query)
+            || $this->isMyCoursesInquiry($query)) {
+            return false;
+        }
+
+        // Bỏ qua các câu tự hỏi về tài khoản/email của chính mình
+        if (preg_match('/(tai\s*khoan|email|so\s*du)\s+cua\s+(toi|minh|em)\b/i', $ascii)
+            && ! preg_match('/(bao\s*nhieu|tong\s*so|so\s*luong|danh\s*sach)/i', $ascii)) {
+            return false;
+        }
+
+        // 1. Thống kê số lượng / danh sách / tên người dùng theo vai trò hoặc toàn hệ thống
+        if (preg_match('/(bao\s*nhieu|tong\s*so|so\s*luong|dem|thong\s*ke|danh\s*sach|liet\s*ke|ke\s*ten|dua(\s*toi)?\s*ten|ten(\s*cac|\s*nhung)?|ai\s+la|nhung\s+ai)\s*(cac\s*|nhung\s*|toan\s*bo\s*|tat\s*ca\s*)?(nguoi\s*dung|tai\s*khoan|\busers?\b|\bacc\b|accounts?|hoc\s*vien|giang\s*vien|quan\s*tri\s*vien|\badmins?\b)/i', $ascii)) {
+            return true;
+        }
+
+        if (preg_match('/(cac|nhung|con)\s*(nguoi\s*dung|tai\s*khoan|hoc\s*vien|giang\s*vien|quan\s*tri\s*vien|\badmins?\b)\s*(con\s*lai|nao|khac|thi\s*sao)/i', $ascii)) {
+            return true;
+        }
+
+        if (preg_match('/(nguoi\s*dung|\busers?\b|tai\s*khoan|quan\s*tri\s*vien)\s*(moi\s*nhat|gan\s*day|hien\s*co|tren\s*he\s*thong)/i', $ascii)) {
+            return true;
+        }
+
+        // 2. Tra cứu email / vai trò / số dư / thông tin của một tài khoản cụ thể
+        if (preg_match('/(\bacc\b|account|tai\s*khoan|\buser\b|nguoi\s*dung)\s+(?!moi\b|nao\b|cua\s+toi\b|giang\s*vien\b|admin\b)[a-z0-9_.\-@]+/i', $ascii)) {
+            return true;
+        }
+
+        if (preg_match('/(email|mail|gmail|\brole\b|vai\s*tro|thong\s*tin|so\s*du|quyen)\s*(cua\s*)?(\bacc\b|account|tai\s*khoan|\buser\b|nguoi\s*dung)\b/i', $ascii)) {
+            return true;
+        }
+
+        return (bool) preg_match('/\b(tim|tra\s*cuu|kiem\s*tra|xem)\s*(thong\s*tin\s*)?(\bacc\b|account|tai\s*khoan|\buser\b|nguoi\s*dung)\b/i', $ascii);
+    }
+
+    /**
+     * Nhận diện câu hỏi thống kê / xếp hạng giảng viên theo khóa học, đánh giá, học viên hoặc tài liệu (dữ liệu công khai).
+     */
+    public function isTopTeachersInquiry(string $query): bool
+    {
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        $mentionsTeacher = (bool) preg_match('/\b(giang\s*vien|teacher|instructor)\b/i', $ascii);
+        if (! $mentionsTeacher) {
+            return false;
+        }
+
+        // Hỏi chi tiết về tài liệu của giảng viên được tải nhiều nhất
+        if (preg_match('/(tai\s*lieu).{0,35}(tai\s*nhieu\s*nhat|nhieu\s*luot\s*tai\s*nhat|xem\s*nhieu\s*nhat)/i', $ascii)) {
+            return true;
+        }
+
+        return (bool) (
+            preg_match('/(giang\s*vien|teacher|instructor).{0,55}(nhieu\s*(khoa(\s*hoc)?|bai(\s*giang)?|hoc\s*vien|danh\s*gia|review|luot\s*tai)\s*nhat|danh\s*gia\s*(tot|cao)\s*(nhieu\s*)?nhat|rating\s*cao\s*nhat|dong\s*hoc\s*vien\s*nhat|top\s*\d+|hang\s*dau|noi\s*bat)/i', $ascii)
+            || preg_match('/(top\s*\d+|ten\s*\d+|dua(\s*toi)?\s*ten\s*\d*|liet\s*ke\s*\d*)\s*(cac\s*)?(giang\s*vien|teacher|instructor)/i', $ascii)
+        );
+    }
+
+    /**
+     * Nhận diện người dùng hỏi về khóa học hiện tại của bản thân (đang đăng ký học, đang giảng dạy hoặc tiến độ).
+     */
+    public function isMyCoursesInquiry(string $query): bool
+    {
+        $clean = mb_strtolower(trim($query), 'UTF-8');
+        $ascii = Str::ascii($clean);
+
+        if ($this->isHowToEnrollInquiry($query) || $this->isHowToLearnInquiry($query)) {
+            return false;
+        }
+
+        return (bool) preg_match(
+            '/(khoa(\s*hoc)?\s+cua\s+(toi|minh|em)|khoa(\s*hoc)?\s+(toi|minh|em)\s+(da\s+dang\s+ky|dang\s+ky|dang\s+hoc|dang\s+day|da\s+tao|tao|phu\s+trach)|(toi|minh|em)\s+dang\s+(hoc|day)\s*(nhung\s+|cac\s+)?(khoa(\s*hoc)?\s*)?(nao|gi)?|tien\s+do(\s+hoc(\s+tap)?)?(\s+cua\s+(toi|minh))?|bai\s+tiep\s+theo|hoc\s+tiep)/i',
+            $ascii
+        );
     }
 
     /**
@@ -202,13 +311,22 @@ class LmsContextService
         $clean = mb_strtolower(trim($query), 'UTF-8');
         $ascii = Str::ascii($clean);
 
-        // Nếu người dùng hỏi một khóa học cụ thể theo chủ đề/công nghệ thì không phải hỏi chung chung
-        if (preg_match('/(laravel|php|react|javascript|js|python|html|css|sql|database|vue|node|java|flutter|golang)/i', $ascii)) {
+        if ($this->isMyCoursesInquiry($query)) {
+            return false;
+        }
+
+        // Nếu người dùng lọc theo chủ đề/công nghệ, giảng viên, học phí, tiêu chí xếp hạng -> không phải hỏi chung chung
+        if (preg_match('/(laravel|php|react|javascript|js|python|html|css|sql|database|vue|node|java|flutter|golang|kotlin|android|typescript|docker|c\+\+|c#|giang\s*vien|teacher|instructor|thay|mien\s*phi|free|co\s*phi|tra\s*phi|nhieu\s*nhat|cao\s*nhat|tot\s*nhat|dong\s*nhat|moi\s*nhat|re\s*nhat|dat\s*nhat|top\s*\d)/i', $ascii)) {
+            return false;
+        }
+
+        if (preg_match('/cac\s*khoa\s*hoc\s+(cua|ve|cho|co|nhieu|it|re|dat|tot|hay|moi)\b/i', $ascii)) {
             return false;
         }
 
         return (bool) (
-            preg_match('/(tat\s*ca\s*(cac\s*)?khoa(\s*hoc)?|danh\s*sach\s*(cac\s*)?khoa(\s*hoc)?|toan\s*bo\s*(cac\s*)?khoa(\s*hoc)?|cac\s*khoa\s*hoc(\s*hien\s*co)?|co\s*nhung\s*khoa(\s*hoc)?\s*nao|danh\s*muc\s*(cac\s*)?khoa(\s*hoc)?)/i', $ascii)
+            preg_match('/(tat\s*ca\s*(cac\s*)?khoa(\s*hoc)?|danh\s*sach\s*(cac\s*)?khoa(\s*hoc)?|toan\s*bo\s*(cac\s*)?khoa(\s*hoc)?|cac\s*khoa\s*hoc\s+hien\s*co|co\s*nhung\s*khoa(\s*hoc)?\s*nao|danh\s*muc\s*(cac\s*)?khoa(\s*hoc)?)/i', $ascii)
+            || preg_match('/^(xem\s+)?cac\s*khoa\s*hoc(\s*(tren\s+he\s+thong|nao))?[\?\!\.]*$/i', $ascii)
             || str_contains($clean, 'tất cả khóa học')
             || str_contains($clean, 'danh sách khóa học')
             || str_contains($clean, 'toàn bộ khóa học')
@@ -450,6 +568,11 @@ class LmsContextService
             return [];
         }
 
+        // 3a. Nếu là câu hỏi về khóa học hiện tại / tiến độ của chính người dùng, xếp hạng giảng viên, hoặc tra cứu người dùng (Admin) -> không gắn khóa học ngẫu nhiên
+        if ($this->isMyCoursesInquiry($query) || $this->isTopTeachersInquiry($query) || $this->isPasswordLookupAttempt($query) || $this->isAdminUserLookupInquiry($query)) {
+            return [];
+        }
+
         // 3b. Nếu là câu hỏi hướng dẫn cách đăng ký, cách học, đăng nhập/tài khoản -> không gắn khóa học ngẫu nhiên
         if ($this->isHowToEnrollInquiry($query) || $this->isHowToLearnInquiry($query) || $this->isAuthGuideInquiry($query)) {
             return [];
@@ -512,6 +635,10 @@ class LmsContextService
         $queryLower = mb_strtolower(trim($query), 'UTF-8');
         $queryAscii = Str::ascii($queryLower);
 
+        if ($explicitLimit === null && preg_match('/(giang\s*vien|teacher|instructor|thay)\s+[a-z0-9]/i', $queryAscii)) {
+            $limit = max($limit, 5);
+        }
+
         // Chuẩn hóa cụm từ cốt lõi để nhận diện chính xác khi người dùng hỏi đích danh 1 khóa học cụ thể
         $coreQueryAscii = trim((string) preg_replace(
             '/^(cho toi|cho minh|toi muon|minh muon|hoi ve|thong tin|chi tiet|tu van|tim|xem|dang ky|mua|khoa hoc|khoa|mon hoc|ve|giup toi)\s+/i',
@@ -525,7 +652,7 @@ class LmsContextService
             'khoa', 'hoc', 'cho', 'toi', 'minh', 'xin', 'hoi', 'thong', 'tin', 'chi', 'tiet',
             've', 'tu', 'van', 'tim', 'xem', 'co', 'khong', 'nao', 'voi', 'cua', 'mot',
             'cac', 'nhung', 'la', 'gi', 'giup', 'dang', 'ky', 'mua', 'muon', 'biet',
-            'bai', 'giang', 'lap', 'trinh', 'can', 'ban', 'co', 'nang', 'cao', 'hay',
+            'bai', 'giang', 'vien', 'lap', 'trinh', 'can', 'ban', 'co', 'nang', 'cao', 'hay',
         ];
         // Giữ lại các từ khóa kỹ thuật quan trọng, loại bỏ toàn bộ từ nối/hỏi đáp chung chung để tránh khớp nhầm khóa học
         $genericStopWords = [
@@ -535,7 +662,8 @@ class LmsContextService
             'khoa', 'kahoas', 'khoas', 'hoc', 'mon', 'nay', 'kia', 'day', 'hay', 'nhe', 'nha', 'di',
             'cach', 'lam', 'sao', 'nhu', 'the', 'dau', 'huong', 'dan', 'su', 'dung',
             'duoc', 'phai', 'web', 'trang', 'he', 'thong', 'tinh', 'nang', 'chuc',
-            'tai', 'lieu', 'giao', 'trinh', 'bai', 'giang', 'on', 'tap', 'thi',
+            'tai', 'hien', 'lieu', 'giao', 'trinh', 'bai', 'giang', 'vien', 'on', 'tap', 'thi',
+            'thay', 'teacher', 'instructor', 'tac', 'gia',
         ];
 
         $isLookingForFree = str_contains($queryLower, 'miễn phí')
@@ -594,16 +722,23 @@ class LmsContextService
                 $score += 25;
             }
 
+            // Khớp tên giảng viên đầy đủ trong câu hỏi (vd: "khóa học của giảng viên tutorialsEU")
+            $matchedFullTeacher = strlen($teacherAscii) >= 3
+                && (bool) preg_match('/(?<![a-z0-9])'.preg_quote($teacherAscii, '/').'(?![a-z0-9])/i', $queryAscii);
+            if ($matchedFullTeacher) {
+                $score += 80;
+            }
+
             // 2. Khớp từng từ khóa chuyên môn đã lọc bỏ từ nối
             $specificKeywords = array_values(array_diff($keywords, $stopWords));
             $matchedTitleTokens = 0;
-            $matchedSpecificKeyword = empty($specificKeywords);
+            $matchedSpecificKeyword = empty($specificKeywords) || $matchedFullTeacher;
 
             foreach ($keywords as $kw) {
                 $isGenericModifier = in_array($kw, $stopWords, true);
                 $inTitle = str_contains($titleAscii, $kw);
                 $inDesc = str_contains($descAscii, $kw);
-                $inTeacher = str_contains($teacherAscii, $kw);
+                $inTeacher = strlen($kw) >= 2 && str_contains($teacherAscii, $kw);
                 $inLesson = false;
 
                 if ($inTitle) {
@@ -614,7 +749,7 @@ class LmsContextService
                     $score += $isGenericModifier ? 2 : 5;
                 }
                 if ($inTeacher) {
-                    $score += 10;
+                    $score += 30;
                 }
 
                 foreach ($course->lessons as $lesson) {
@@ -773,7 +908,10 @@ class LmsContextService
 
         $stopWords = [
             'kho', 'tai', 'lieu', 'giao', 'trinh', 'cho', 'toi', 'tim', 'xem',
-            'co', 'khong', 'nao', 've', 'file', 'download', 'tai', 'xuong', 'pdf',
+            'co', 'khong', 'nao', 've', 'file', 'download', 'xuong', 'pdf',
+            'xin', 'chao', 'chap', 'ban', 'minh', 'hoi', 'giup', 'voi', 'cua',
+            'nay', 'hien', 'cac', 'nhung', 'duoc', 'nhe', 'nha', 'day', 'the',
+            'sao', 'gi', 'la', 'mot', 'hay', 'vui', 'buon', 'roi', 'chua',
         ];
         $keywords = array_values(array_filter(
             preg_split('/[\s,\.\?\!\:\;]+/', $queryAscii) ?: [],
@@ -788,14 +926,25 @@ class LmsContextService
             $descAscii = Str::ascii(mb_strtolower($doc->description ?? '', 'UTF-8'));
 
             foreach ($keywords as $kw) {
-                if (str_contains($titleAscii, $kw)) {
+                $boundaryPattern = '/(?<![a-z0-9])'.preg_quote($kw, '/').'(?![a-z0-9])/i';
+                $allowSubstring = strlen($kw) >= 5;
+
+                if (preg_match($boundaryPattern, $titleAscii)) {
                     $score += 20;
+                } elseif ($allowSubstring && str_contains($titleAscii, $kw)) {
+                    $score += 8;
                 }
-                if (str_contains($catAscii, $kw)) {
+
+                if (preg_match($boundaryPattern, $catAscii)) {
                     $score += 12;
+                } elseif ($allowSubstring && str_contains($catAscii, $kw)) {
+                    $score += 4;
                 }
-                if (str_contains($descAscii, $kw)) {
+
+                if (preg_match($boundaryPattern, $descAscii)) {
                     $score += 5;
+                } elseif ($allowSubstring && str_contains($descAscii, $kw)) {
+                    $score += 2;
                 }
             }
 
@@ -904,6 +1053,23 @@ class LmsContextService
         $quizAttemptsCount = QuizAttempt::where('student_id', $user->id)->count();
         $challengesSolvedCount = $user->solvedChallengesCount();
 
+        $teachingCoursesData = Course::where('teacher_id', $user->id)
+            ->withCount(['lessons', 'enrollments'])
+            ->latest()
+            ->take(10)
+            ->get()
+            ->map(fn (Course $course) => [
+                'id' => $course->id,
+                'title' => $course->title,
+                'url' => $course->url,
+                'status' => $course->status,
+                'formatted_price' => $course->formatted_price,
+                'lessons_count' => (int) $course->lessons_count,
+                'enrollments_count' => (int) $course->enrollments_count,
+            ])
+            ->values()
+            ->toArray();
+
         return [
             'is_authenticated' => true,
             'user_name' => $user->name,
@@ -911,6 +1077,8 @@ class LmsContextService
             'wallet_balance' => $user->formatted_balance ?? '0 đ',
             'enrolled_count' => count($enrolledCoursesData),
             'enrolled_courses' => $enrolledCoursesData,
+            'teaching_count' => count($teachingCoursesData),
+            'teaching_courses' => $teachingCoursesData,
             'quiz_attempts_count' => $quizAttemptsCount,
             'challenges_solved_count' => $challengesSolvedCount,
             'challenges_required_for_glow' => User::GLOW_FRAME_REQUIRED_CHALLENGES,
@@ -948,6 +1116,7 @@ class LmsContextService
         $list = [];
         $freeCount = 0;
         $paidCount = 0;
+        $teacherStats = [];
 
         foreach ($courses as $c) {
             if ($c->is_free) {
@@ -960,13 +1129,25 @@ class LmsContextService
             $revCount = (int) ($c->reviews_count ?? $c->reviews()->count());
             $enrollCount = (int) ($c->enrollments_count ?? $c->enrollments()->count());
             $lesCount = (int) ($c->lessons_count ?? $c->lessons()->count());
+            $teacherKey = (string) ($c->teacher_id ?: ($c->teacher?->name ?? 'unknown'));
+            $teacherName = $c->teacher?->name ?? 'Ban Đào Tạo';
+
+            if (! isset($teacherStats[$teacherKey])) {
+                $teacherStats[$teacherKey] = [
+                    'name' => $teacherName,
+                    'courses_count' => 0,
+                    'enrollments_count' => 0,
+                ];
+            }
+            $teacherStats[$teacherKey]['courses_count']++;
+            $teacherStats[$teacherKey]['enrollments_count'] += $enrollCount;
 
             $list[] = [
                 'id' => $c->id,
                 'title' => $c->title,
                 'price' => $c->formatted_price,
                 'price_number' => (int) $c->price,
-                'teacher' => $c->teacher?->name ?? 'Ban Đào Tạo',
+                'teacher' => $teacherName,
                 'url' => $c->url,
                 'lessons_count' => $lesCount,
                 'reviews_count' => $revCount,
@@ -975,11 +1156,16 @@ class LmsContextService
             ];
         }
 
+        $topTeachers = array_values($teacherStats);
+        usort($topTeachers, fn (array $a, array $b): int => $b['courses_count'] <=> $a['courses_count']
+            ?: $b['enrollments_count'] <=> $a['enrollments_count']);
+
         return [
             'total_courses' => $courses->count(),
             'free_courses_count' => $freeCount,
             'paid_courses_count' => $paidCount,
             'approved_quizzes_count' => Quiz::where('status', 'approved')->count(),
+            'top_teachers' => array_slice($topTeachers, 0, 15),
             'courses_list' => $list,
         ];
     }
@@ -1195,6 +1381,141 @@ class LmsContextService
     }
 
     /**
+     * Tổng hợp dữ liệu người dùng an toàn cho Quản trị viên (Admin).
+     * Tuyệt đối KHÔNG truy vấn hay đưa mật khẩu / token vào ngữ cảnh AI.
+     *
+     * @return array<string, mixed>
+     */
+    public function getAdminUsersContext(string $query): array
+    {
+        $totalUsers = User::count();
+        $studentsCount = User::where('role', 'student')->count();
+        $teachersCount = User::where('role', 'teacher')->count();
+        $adminsCount = User::where('role', 'admin')->count();
+        $googleUsersCount = User::whereNotNull('google_id')->count();
+        $verifiedUsersCount = User::whereNotNull('email_verified_at')->count();
+
+        $formatUser = static function (User $u): array {
+            return [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'role' => $u->role,
+                'role_label' => $u->role_label,
+                'balance' => $u->formatted_balance,
+                'email_verified' => $u->email_verified_at !== null,
+                'google_linked' => ! empty($u->google_id),
+                'enrollments_count' => (int) ($u->enrollments_count ?? 0),
+                'teaching_courses_count' => (int) ($u->courses_count ?? 0),
+                'created_at' => $u->created_at?->format('d/m/Y H:i'),
+            ];
+        };
+
+        $newestUsers = User::query()
+            ->select(['id', 'name', 'email', 'role', 'balance', 'google_id', 'email_verified_at', 'created_at'])
+            ->withCount(['enrollments', 'courses'])
+            ->latest('id')
+            ->take(5)
+            ->get()
+            ->map($formatUser)
+            ->values()
+            ->toArray();
+
+        $matchedUsers = [];
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        $stopWords = [
+            'acc', 'account', 'tai', 'khoan', 'nguoi', 'dung', 'user', 'users',
+            'email', 'mail', 'gmail', 'la', 'gi', 'cua', 'cho', 'toi', 'minh',
+            'hoi', 'xem', 'tim', 'tra', 'cuu', 'kiem', 'bao', 'nhieu', 'tong',
+            'so', 'luong', 'co', 'khong', 'thong', 'tin', 'danh', 'sach', 'cac',
+            'nhung', 'nao', 'role', 'vai', 'tro', 'quyen', 'du', 'vi', 'tien',
+            'hien', 'moi', 'nhat', 'he', 'thong', 'tren', 've', 'id', 'ten',
+            'hoc', 'vien', 'giang', 'admin', 'admins', 'quan', 'tri', 'dua',
+            'con', 'lai', 'liet', 'ke', 'ai', 'giup', 'ban', 'biet', 'may',
+            'do', 'kia', 'sao', 'vay', 'the', 'thi', 'duoc', 'hay', 'di', 'nhe',
+        ];
+
+        $tokens = array_values(array_filter(
+            preg_split('/[\s,\?\!\:\;\"\'\(\)\[\]]+/', trim($query)) ?: [],
+            static function (string $token) use ($stopWords): bool {
+                $tokenAscii = Str::ascii(mb_strtolower($token, 'UTF-8'));
+
+                return strlen($tokenAscii) >= 2 && ! in_array($tokenAscii, $stopWords, true);
+            }
+        ));
+
+        $userQuery = User::query()
+            ->select(['id', 'name', 'email', 'role', 'balance', 'google_id', 'email_verified_at', 'created_at'])
+            ->withCount(['enrollments', 'courses']);
+
+        $adminsList = (clone $userQuery)
+            ->where('role', 'admin')
+            ->latest('id')
+            ->take(15)
+            ->get()
+            ->map($formatUser)
+            ->values()
+            ->toArray();
+
+        if (preg_match('/\bid\s*#?(\d+)\b/i', $ascii, $idMatches)) {
+            $matchedCollection = (clone $userQuery)->where('id', (int) $idMatches[1])->get();
+        } elseif (! empty($tokens)) {
+            $matchedCollection = (clone $userQuery)
+                ->where(function ($q) use ($tokens): void {
+                    foreach ($tokens as $token) {
+                        $like = '%'.$token.'%';
+                        $q->orWhere('name', 'like', $like)
+                            ->orWhere('email', 'like', $like);
+                    }
+                })
+                ->orderBy('id', 'desc')
+                ->take(5)
+                ->get();
+        } elseif (preg_match('/(quan\s*tri\s*vien|\badmins?\b)/i', $ascii)) {
+            $matchedCollection = (clone $userQuery)->where('role', 'admin')->latest('id')->take(15)->get();
+        } elseif (preg_match('/(giang\s*vien|teacher)/i', $ascii)) {
+            $matchedCollection = (clone $userQuery)->where('role', 'teacher')->latest('id')->take(10)->get();
+        } elseif (preg_match('/(hoc\s*vien|student)/i', $ascii)) {
+            $matchedCollection = (clone $userQuery)->where('role', 'student')->latest('id')->take(10)->get();
+        } else {
+            $matchedCollection = collect();
+        }
+
+        foreach ($matchedCollection as $matchedUser) {
+            $entry = $formatUser($matchedUser);
+            $entry['enrolled_courses'] = $matchedUser->enrollments()
+                ->with('course:id,title')
+                ->latest('id')
+                ->take(5)
+                ->get()
+                ->map(fn ($e) => $e->course?->title)
+                ->filter()
+                ->values()
+                ->toArray();
+            $entry['teaching_courses'] = $matchedUser->courses()
+                ->select('id', 'title')
+                ->latest('id')
+                ->take(5)
+                ->pluck('title')
+                ->toArray();
+            $matchedUsers[] = $entry;
+        }
+
+        return [
+            'total_users' => $totalUsers,
+            'students_count' => $studentsCount,
+            'teachers_count' => $teachersCount,
+            'admins_count' => $adminsCount,
+            'google_users_count' => $googleUsersCount,
+            'verified_users_count' => $verifiedUsersCount,
+            'admins_list' => $adminsList,
+            'newest_users' => $newestUsers,
+            'matched_users' => $matchedUsers,
+        ];
+    }
+
+    /**
      * Xây dựng System Prompt chuẩn mực, gọn nhẹ (tránh vượt ITPM) với đầy đủ tính năng, Guardrails và Zero-Hallucination.
      *
      * @param  array<int, array<string, mixed>>  $relevantCourses
@@ -1203,7 +1524,7 @@ class LmsContextService
      * @param  array<int, array<string, mixed>>  $relevantDocuments
      * @param  array<int, array<string, mixed>>  $relevantChallenges
      */
-    public function buildSystemPrompt(?User $user, array $relevantCourses, array $catalogSummary, array $userProgress, array $relevantDocuments = [], array $relevantChallenges = []): string
+    public function buildSystemPrompt(?User $user, array $relevantCourses, array $catalogSummary, array $userProgress, array $relevantDocuments = [], array $relevantChallenges = [], ?array $adminUsersContext = null): string
     {
         // Rút gọn dữ liệu khóa học & tài liệu trước khi đưa vào prompt để luôn nằm gọn dưới ngưỡng ITPM của API free tier
         $compactCourses = array_map(fn (array $c) => [
@@ -1229,6 +1550,7 @@ class LmsContextService
             'free_courses' => $catalogSummary['free_courses_count'] ?? 0,
             'paid_courses' => $catalogSummary['paid_courses_count'] ?? 0,
             'approved_quizzes' => $catalogSummary['approved_quizzes_count'] ?? Quiz::where('status', 'approved')->count(),
+            'top_teachers' => $catalogSummary['top_teachers'] ?? [],
             'featured_sample' => $compactSampleCatalog,
         ];
 
@@ -1269,6 +1591,9 @@ class LmsContextService
         $minigameSummaryJson = json_encode($compactMinigame, JSON_UNESCAPED_UNICODE);
         $docsJson = json_encode(['total' => $documentsSummary['total_documents'] ?? 0, 'url' => $documentsSummary['documents_url'], 'items' => $compactDocs], JSON_UNESCAPED_UNICODE);
         $challengesJson = json_encode($compactChallenges, JSON_UNESCAPED_UNICODE);
+        $adminUsersSection = ($user && $user->isAdmin() && $adminUsersContext !== null)
+            ? "\nadmin_users_data: ".json_encode($adminUsersContext, JSON_UNESCAPED_UNICODE)
+            : '';
 
         $refusalExact = AiGuardrailService::REFUSAL_MESSAGE;
         $instructorDashboardUrl = route('instructor.dashboard');
@@ -1327,9 +1652,12 @@ Khi người dùng hỏi nghiệp vụ Giảng viên (tạo bài giảng, tạo 
 
 === 4. QUY TẮC HỎI "TẤT CẢ KHÓA HỌC", TÂM SỰ THẤT TÌNH & ĐĂNG KÝ 1 KHÓA ===
 - **Hỏi chung "tất cả khóa học" / "danh sách khóa học":** KHÔNG liệt kê hết; hãy hỏi người dùng quan tâm đến lĩnh vực/công nghệ nào (Web, Laravel, React, CSDL...) kèm link [Xem danh mục khóa học]({$coursesCatalogUrl}).
+- **Hỏi về "khóa học của tôi" / "khóa học hiện tại" / "tiến độ của tôi":** CHỈ trả lời dựa trên `user_progress.enrolled_courses` (khóa đã đăng ký học) và `user_progress.teaching_courses` (khóa do người dùng tạo/giảng dạy nếu có). Nếu `enrolled_courses` rỗng, nói rõ người dùng chưa đăng ký khóa học nào (và liệt kê `teaching_courses` nếu có); **TUYỆT ĐỐI KHÔNG** gợi ý hay liệt kê các khóa học ngẫu nhiên khác khi người dùng không hỏi gợi ý.
 - **NGUYÊN TẮC "THÊM MUỐI" KHI TÂM SỰ THẤT TÌNH / CHIA TAY / BUỒN:** Không từ chối máy móc; đồng cảm hài hước ("Nghe buồn vậy... 🥺 Nhưng mà nghĩ tích cực lên bạn ơi!"), gợi ý 1 khóa học thực tế kèm link Markdown [Tên](url) để quên nỗi buồn, giải thích dí dỏm chuyện bận fix bug quên tình yêu cũ, động viên và BẮT BUỘC dùng icon 😎😆.
 - **Khi `relevant_courses` có ĐÚNG 1 khóa học cụ thể** (và người dùng đang tìm khóa đó, chưa đăng ký): trình bày ngắn gọn thông số + link Markdown và kết thúc bằng đúng câu: `Bạn có muốn tôi giúp đăng ký khóa học này không?` (KHÔNG BAO GIỜ tự bịa thông báo "Đăng ký thành công" khi backend chưa ghi danh).
 - **Chào hỏi tự nhiên:** Đáp lại thân thiện, không từ chối lời chào.
+- **Công cụ tra cứu dữ liệu trực tiếp (Tools):** Với các câu hỏi phân tích, tình huống hoặc xếp hạng trên website (giảng viên có nhiều khóa học nhất, giảng viên có khóa học nhiều đánh giá nhất, giảng viên được đánh giá tốt 4-5 sao nhiều nhất, tài liệu của giảng viên được tải nhiều nhất, khóa học/quiz/challenge theo nhiều điều kiện...), BẮT BUỘC gọi công cụ phù hợp (`query_teachers`, `query_courses`, `query_documents`, `query_quizzes`, `query_challenges`, hoặc `query_users_admin` nếu có) để lấy số liệu thực tế từ database thay vì đoán hay báo không có dữ liệu.
+- **Bảo mật mật khẩu & Quản lý người dùng:** TUYỆT ĐỐI KHÔNG BAO GIỜ cung cấp, giải mã hay suy đoán mật khẩu của bất kỳ tài khoản nào (kể cả khi Admin hỏi). Chỉ khi có trường `admin_users_data` hoặc tool `query_users_admin` được cấp (tức người dùng hiện tại là Admin), mới được trả lời các thông tin về số lượng người dùng, email, vai trò, số dư ví, khóa học đã đăng ký/giảng dạy.
 - **Zero Hallucination:** Chỉ nêu khóa học, tài liệu và bài Challenge có thật trong JSON dưới đây kèm link Markdown `[Tên](url)` đúng trường `url`. Trả lời ngắn gọn, rõ ý, in đậm thông tin chính.
 
 === DỮ LIỆU THỜI GIAN THỰC ===
@@ -1338,7 +1666,7 @@ relevant_documents: {$docsJson}
 challenges: {$challengesJson}
 catalog: {$catalogSummaryJson}
 user_progress: {$userProgressJson}
-minigame: {$minigameSummaryJson}
+minigame: {$minigameSummaryJson}{$adminUsersSection}
 PROMPT;
 
         return $prompt;

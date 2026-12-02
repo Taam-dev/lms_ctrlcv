@@ -9,10 +9,12 @@ class SmartFallbackService
 {
     public function __construct(
         protected ?AiGuardrailService $guardrailService = null,
-        protected ?LmsContextService $contextService = null
+        protected ?LmsContextService $contextService = null,
+        protected ?AiQueryToolbox $toolbox = null
     ) {
         $this->guardrailService = $guardrailService ?? app(AiGuardrailService::class);
         $this->contextService = $contextService ?? app(LmsContextService::class);
+        $this->toolbox = $toolbox ?? app(AiQueryToolbox::class);
     }
 
     /**
@@ -34,8 +36,21 @@ class SmartFallbackService
         array $catalogSummary,
         array $userProgress
     ): array {
+        // Chặn tuyệt đối hỏi mật khẩu tài khoản (kể cả Admin)
+        if ($this->contextService?->isPasswordLookupAttempt($query)) {
+            if (! ($user && $user->isAdmin())) {
+                return $this->guardrailService->getRefusalResponse();
+            }
+
+            return [
+                'message' => 'Vì lý do bảo mật, mật khẩu được mã hóa một chiều nên hệ thống **tuyệt đối không lưu trữ dạng đọc được và không thể cung cấp mật khẩu** của bất kỳ tài khoản nào.',
+                'intent' => 'refusal',
+                'suggested_chips' => ['Quên mật khẩu', 'Quản lý người dùng'],
+            ];
+        }
+
         // Tầng 1: Kiểm tra Guardrail phạm vi website
-        if ($this->guardrailService->isOffTopic($query)) {
+        if ($this->guardrailService->isOffTopic($query, [], $user)) {
             return $this->guardrailService->getRefusalResponse();
         }
 
@@ -52,7 +67,9 @@ class SmartFallbackService
             'how_to_enroll' => $this->handleHowToEnroll($user),
             'how_to_learn' => $this->handleHowToLearn($user),
             'auth_guide' => $this->handleAuthGuide($user),
+            'top_teachers' => $this->handleTopTeachers($query, $catalogSummary),
             'teacher_guide' => $this->handleTeacherGuide($query, $user),
+            'admin_users' => $this->handleAdminUsers($query, $user),
             'admin_guide' => $this->handleAdminGuide($query, $user),
             'challenge' => $this->handleChallengeAndAvatarFrame($query, $user, $userProgress),
             'minigame' => $this->handleMinigame($query, $user),
@@ -80,8 +97,8 @@ class SmartFallbackService
         }
 
         if ($this->contextService?->isGreetingOrCasual($lower)
-            || preg_match('/^(xin\s*chao[sp]?|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|bạn là ai|giúp tôi|trợ giúp)/iu', $lower)
-            || preg_match('/^(xin\s*chao[sp]?|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|e\s+bot|bot\s+oi|ad\s+oi|ban\s+oi)/i', $ascii)
+            || preg_match('/^(xin\s*ch[aào][ops]?|xin\s*chap|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|bạn là ai|giúp tôi|trợ giúp)/iu', $lower)
+            || preg_match('/^(xin\s*chao[sp]?|xin\s*chap|chao[sp]?|hello+|helo+|hi+|hey+|alo+|halo+|h[eê]+\s*l[oô]+|h[eê]+\s*nh[oô]+|e\s+bot|bot\s+oi|ad\s+oi|ban\s+oi)/i', $ascii)
             || $lower === 'hi' || $lower === 'hello') {
             return 'greeting';
         }
@@ -114,8 +131,16 @@ class SmartFallbackService
             return 'challenge';
         }
 
+        if ($this->contextService?->isAdminUserLookupInquiry($lower)) {
+            return 'admin_users';
+        }
+
         if ($this->contextService?->isAdminGuideInquiry($lower)) {
             return 'admin_guide';
+        }
+
+        if ($this->contextService?->isTopTeachersInquiry($lower)) {
+            return 'top_teachers';
         }
 
         if ($this->contextService?->isTeacherInquiry($lower)
@@ -168,7 +193,8 @@ class SmartFallbackService
             return 'account_notifications';
         }
 
-        if (str_contains($lower, 'khóa học của tôi')
+        if ($this->contextService?->isMyCoursesInquiry($lower)
+            || str_contains($lower, 'khóa học của tôi')
             || str_contains($lower, 'khoa hoc cua toi')
             || str_contains($lower, 'tôi đang học')
             || str_contains($lower, 'toi dang hoc')
@@ -425,6 +451,35 @@ class SmartFallbackService
     {
         $docsUrl = route('documents.index');
         $uploadUrl = route('documents.create');
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        // Nếu hỏi tài liệu được tải nhiều nhất / xem nhiều nhất -> dùng toolbox xếp hạng chính xác
+        if (preg_match('/(tai\s*nhieu\s*nhat|luot\s*tai\s*cao\s*nhat|nhieu\s*luot\s*tai|xem\s*nhieu\s*nhat|top\s*\d*\s*tai\s*lieu)/i', $ascii)) {
+            $sortBy = str_contains($ascii, 'xem') ? 'most_viewed' : 'most_downloaded';
+            $docStats = $this->toolbox?->queryDocuments(['sort_by' => $sortBy, 'limit' => 5]) ?? ['documents' => []];
+            $rankedDocs = $docStats['documents'] ?? [];
+
+            if (! empty($rankedDocs)) {
+                $heading = $sortBy === 'most_viewed'
+                    ? '**Top tài liệu được xem nhiều nhất trong Kho Tài Liệu:**'
+                    : '**Top tài liệu được tải nhiều nhất trong Kho Tài Liệu:**';
+                $msg = "{$heading}\n\n";
+
+                foreach ($rankedDocs as $idx => $doc) {
+                    $num = $idx + 1;
+                    $msg .= "{$num}. [{$doc['title']}]({$doc['url']}) — Tác giả: **{$doc['author']}** • Chuyên mục: **{$doc['category']}** • **{$doc['downloads']} lượt tải** • {$doc['views']} lượt xem\n";
+                }
+
+                $msg .= "\nXem toàn bộ tại: [Kho Tài Liệu]({$docsUrl})";
+
+                return [
+                    'message' => $msg,
+                    'intent' => 'documents',
+                    'suggested_chips' => ['Kho tài liệu', 'Giảng viên tải nhiều nhất', 'Lập trình Web'],
+                ];
+            }
+        }
+
         $summary = $this->contextService?->getDocumentsSummary() ?? ['total_documents' => 0, 'documents_list' => []];
         $matched = $this->contextService?->findRelevantDocuments($query, 4) ?? [];
         $docsToShow = ! empty($matched) ? $matched : array_slice($summary['documents_list'] ?? [], 0, 4);
@@ -436,7 +491,7 @@ class SmartFallbackService
         if (! empty($docsToShow)) {
             $msg .= "**Tài liệu phù hợp & nổi bật:**\n";
             foreach ($docsToShow as $doc) {
-                $msg .= "- [{$doc['title']}]({$doc['url']}) — Chuyên mục: **{$doc['category']}** • {$doc['files_count']} file • {$doc['downloads']} lượt tải\n";
+                $msg .= "- [{$doc['title']}]({$doc['url']}) — Tác giả: **{$doc['author']}** • Chuyên mục: **{$doc['category']}** • {$doc['files_count']} file • {$doc['downloads']} lượt tải\n";
             }
             $msg .= "\n";
         }
@@ -706,6 +761,157 @@ class SmartFallbackService
     }
 
     /**
+     * Trả lời linh hoạt các câu hỏi xếp hạng giảng viên theo khóa học, đánh giá, đánh giá tốt, học viên hoặc tài liệu tải nhiều nhất.
+     *
+     * @param  array<string, mixed>  $catalogSummary
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleTopTeachers(string $query, array $catalogSummary): array
+    {
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        $requestedCount = 10;
+        if (preg_match('/\b(\d+)\b/', $ascii, $m)) {
+            $n = (int) $m[1];
+            if ($n > 0 && $n <= 15) {
+                $requestedCount = $n;
+            }
+        } elseif (! preg_match('/(top|cac|nhung|danh\s*sach)/i', $ascii) && str_contains($ascii, 'nhat')) {
+            $requestedCount = 3;
+        }
+
+        $sortBy = 'most_courses';
+
+        if (str_contains($ascii, 'tai lieu') && preg_match('/(tai\s*nhieu|luot\s*tai)/i', $ascii)) {
+            $sortBy = 'most_document_downloads';
+            $headingLabel = 'có tài liệu được tải nhiều nhất';
+        } elseif (preg_match('/(danh\s*gia\s*tot|5\s*sao|4\s*sao)/i', $ascii)) {
+            $sortBy = 'most_good_reviews';
+            $headingLabel = 'được đánh giá tốt (4-5 sao) nhiều nhất';
+        } elseif (preg_match('/(danh\s*gia\s*cao|rating\s*cao|sao\s*cao)/i', $ascii)) {
+            $sortBy = 'highest_rating';
+            $headingLabel = 'có điểm đánh giá cao nhất';
+        } elseif (preg_match('/(nhieu\s*(danh\s*gia|review)|dong\s*review)/i', $ascii)) {
+            $sortBy = 'most_reviews';
+            $headingLabel = 'có khóa học nhiều đánh giá nhất';
+        } elseif (preg_match('/(dong\s*hoc\s*vien|nhieu\s*hoc\s*vien)/i', $ascii)) {
+            $sortBy = 'most_students';
+            $headingLabel = 'có nhiều học viên đăng ký nhất';
+        } else {
+            $headingLabel = 'có nhiều khóa học nhất';
+        }
+
+        $result = $this->toolbox?->queryTeachers([
+            'sort_by' => $sortBy,
+            'limit' => $requestedCount,
+        ]) ?? ['teachers' => []];
+
+        $slice = $result['teachers'] ?? [];
+
+        if (empty($slice)) {
+            return [
+                'message' => 'Hiện tại hệ thống chưa có dữ liệu thống kê giảng viên phù hợp.',
+                'intent' => 'top_teachers',
+                'suggested_chips' => ['Tất cả khóa học', 'Khóa học miễn phí'],
+            ];
+        }
+
+        $msg = '**Top '.count($slice)." giảng viên {$headingLabel} trên Ctrl C+V LMS:**\n\n";
+        foreach ($slice as $idx => $t) {
+            $num = $idx + 1;
+
+            if ($sortBy === 'most_document_downloads') {
+                $msg .= "{$num}. **{$t['name']}** — **{$t['document_downloads']} lượt tải** ({$t['documents_count']} tài liệu)";
+                if (! empty($t['top_document'])) {
+                    $doc = $t['top_document'];
+                    $msg .= "\n   Tài liệu nổi bật: [{$doc['title']}]({$doc['url']}) (**{$doc['downloads']} lượt tải**)";
+                }
+                $msg .= "\n";
+            } elseif (in_array($sortBy, ['most_reviews', 'most_good_reviews', 'highest_rating'], true)) {
+                $msg .= "{$num}. **{$t['name']}** — ⭐ **{$t['average_rating']}/5.0** • **{$t['total_reviews']} đánh giá** (**{$t['good_reviews_count']} đánh giá tốt 4-5★**)";
+                if (! empty($t['top_reviewed_course']) && $t['top_reviewed_course']['reviews_count'] > 0) {
+                    $c = $t['top_reviewed_course'];
+                    $msg .= "\n   Khóa nhiều đánh giá nhất: [{$c['title']}]({$c['url']}) (**{$c['reviews_count']} đánh giá**, ⭐ {$c['average_rating']}/5.0)";
+                }
+                $msg .= "\n";
+            } elseif ($sortBy === 'most_students') {
+                $msg .= "{$num}. **{$t['name']}** — **{$t['total_students']} học viên** ({$t['courses_count']} khóa học)\n";
+            } else {
+                $msg .= "{$num}. **{$t['name']}** — **{$t['courses_count']} khóa học** ({$t['total_students']} học viên • {$t['total_reviews']} đánh giá)\n";
+            }
+        }
+
+        return [
+            'message' => rtrim($msg),
+            'intent' => 'top_teachers',
+            'suggested_chips' => ['Tất cả khóa học', 'Khóa học miễn phí', 'Kho tài liệu'],
+        ];
+    }
+
+    /**
+     * Tra cứu thống kê & thông tin người dùng (chỉ dành cho Admin, không bao giờ trả mật khẩu).
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleAdminUsers(string $query, ?User $user): array
+    {
+        if (! $user || ! $user->isAdmin()) {
+            return $this->guardrailService->getRefusalResponse();
+        }
+
+        $data = $this->contextService?->getAdminUsersContext($query) ?? [];
+        $matched = $data['matched_users'] ?? [];
+
+        if (! empty($matched)) {
+            $msg = '**Kết quả tra cứu tài khoản người dùng** (Tìm thấy '.count($matched)." tài khoản):\n\n";
+            foreach ($matched as $u) {
+                $verifiedText = ! empty($u['email_verified']) ? 'Đã xác thực' : 'Chưa xác thực';
+                $msg .= "- **{$u['name']}** (`#{$u['id']}` — **{$u['role_label']}**)\n";
+                $msg .= "  Email: **{$u['email']}** ({$verifiedText})\n";
+                $msg .= "  Số dư ví: **{$u['balance']}** • Đã đăng ký: **{$u['enrollments_count']}** khóa • Đang giảng dạy: **{$u['teaching_courses_count']}** khóa • Ngày tạo: {$u['created_at']}\n";
+
+                if (! empty($u['enrolled_courses'])) {
+                    $msg .= '  Khóa học đã đăng ký: '.implode(', ', $u['enrolled_courses'])."\n";
+                }
+                if (! empty($u['teaching_courses'])) {
+                    $msg .= '  Khóa học giảng dạy: '.implode(', ', $u['teaching_courses'])."\n";
+                }
+            }
+
+            return [
+                'message' => rtrim($msg),
+                'intent' => 'admin_users',
+                'suggested_chips' => ['Tổng số người dùng', 'Danh sách giảng viên', 'Admin Panel'],
+            ];
+        }
+
+        $total = $data['total_users'] ?? 0;
+        $students = $data['students_count'] ?? 0;
+        $teachers = $data['teachers_count'] ?? 0;
+        $admins = $data['admins_count'] ?? 0;
+        $googleCount = $data['google_users_count'] ?? 0;
+        $newest = $data['newest_users'] ?? [];
+
+        $msg = "**Thống kê tài khoản người dùng trên Ctrl C+V LMS:**\n\n";
+        $msg .= "- Tổng số người dùng: **{$total}** tài khoản\n";
+        $msg .= "- Học viên: **{$students}** • Giảng viên: **{$teachers}** • Quản trị viên (Admin): **{$admins}**\n";
+        $msg .= "- Liên kết Google OAuth: **{$googleCount}** tài khoản\n";
+
+        if (! empty($newest)) {
+            $msg .= "\n**Người dùng đăng ký gần nhất:**\n";
+            foreach ($newest as $u) {
+                $msg .= "- **{$u['name']}** ({$u['role_label']}) — `{$u['email']}` • {$u['created_at']}\n";
+            }
+        }
+
+        return [
+            'message' => rtrim($msg),
+            'intent' => 'admin_users',
+            'suggested_chips' => ['Danh sách giảng viên', 'Danh sách học viên', 'Admin Panel'],
+        ];
+    }
+
+    /**
      * Xử lý câu hỏi về các tính năng quản trị trong Admin Panel.
      *
      * @return array{message: string, intent: string, suggested_chips: array<int, string>}
@@ -764,15 +970,11 @@ class SmartFallbackService
         }
 
         $enrolledCourses = $userProgress['enrolled_courses'] ?? [];
-        if (empty($enrolledCourses)) {
-            $msg = "Chào **{$user->name}**, bạn chưa đăng ký khóa học nào trên hệ thống.\n\n";
-            $msg .= "**Gợi ý bắt đầu:**\n";
+        $teachingCourses = $userProgress['teaching_courses'] ?? [];
 
-            $coursesList = array_slice($catalogSummary['courses_list'] ?? [], 0, 3);
-            foreach ($coursesList as $c) {
-                $msg .= "- [{$c['title']}]({$c['url']}) — **{$c['teacher']}** • **{$c['price']}**\n";
-            }
-            $msg .= "\nXem thêm tại: [Tất cả khóa học](".route('courses.index').')';
+        if (empty($enrolledCourses) && empty($teachingCourses)) {
+            $msg = "Chào **{$user->name}**, hiện tại bạn chưa đăng ký khóa học nào trên hệ thống.\n\n";
+            $msg .= 'Bạn có thể khám phá thêm tại [Danh mục khóa học]('.route('courses.index').') hoặc nhắn chủ đề bạn quan tâm để mình tìm giúp nhé!';
 
             return [
                 'message' => $msg,
@@ -780,36 +982,61 @@ class SmartFallbackService
                 'suggested_chips' => [
                     'Lập trình Web',
                     'Lộ trình học',
+                    'Khóa học miễn phí',
                 ],
             ];
         }
 
-        $msg = "**Tiến độ học tập của {$user->name}** (".count($enrolledCourses)." khóa học):\n\n";
+        $parts = [];
 
-        foreach ($enrolledCourses as $course) {
-            $percent = $course['progress_percent'];
-            $completed = $course['completed_lessons'];
-            $total = $course['total_lessons'];
+        if (! empty($enrolledCourses)) {
+            $enrolledMsg = "**Tiến độ học tập của {$user->name}** (".count($enrolledCourses)." khóa học đã đăng ký):\n\n";
 
-            $msg .= "- [{$course['title']}]({$course['url']})\n";
-            $msg .= "  Tiến độ: **{$percent}%** ({$completed}/{$total} bài)\n";
+            foreach ($enrolledCourses as $course) {
+                $percent = $course['progress_percent'];
+                $completed = $course['completed_lessons'];
+                $total = $course['total_lessons'];
 
-            if (! empty($course['next_lesson'])) {
-                $next = $course['next_lesson'];
-                $msg .= "  Bài tiếp theo: [{$next['title']}]({$next['url']})\n";
-            } else {
-                $msg .= "  Trạng thái: Đã hoàn thành toàn bộ bài học\n";
+                $enrolledMsg .= "- [{$course['title']}]({$course['url']})\n";
+                $enrolledMsg .= "  Tiến độ: **{$percent}%** ({$completed}/{$total} bài)\n";
+
+                if (! empty($course['next_lesson'])) {
+                    $next = $course['next_lesson'];
+                    $enrolledMsg .= "  Bài tiếp theo: [{$next['title']}]({$next['url']})\n";
+                } else {
+                    $enrolledMsg .= "  Trạng thái: Đã hoàn thành toàn bộ bài học\n";
+                }
             }
+
+            $parts[] = rtrim($enrolledMsg);
+        } elseif (! empty($teachingCourses)) {
+            $parts[] = "Chào **{$user->name}**, hiện tại bạn **chưa đăng ký học** khóa học nào với vai trò học viên.";
+        }
+
+        if (! empty($teachingCourses)) {
+            $statusLabels = [
+                'approved' => 'Đã duyệt',
+                'pending' => 'Chờ duyệt',
+                'rejected' => 'Từ chối',
+                'draft' => 'Nháp',
+            ];
+            $teachMsg = '**Khóa học bạn đang giảng dạy / đã tạo** ('.count($teachingCourses)." khóa):\n\n";
+
+            foreach ($teachingCourses as $course) {
+                $statusText = $statusLabels[$course['status'] ?? ''] ?? ($course['status'] ?? 'Đang cập nhật');
+                $teachMsg .= "- [{$course['title']}]({$course['url']}) — **{$statusText}** • {$course['lessons_count']} bài • {$course['enrollments_count']} học viên • **{$course['formatted_price']}**\n";
+            }
+
+            $teachMsg .= "\nQuản lý khóa học tại: [Bảng điều khiển Giảng viên](".route('instructor.dashboard').')';
+            $parts[] = rtrim($teachMsg);
         }
 
         return [
-            'message' => $msg,
+            'message' => implode("\n\n", $parts),
             'intent' => 'my_courses',
-            'suggested_chips' => [
-                'Lộ trình học',
-                'Luyện thi trắc nghiệm',
-                'Khóa học miễn phí',
-            ],
+            'suggested_chips' => ! empty($teachingCourses)
+                ? ['Tạo bài giảng', 'Tạo đề kiểm tra', 'Lộ trình học']
+                : ['Lộ trình học', 'Luyện thi trắc nghiệm', 'Khóa học miễn phí'],
         ];
     }
 
@@ -1045,9 +1272,9 @@ class SmartFallbackService
         if (empty($relevantCourses)) {
             $queryAscii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
 
-            // Nếu khớp với tài liệu trong Kho Tài Liệu, ưu tiên hiển thị tài liệu thay vì báo không tìm thấy khóa học
+            // Nếu khớp rõ ràng với tài liệu trong Kho Tài Liệu, ưu tiên hiển thị tài liệu thay vì báo không tìm thấy khóa học
             $matchedDocs = $this->contextService?->findRelevantDocuments($query, 3) ?? [];
-            $matchedDocs = array_values(array_filter($matchedDocs, fn ($d) => ($d['match_score'] ?? 0) > 0));
+            $matchedDocs = array_values(array_filter($matchedDocs, fn ($d) => ($d['match_score'] ?? 0) >= 20));
             if (! empty($matchedDocs)) {
                 $msg = "**Tìm thấy tài liệu phù hợp trong Kho Tài Liệu:**\n\n";
                 foreach ($matchedDocs as $doc) {

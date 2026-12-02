@@ -250,6 +250,11 @@ class AiModelTracker
             $score += $daysSinceEpoch;
         }
 
+        // Trừ điểm các model reasoning tốn nhiều token suy nghĩ ẩn (dễ bị cắt cụt nội dung ở max_tokens thấp)
+        if (preg_match('/(gpt-oss-|deepseek-r1|qwen3|\bo1\b|\bo3\b)/i', $id)) {
+            $score -= 1500;
+        }
+
         // Trừ điểm bản preview hoặc thử nghiệm
         if (stripos($id, 'preview') !== false) {
             $score -= 500;

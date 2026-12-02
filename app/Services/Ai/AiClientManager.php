@@ -132,12 +132,14 @@ class AiClientManager
     }
 
     /**
-     * Gửi yêu cầu trò chuyện qua AI Provider, tự động track model mới nhất và failover sang API backup nếu hết token.
+     * Gửi yêu cầu trò chuyện qua AI Provider, tự động track model mới nhất, hỗ trợ Tool Calling và failover sang API backup.
      *
-     * @param  array<int, array{role: string, content: string}>  $messages
+     * @param  array<int, array<string, mixed>>  $messages
+     * @param  array<int, array<string, mixed>>  $tools
+     * @param  null|callable(string, array<string, mixed>): array<string, mixed>  $toolExecutor
      * @return array{success: bool, content: ?string, error: ?string, model: string, provider: ?string, provider_id: string}
      */
-    public function chat(array $messages): array
+    public function chat(array $messages, array $tools = [], ?callable $toolExecutor = null): array
     {
         $this->buildTargetQueue();
 
@@ -153,7 +155,6 @@ class AiClientManager
         }
 
         $lastError = 'Chưa thể kết nối tới các dịch vụ AI Provider.';
-        $failedProviders = [];
 
         foreach ($this->targets as $target) {
             $targetId = $target['id'];
@@ -161,63 +162,41 @@ class AiClientManager
             $baseUrl = $target['base_url'];
             $apiKey = $target['api_key'];
 
-            // Tự động track model đang hoạt động từ API để chọn model mới nhất và tốt nhất
             $resolvedModel = $this->resolveActiveModel($baseUrl, $apiKey, $target['model']);
             $endpoint = $this->resolveChatEndpoint($baseUrl);
 
-            // Tránh vượt hạn mức Output Tokens Per Minute (OTPM ~1000) trên Groq free tier, nhưng giữ đủ tokens cho Backup LLM
-            $effectiveMaxTokens = str_contains($baseUrl, 'groq.com')
-                ? min($this->maxTokens, 750)
-                : max($this->maxTokens, 1200);
-
-            $payload = [
-                'model' => $resolvedModel,
-                'messages' => $messages,
-                'temperature' => $this->temperature,
-                'max_tokens' => $effectiveMaxTokens,
-                'stream' => false,
-            ];
-
             try {
-                $request = Http::timeout($this->timeout)
-                    ->connectTimeout($this->connectTimeout)
-                    ->acceptJson()
-                    ->asJson();
+                $attempt = $this->executeTargetWithTools(
+                    $endpoint,
+                    $baseUrl,
+                    $apiKey,
+                    $resolvedModel,
+                    $messages,
+                    $tools,
+                    $toolExecutor
+                );
 
-                if (! empty($apiKey)) {
-                    $request = $request->withToken($apiKey);
+                if ($attempt['success']) {
+                    $this->clearTargetCooldown($targetId);
+
+                    return [
+                        'success' => true,
+                        'content' => $attempt['content'],
+                        'error' => null,
+                        'model' => $attempt['model'],
+                        'provider' => $targetName,
+                        'provider_id' => $targetId,
+                    ];
                 }
 
-                $response = $request->post($endpoint, $payload);
-
-                if ($response->successful()) {
-                    $content = $response->json('choices.0.message.content');
-                    if (! empty($content)) {
-                        // Xóa cooldown nếu provider này vừa hoạt động thành công trở lại
-                        $this->clearTargetCooldown($targetId);
-
-                        return [
-                            'success' => true,
-                            'content' => trim((string) $content),
-                            'error' => null,
-                            'model' => (string) ($response->json('model') ?? $resolvedModel),
-                            'provider' => $targetName,
-                            'provider_id' => $targetId,
-                        ];
-                    }
-                }
-
-                $status = $response->status();
-                $body = (string) ($response->json('error.message') ?? $response->body());
+                $status = (int) ($attempt['status'] ?? 0);
+                $body = (string) ($attempt['error'] ?? '');
                 $lastError = "{$targetName} (HTTP {$status}): {$body}";
-                $failedProviders[] = $targetName;
 
-                // Kiểm tra xem lỗi có phải do hết token / hết hạn mức (Quota exceeded, Rate limit, Payment required)
                 if ($this->isExhaustionError($status, $body)) {
                     $this->markTargetExhausted($targetId, "Hết token / Quota exceeded (HTTP {$status})");
                     Log::warning("[AI Failover] API Provider [{$targetName}] đã hết token hoặc chạm quota ({$status}). Tự động chuyển sang API backup tiếp theo... Chi tiết: {$body}");
                 } else {
-                    // Nếu lỗi 404 Model Not Found, xóa cache model để lần sau track lại
                     if ($status === 404) {
                         $this->modelTracker->clearCache($baseUrl, $apiKey);
                     }
@@ -225,7 +204,6 @@ class AiClientManager
                 }
             } catch (Throwable $e) {
                 $lastError = "{$targetName} exception: ".$e->getMessage();
-                $failedProviders[] = $targetName;
                 Log::warning("[AI Failover] API Provider [{$targetName}] gặp sự cố kết nối: ".$e->getMessage().'. Đang chuyển sang API backup tiếp theo...');
             }
         }
@@ -237,6 +215,158 @@ class AiClientManager
             'model' => 'failover_exhausted',
             'provider' => null,
             'provider_id' => 'none',
+        ];
+    }
+
+    /**
+     * Thực thi gọi Chat Completions trên một target kèm vòng lặp Tool Calling an toàn.
+     *
+     * @param  array<int, array<string, mixed>>  $messages
+     * @param  array<int, array<string, mixed>>  $tools
+     * @param  null|callable(string, array<string, mixed>): array<string, mixed>  $toolExecutor
+     * @return array{success: bool, content: ?string, model: string, status: int, error: ?string}
+     */
+    protected function executeTargetWithTools(
+        string $endpoint,
+        string $baseUrl,
+        ?string $apiKey,
+        string $resolvedModel,
+        array $messages,
+        array $tools,
+        ?callable $toolExecutor
+    ): array {
+        $isReasoningModel = (bool) preg_match('/(gpt-oss|deepseek-r1|qwen3|\bo1\b|\bo3\b)/i', $resolvedModel);
+
+        if ($isReasoningModel) {
+            $effectiveMaxTokens = max($this->maxTokens, 2048);
+        } elseif (str_contains($baseUrl, 'groq.com')) {
+            $effectiveMaxTokens = min(max($this->maxTokens, 1024), 1500);
+        } else {
+            $effectiveMaxTokens = max($this->maxTokens, 1200);
+        }
+
+        $request = Http::timeout($this->timeout)
+            ->connectTimeout($this->connectTimeout)
+            ->acceptJson()
+            ->asJson();
+
+        if (! empty($apiKey)) {
+            $request = $request->withToken($apiKey);
+        }
+
+        $conversation = $messages;
+        $useTools = ! empty($tools) && $toolExecutor !== null;
+        $maxRounds = $useTools ? 3 : 1;
+
+        for ($round = 0; $round < $maxRounds; $round++) {
+            $payload = [
+                'model' => $resolvedModel,
+                'messages' => $conversation,
+                'temperature' => $this->temperature,
+                'max_tokens' => $effectiveMaxTokens,
+                'stream' => false,
+            ];
+
+            if (str_contains(strtolower($resolvedModel), 'gpt-oss')) {
+                $payload['reasoning_effort'] = 'low';
+            }
+
+            if ($useTools && $round < $maxRounds - 1) {
+                $payload['tools'] = $tools;
+                $payload['tool_choice'] = 'auto';
+            }
+
+            $response = $request->post($endpoint, $payload);
+
+            // Nếu Provider/Model không hỗ trợ Function Calling hoặc lỗi tool_use_failed -> thử lại chế độ chat thường không kèm tools
+            if (! $response->successful() && isset($payload['tools']) && in_array($response->status(), [400, 422], true)) {
+                $errLower = mb_strtolower((string) ($response->json('error.message') ?? $response->body()));
+                if (str_contains($errLower, 'tool') || str_contains($errLower, 'function')) {
+                    unset($payload['tools'], $payload['tool_choice']);
+                    $useTools = false;
+                    $response = $request->post($endpoint, $payload);
+                }
+            }
+
+            if (! $response->successful()) {
+                return [
+                    'success' => false,
+                    'content' => null,
+                    'model' => $resolvedModel,
+                    'status' => $response->status(),
+                    'error' => (string) ($response->json('error.message') ?? $response->body()),
+                ];
+            }
+
+            $assistantMessage = $response->json('choices.0.message');
+            $toolCalls = is_array($assistantMessage) ? ($assistantMessage['tool_calls'] ?? []) : [];
+
+            if ($useTools && is_array($toolCalls) && ! empty($toolCalls) && $round < $maxRounds - 1) {
+                $conversation[] = [
+                    'role' => 'assistant',
+                    'content' => $assistantMessage['content'] ?? null,
+                    'tool_calls' => $toolCalls,
+                ];
+
+                foreach (array_slice($toolCalls, 0, 5) as $idx => $toolCall) {
+                    $fnName = (string) ($toolCall['function']['name'] ?? '');
+                    $rawArgs = $toolCall['function']['arguments'] ?? '{}';
+                    $decodedArgs = is_array($rawArgs) ? $rawArgs : (json_decode((string) $rawArgs, true) ?: []);
+
+                    try {
+                        $toolResult = $toolExecutor($fnName, is_array($decodedArgs) ? $decodedArgs : []);
+                    } catch (Throwable $e) {
+                        $toolResult = ['error' => 'Lỗi truy vấn dữ liệu: '.$e->getMessage()];
+                    }
+
+                    $conversation[] = [
+                        'role' => 'tool',
+                        'tool_call_id' => (string) ($toolCall['id'] ?? 'call_'.$idx),
+                        'content' => (string) json_encode($toolResult, JSON_UNESCAPED_UNICODE),
+                    ];
+                }
+
+                continue;
+            }
+
+            // Nếu bị cắt cụt giữa chừng (finish_reason === 'length'), thử lại 1 lần với max_tokens cao hơn
+            if ($response->json('choices.0.finish_reason') === 'length') {
+                $retryPayload = $payload;
+                $retryPayload['max_tokens'] = max($effectiveMaxTokens * 2, 3072);
+                unset($retryPayload['tools'], $retryPayload['tool_choice']);
+
+                $retryResponse = $request->post($endpoint, $retryPayload);
+                if ($retryResponse->successful() && ! empty($retryResponse->json('choices.0.message.content'))) {
+                    $response = $retryResponse;
+                }
+            }
+
+            $content = $response->json('choices.0.message.content');
+            if (! empty($content)) {
+                return [
+                    'success' => true,
+                    'content' => trim((string) $content),
+                    'model' => (string) ($response->json('model') ?? $resolvedModel),
+                    'status' => $response->status(),
+                    'error' => null,
+                ];
+            }
+
+            return [
+                'success' => false,
+                'content' => null,
+                'model' => $resolvedModel,
+                'status' => $response->status(),
+                'error' => 'Model trả về nội dung rỗng.',
+            ];
+        }
+
+        return [
+            'success' => false,
+            'content' => null,
+            'model' => $resolvedModel,
+            'status' => 200,
+            'error' => 'Vượt quá số vòng gọi tool cho phép.',
         ];
     }
 

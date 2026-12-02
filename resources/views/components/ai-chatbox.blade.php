@@ -90,9 +90,6 @@
                         <h3 id="ai-chatbox-title" class="text-xs sm:text-sm font-bold tracking-tight text-white">
                             Ctrl C+V AI
                         </h3>
-                        <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold uppercase tracking-wider bg-neutral-800 border border-neutral-700 text-neutral-300">
-                            Assistant
-                        </span>
                     </div>
                     <p class="text-[11px] text-neutral-400 flex items-center gap-1.5 mt-0.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>

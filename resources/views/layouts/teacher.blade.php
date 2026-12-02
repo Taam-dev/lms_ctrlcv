@@ -57,6 +57,12 @@
                     'badgeWarn' => ($pendingQuizzesCount ?? 0) > 0,
                 ],
                 [
+                    'label' => 'Kho tài liệu',
+                    'href' => route($routeBase . '.documents.index'),
+                    'active' => request()->routeIs($routeBase . '.documents.*') && !request()->routeIs($routeBase . '.documents.create'),
+                    'badge' => ($totalDocumentsCount ?? 0) > 0 ? (string) $totalDocumentsCount : null,
+                ],
+                [
                     'label' => 'Kết quả học viên',
                     'href' => route($routeBase . '.dashboard', ['tab' => 'attempts']),
                     'active' => ($onDashboard && $tab === 'attempts') || request()->routeIs($routeBase . '.quizzes.results*'),
@@ -68,6 +74,7 @@
             'items' => [
                 ['label' => 'Tạo khóa học mới', 'href' => route($routeBase . '.courses.create'), 'active' => request()->routeIs($routeBase . '.courses.create')],
                 ['label' => 'Tạo bài kiểm tra (quiz)', 'href' => route($routeBase . '.quizzes.create'), 'active' => request()->routeIs($routeBase . '.quizzes.create')],
+                ['label' => 'Đăng tài liệu mới', 'href' => route($routeBase . '.documents.create'), 'active' => request()->routeIs($routeBase . '.documents.create')],
             ],
         ],
         [

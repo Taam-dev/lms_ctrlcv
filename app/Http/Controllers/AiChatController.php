@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\WalletTransaction;
 use App\Services\Ai\AiClientManager;
 use App\Services\Ai\AiGuardrailService;
+use App\Services\Ai\AiQueryToolbox;
 use App\Services\Ai\LmsContextService;
 use App\Services\Ai\SmartFallbackService;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,8 @@ class AiChatController extends Controller
         protected LmsContextService $contextService,
         protected AiClientManager $aiClient,
         protected SmartFallbackService $fallbackService,
-        protected AiGuardrailService $guardrailService
+        protected AiGuardrailService $guardrailService,
+        protected AiQueryToolbox $toolbox
     ) {}
 
     /**
@@ -73,30 +75,69 @@ class AiChatController extends Controller
             }
         }
 
-        // 1. Tầng 1: Kiểm tra Scope Guardrail (Từ chối câu hỏi ngoài lề trang web hoặc xin gợi ý/đáp án Challenge)
-        if ($this->guardrailService->isOffTopic($userMessage, $rawHistory)) {
+        // 1. Tầng 1: Bảo vệ mật khẩu tuyệt đối (kể cả Admin) & Kiểm tra quyền tra cứu người dùng
+        if ($this->contextService->isPasswordLookupAttempt($userMessage)) {
+            if (! ($user && $user->isAdmin())) {
+                return response()->json($this->guardrailService->getRefusalResponse());
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Vì lý do bảo mật, mật khẩu được mã hóa một chiều nên hệ thống **tuyệt đối không lưu trữ dạng đọc được và không thể cung cấp mật khẩu** của bất kỳ tài khoản nào.',
+                'source' => 'guardrail',
+                'relevant_courses' => [],
+                'pending_enrollment' => null,
+                'action_buttons' => [],
+                'suggested_chips' => ['Lập trình Web', 'Kho tài liệu', 'Hồ sơ cá nhân'],
+            ]);
+        }
+
+        $isAdminUserLookup = $this->contextService->isAdminUserLookupInquiry($userMessage);
+        if ($isAdminUserLookup && ! ($user && $user->isAdmin())) {
+            return response()->json($this->guardrailService->getRefusalResponse());
+        }
+
+        // 1b. Kiểm tra Scope Guardrail (Từ chối câu hỏi ngoài lề trang web hoặc xin gợi ý/đáp án Challenge)
+        if ($this->guardrailService->isOffTopic($userMessage, $rawHistory, $user)) {
             return response()->json($this->guardrailService->getRefusalResponse());
         }
 
         try {
             // 2. Thu thập dữ liệu LMS thời gian thực với phân tích số liệu chính xác
-            $relevantCourses = $this->contextService->findRelevantCourses($userMessage, $user);
-            $relevantDocuments = $this->contextService->isDocumentInquiry($userMessage)
-                ? $this->contextService->findRelevantDocuments($userMessage, 4)
-                : (empty($relevantCourses)
-                    ? array_values(array_filter(
-                        $this->contextService->findRelevantDocuments($userMessage, 4),
-                        fn (array $d) => ($d['match_score'] ?? 0) > 0
-                    ))
-                    : []);
-            $relevantChallenges = $this->contextService->isChallengeOrAvatarFrameInquiry($userMessage)
-                ? $this->contextService->findRelevantChallenges($userMessage, 5)
-                : (empty($relevantCourses)
-                    ? array_values(array_filter(
-                        $this->contextService->findRelevantChallenges($userMessage, 4),
-                        fn (array $ch) => ($ch['match_score'] ?? 0) >= 14
-                    ))
-                    : []);
+            $isCasualOrMyCourses = $this->contextService->isGreetingOrCasual($userMessage)
+                || $this->contextService->isMyCoursesInquiry($userMessage)
+                || $this->contextService->isTopTeachersInquiry($userMessage)
+                || $isAdminUserLookup;
+
+            $adminUsersContext = ($isAdminUserLookup && $user && $user->isAdmin())
+                ? $this->contextService->getAdminUsersContext($userMessage)
+                : null;
+
+            $relevantCourses = $isCasualOrMyCourses
+                ? []
+                : $this->contextService->findRelevantCourses($userMessage, $user);
+
+            $relevantDocuments = $isCasualOrMyCourses
+                ? []
+                : ($this->contextService->isDocumentInquiry($userMessage)
+                    ? $this->contextService->findRelevantDocuments($userMessage, 4)
+                    : (empty($relevantCourses)
+                        ? array_values(array_filter(
+                            $this->contextService->findRelevantDocuments($userMessage, 4),
+                            fn (array $d) => ($d['match_score'] ?? 0) >= 20
+                        ))
+                        : []));
+
+            $relevantChallenges = $isCasualOrMyCourses
+                ? []
+                : ($this->contextService->isChallengeOrAvatarFrameInquiry($userMessage)
+                    ? $this->contextService->findRelevantChallenges($userMessage, 5)
+                    : (empty($relevantCourses)
+                        ? array_values(array_filter(
+                            $this->contextService->findRelevantChallenges($userMessage, 4),
+                            fn (array $ch) => ($ch['match_score'] ?? 0) >= 14
+                        ))
+                        : []));
             $catalogSummary = $this->contextService->getCatalogSummary();
             $userProgress = $this->contextService->getUserLearningProgress($user);
 
@@ -112,7 +153,8 @@ class AiChatController extends Controller
                 $catalogSummary,
                 $userProgress,
                 $relevantDocuments,
-                $relevantChallenges
+                $relevantChallenges,
+                $adminUsersContext
             );
 
             $messages = [
@@ -131,8 +173,13 @@ class AiChatController extends Controller
                 'content' => $userMessage,
             ];
 
-            // 5. Gửi yêu cầu qua hệ thống Multi-API Key Failover
-            $aiResponse = $this->aiClient->chat($messages);
+            // 5. Gửi yêu cầu qua hệ thống Multi-API Key Failover kèm Safe Read-Only Tools
+            $tools = $this->toolbox->getToolDefinitions($user);
+            $aiResponse = $this->aiClient->chat(
+                $messages,
+                $tools,
+                fn (string $toolName, array $toolArgs): array => $this->toolbox->execute($toolName, $toolArgs, $user)
+            );
 
             if ($aiResponse['success'] && ! empty($aiResponse['content'])) {
                 $content = $aiResponse['content'];
@@ -437,7 +484,11 @@ class AiChatController extends Controller
     {
         if ($this->contextService->isHeartbreakOrVenting($userMessage)
             || $this->contextService->isGreetingOrCasual($userMessage)
-            || $this->contextService->isTeacherInquiry($userMessage)) {
+            || $this->contextService->isTeacherInquiry($userMessage)
+            || $this->contextService->isTopTeachersInquiry($userMessage)
+            || $this->contextService->isMyCoursesInquiry($userMessage)
+            || $this->contextService->isAdminUserLookupInquiry($userMessage)
+            || $this->contextService->isPasswordLookupAttempt($userMessage)) {
             return [
                 'message' => $content,
                 'pending_enrollment' => null,
