@@ -3,8 +3,8 @@
     <div class="h-0.5 bg-pink-600"></div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
+        <div class="flex items-center justify-between gap-3 h-16">
+            <div class="flex items-stretch min-w-0 h-full">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('home') }}">
@@ -13,9 +13,9 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden sm:ms-10 sm:flex items-stretch gap-1">
+                <div class="hidden lg:ms-5 xl:ms-8 lg:flex items-stretch gap-0.5 xl:gap-1">
                     @php
-                        $navLink = fn (bool $active) => 'inline-flex items-center px-4 text-xs font-extrabold uppercase tracking-[0.14em] border-b-2 transition-colors duration-150 '
+                        $navLink = fn (bool $active) => 'inline-flex items-center whitespace-nowrap shrink-0 px-2.5 xl:px-3.5 text-xs font-extrabold uppercase tracking-[0.08em] xl:tracking-[0.14em] border-b-2 transition-colors duration-150 '
                             . ($active ? 'text-white border-pink-500' : 'text-neutral-400 border-transparent hover:text-white hover:border-pink-500/60');
                     @endphp
                     <a href="{{ route('home') }}" class="{{ $navLink(request()->routeIs('home')) }}">Trang chủ</a>
@@ -31,18 +31,20 @@
             </div>
 
             <!-- Auth -->
-            <div class="hidden sm:flex sm:items-center sm:gap-2.5 sm:ms-6">
+            <div class="hidden lg:flex lg:items-center lg:gap-2.5 lg:ms-4 shrink-0">
                 @auth
                     <!-- Icon chuông thông báo trắng đen (kế bên và bên trái profile) -->
-                    <x-notification-bell :dark="true" />
+                    <div class="shrink-0">
+                        <x-notification-bell :dark="true" />
+                    </div>
 
                     <x-dropdown align="right" width="64">
                         <x-slot name="trigger">
-                            <button class="inline-flex items-center gap-3 px-3 py-1.5 border border-white/15 hover:border-pink-500 text-left focus:outline-none transition duration-150">
+                            <button class="inline-flex items-center gap-2.5 px-3 py-1.5 border border-white/15 hover:border-pink-500 text-left focus:outline-none transition duration-150 shrink-0">
                                 <x-user-avatar :user="Auth::user()" size="w-8 h-8" textSize="text-xs" />
-                                <div class="leading-tight">
-                                    <div class="font-bold text-white text-xs">{{ Auth::user()->name }}</div>
-                                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-500">
+                                <div class="leading-tight min-w-0">
+                                    <div class="font-bold text-white text-xs whitespace-nowrap truncate max-w-[115px] xl:max-w-[150px]" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</div>
+                                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-500 whitespace-nowrap">
                                         @if(Auth::user()->isAdmin())
                                             Admin
                                         @elseif(Auth::user()->isTeacher() || Auth::user()->isInstructor())
@@ -52,7 +54,7 @@
                                         @endif
                                     </div>
                                 </div>
-                                <span class="text-neutral-500 text-xs">&#9662;</span>
+                                <span class="text-neutral-500 text-xs shrink-0">&#9662;</span>
                             </button>
                         </x-slot>
 
@@ -101,11 +103,11 @@
                         </x-slot>
                     </x-dropdown>
                 @else
-                    <div class="flex items-center gap-3">
-                        <a href="{{ route('login') }}" class="text-xs font-extrabold uppercase tracking-[0.14em] text-neutral-300 hover:text-white px-3 py-2 transition">
+                    <div class="flex items-center gap-3 shrink-0 whitespace-nowrap">
+                        <a href="{{ route('login') }}" class="text-xs font-extrabold uppercase tracking-[0.14em] text-neutral-300 hover:text-white px-3 py-2 transition whitespace-nowrap">
                             Đăng nhập
                         </a>
-                        <a href="{{ route('register') }}" class="text-xs font-extrabold uppercase tracking-[0.14em] bg-pink-600 hover:bg-pink-500 text-white px-5 py-2.5 transition">
+                        <a href="{{ route('register') }}" class="text-xs font-extrabold uppercase tracking-[0.14em] bg-pink-600 hover:bg-pink-500 text-white px-5 py-2.5 transition whitespace-nowrap">
                             Đăng ký
                         </a>
                     </div>
@@ -113,7 +115,7 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <div class="-me-2 flex items-center lg:hidden">
                 <button @click="open = ! open" class="px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white border border-white/20 hover:border-pink-500 focus:outline-none transition" aria-label="Mở menu">
                     <span x-show="!open">Menu</span>
                     <span x-show="open" style="display: none;">Đóng</span>
@@ -123,7 +125,7 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden border-t border-white/10 bg-neutral-950 px-4 pt-2 pb-4 space-y-1">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden border-t border-white/10 bg-neutral-950 px-4 pt-2 pb-4 space-y-1">
         <a href="{{ route('home') }}" class="block px-3 py-2.5 text-sm font-bold border-l-2 {{ request()->routeIs('home') ? 'text-white border-pink-500 bg-white/5' : 'text-neutral-400 border-transparent' }}">
             Trang chủ
         </a>
@@ -154,9 +156,9 @@
             <div class="pt-3 mt-2 border-t border-white/10">
                 <div class="px-3 flex items-center gap-3">
                     <x-user-avatar :user="Auth::user()" size="w-10 h-10" textSize="text-base" />
-                    <div>
-                        <div class="font-bold text-white leading-tight">{{ Auth::user()->name }}</div>
-                        <div class="text-xs text-neutral-500">{{ Auth::user()->email }} ({{ Auth::user()->role }})</div>
+                    <div class="min-w-0">
+                        <div class="font-bold text-white leading-tight truncate">{{ Auth::user()->name }}</div>
+                        <div class="text-xs text-neutral-500 truncate">{{ Auth::user()->email }} ({{ Auth::user()->role }})</div>
                     </div>
                 </div>
 
