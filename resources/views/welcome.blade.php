@@ -1,5 +1,5 @@
 <x-app-layout
-    title="Ctrl C+V - Nền tảng Học trực tuyến | Đồ án 1"
+    title="Ctrl C+V - Nền tảng Học trực tuyến | Đồ án 2"
     meta-description="Nền tảng học tập tinh gọn giúp bạn tiếp cận bài giảng chất lượng, làm bài trắc nghiệm tự chấm điểm và nắm bắt tiến độ học tập minh bạch."
     meta-keywords="ctrl c+v, học trực tuyến, khóa học online, quizzes lập trình, lms mini, đào tạo trực tuyến"
     canonical="https://ctrlcv.io.vn"

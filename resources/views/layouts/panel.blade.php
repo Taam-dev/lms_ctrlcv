@@ -273,7 +273,7 @@
             </main>
 
             <footer class="mt-auto px-6 py-4 border-t border-pink-100 bg-white text-xs text-neutral-400 flex flex-col sm:flex-row items-center justify-between gap-2">
-                <div>&copy; {{ date('Y') }} <strong class="text-neutral-800">Ctrl C+V</strong> &mdash; Đồ án 1</div>
+                <div>&copy; {{ date('Y') }} <strong class="text-neutral-800">Ctrl C+V</strong> &mdash; Đồ án 2</div>
                 <div class="font-semibold uppercase tracking-widest">{{ $panelLabel }}</div>
             </footer>
         </div>

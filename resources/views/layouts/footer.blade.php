@@ -89,7 +89,7 @@
     <div class="border-t border-white/10 text-xs py-4">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
             <p>
-                &copy; {{ date('Y') }} <strong class="text-white font-semibold">MiniLMS</strong>. Bản quyền thuộc về Đồ án 1 - Hệ thống Quản lý Học tập Trực tuyến của nhóm Ctrl C+V.
+                &copy; {{ date('Y') }} <strong class="text-white font-semibold">MiniLMS</strong>. Bản quyền thuộc về Đồ án 2 - Hệ thống Quản lý Học tập Trực tuyến của nhóm Ctrl C+V.
             </p>
         </div>
     </div>

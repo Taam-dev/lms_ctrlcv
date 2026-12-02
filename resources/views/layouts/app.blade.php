@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         @php
             $siteBrand = 'Ctrl C+V';
-            $defaultTitle = 'Ctrl C+V - Nền tảng Học trực tuyến | Đồ án 1';
+            $defaultTitle = 'Ctrl C+V - Nền tảng Học trực tuyến | Đồ án 2';
             $seoTitle = $title ?? (View::hasSection('title') ? View::getSection('title') : $defaultTitle);
             
             $defaultDesc = 'Nền tảng học tập tinh gọn giúp bạn tiếp cận bài giảng chất lượng, làm bài trắc nghiệm tự chấm điểm và nắm bắt tiến độ học tập minh bạch.';
@@ -28,14 +28,14 @@
         <!-- Open Graph / Facebook / Zalo -->
         <meta property="og:type" content="website">
         <meta property="og:url" content="https://ctrlcv.io.vn">
-        <meta property="og:title" content="Ctrl C+V - Nền tảng Học trực tuyến | Đồ án 1">
+        <meta property="og:title" content="Ctrl C+V - Nền tảng Học trực tuyến | Đồ án 2">
         <meta property="og:description" content="Nền tảng học tập tinh gọn giúp bạn tiếp cận bài giảng chất lượng, làm bài trắc nghiệm tự chấm điểm và nắm bắt tiến độ học tập minh bạch.">
         <meta property="og:image" content="{{ asset('images/thumbnail.png') }}">
 
         <!-- Twitter / X Card -->
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:url" content="https://ctrlcv.io.vn">
-        <meta name="twitter:title" content="Ctrl C+V - Nền tảng Học trực tuyến | Đồ án 1">
+        <meta name="twitter:title" content="Ctrl C+V - Nền tảng Học trực tuyến | Đồ án 2">
         <meta name="twitter:description" content="Nền tảng học tập trực tuyến được phát triển bởi nhóm CtrlC+V">
         <meta name="twitter:image" content="{{ asset('images/thumbnail.png') }}">
 
