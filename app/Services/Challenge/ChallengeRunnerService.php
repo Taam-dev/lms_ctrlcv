@@ -22,7 +22,24 @@ class ChallengeRunnerService
     private const string NODE_VM_HARNESS = <<<'JS'
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { stripTypeScriptTypes } = require('node:module');
+let stripTypeScriptTypes = null;
+try {
+    ({ stripTypeScriptTypes } = require('node:module'));
+} catch (_) {
+    stripTypeScriptTypes = null;
+}
+
+function fallbackStripTypeScript(code) {
+    return String(code)
+        .replace(/^\s*(?:export\s+)?interface\s+[A-Za-z_$][\w$]*[\s\S]*?\n\}/gm, '')
+        .replace(/^\s*(?:export\s+)?type\s+[A-Za-z_$][\w$]*\s*=\s*[^;]+;/gm, '')
+        .replace(/(\bfunction\s+[A-Za-z_$][\w$]*\s*\(([^)]*)\))\s*:\s*[^\{=]+(\{)/g, (_, fnHead, params, brace) => {
+            const cleanParams = params.replace(/(\b[A-Za-z_$][\w$]*)\s*\??:\s*[^,)]+/g, '$1');
+            return `${fnHead.replace(/\(([^)]*)\)/, `(${cleanParams})`)} ${brace}`;
+        })
+        .replace(/\b(const|let|var)\s+([A-Za-z_$][\w$]*)\s*:\s*[^=;]+(?==)/g, '$1 $2 ')
+        .replace(/\s+as\s+[A-Za-z_$][\w$<>\[\]\s|]*/g, '');
+}
 
 function formatArg(val) {
     if (Array.isArray(val)) {
@@ -45,7 +62,9 @@ try {
 let executableCode = String(payload.code || '');
 if (payload.language === 'typescript') {
     try {
-        executableCode = stripTypeScriptTypes(executableCode, { mode: 'strip' });
+        executableCode = typeof stripTypeScriptTypes === 'function'
+            ? stripTypeScriptTypes(executableCode, { mode: 'strip' })
+            : fallbackStripTypeScript(executableCode);
     } catch (tsErr) {
         process.stdout.write(JSON.stringify({ fatalError: tsErr && tsErr.message ? tsErr.message : 'Lỗi biên dịch TypeScript.' }));
         process.exit(0);
@@ -364,7 +383,8 @@ PHP;
                 'D:\\laragon\\bin\\python\\python-3.13\\python.exe',
                 '/usr/bin/python3',
                 '/usr/local/bin/python3',
-            ], 'D:\\laragon\\bin\\python\\python*\\python.exe', 'python');
+                '/usr/bin/python',
+            ], 'D:\\laragon\\bin\\python\\python*\\python.exe', ['python3', 'python']);
 
             return $pythonBinary !== null ? [$pythonBinary, '-c', self::PYTHON_HARNESS] : null;
         }
@@ -506,8 +526,9 @@ PHP;
      * Tìm đường dẫn file thực thi khả dụng trên Windows (Laragon) hoặc Linux.
      *
      * @param  array<int, string>  $fixedCandidates
+     * @param  string|array<int, string>  $systemCommand
      */
-    protected function resolveBinary(string $envKey, array $fixedCandidates, string $globPattern, string $systemCommand): ?string
+    protected function resolveBinary(string $envKey, array $fixedCandidates, string $globPattern, string|array $systemCommand): ?string
     {
         $configured = env($envKey);
         if (is_string($configured) && $configured !== '' && is_file($configured)) {
@@ -516,25 +537,29 @@ PHP;
 
         $globMatches = glob($globPattern) ?: [];
         $candidates = array_merge($fixedCandidates, array_reverse($globMatches));
+        $primaryCmd = is_array($systemCommand) ? ($systemCommand[0] ?? '') : $systemCommand;
 
         foreach ($candidates as $path) {
             if (! is_string($path) || $path === '' || ! is_file($path)) {
                 continue;
             }
-            if ($systemCommand === 'php' && ! $this->isPhpCliBinary($path)) {
+            if ($primaryCmd === 'php' && ! $this->isPhpCliBinary($path)) {
                 continue;
             }
 
             return $path;
         }
 
-        $finder = DIRECTORY_SEPARATOR === '\\' ? 'where '.$systemCommand : 'which '.$systemCommand;
-        $output = @shell_exec($finder.' 2>&1');
-        if (is_string($output)) {
-            $firstLine = trim(strtok($output, "\r\n") ?: '');
-            if ($firstLine !== '' && is_file($firstLine)) {
-                if ($systemCommand !== 'php' || $this->isPhpCliBinary($firstLine)) {
-                    return $firstLine;
+        $commands = is_array($systemCommand) ? $systemCommand : [$systemCommand];
+        foreach ($commands as $cmd) {
+            $finder = DIRECTORY_SEPARATOR === '\\' ? 'where '.$cmd : 'which '.$cmd;
+            $output = @shell_exec($finder.' 2>&1');
+            if (is_string($output)) {
+                $firstLine = trim(strtok($output, "\r\n") ?: '');
+                if ($firstLine !== '' && is_file($firstLine)) {
+                    if ($cmd !== 'php' || $this->isPhpCliBinary($firstLine)) {
+                        return $firstLine;
+                    }
                 }
             }
         }

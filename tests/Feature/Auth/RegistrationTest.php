@@ -4,6 +4,8 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -99,5 +101,79 @@ class RegistrationTest extends TestCase
             'email' => 'Email không hợp lệ',
         ]);
         $this->assertGuest();
+    }
+
+    public function test_registration_form_includes_double_submit_guard(): void
+    {
+        $response = $this->get('/register');
+
+        $response->assertOk();
+        $response->assertSee('submitting = true', false);
+        $response->assertSee(':disabled="submitting"', false);
+    }
+
+    public function test_concurrent_duplicate_submit_does_not_throw_unique_constraint_500(): void
+    {
+        // Giả lập race-condition: giữa lúc validate() pass và User::create() chạy thì 1 request khác vừa chèn xong email này
+        $raceEmail = 'race-condition@example.com';
+        $insertedOnce = false;
+
+        User::creating(function (User $pendingUser) use ($raceEmail, &$insertedOnce): void {
+            if ($pendingUser->email === $raceEmail && ! $insertedOnce) {
+                $insertedOnce = true;
+                DB::table('users')->insert([
+                    'name' => 'First Request User',
+                    'email' => $raceEmail,
+                    'password' => bcrypt('password123'),
+                    'role' => 'student',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        });
+
+        $response = $this->post('/register', [
+            'name' => 'Second Request User',
+            'email' => $raceEmail,
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        // Phải trả về lỗi validation thân thiện thay vì 500 UniqueConstraintViolationException
+        $response->assertSessionHasErrors([
+            'email' => 'Email đã được sử dụng',
+        ]);
+        $this->assertGuest();
+
+        // Trường hợp cùng session vừa đăng ký thành công (double click) -> tự động đăng nhập và chuyển về dashboard
+        $sameSessionEmail = 'same-session-race@example.com';
+        $sameSessionInserted = false;
+
+        User::creating(function (User $pendingUser) use ($sameSessionEmail, &$sameSessionInserted): void {
+            if ($pendingUser->email === $sameSessionEmail && ! $sameSessionInserted) {
+                $sameSessionInserted = true;
+                $id = DB::table('users')->insertGetId([
+                    'name' => 'Same Session First',
+                    'email' => $sameSessionEmail,
+                    'password' => bcrypt('password123'),
+                    'role' => 'student',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                $liveSessionId = (string) request()->session()->getId();
+                Cache::put('register_dedup_'.sha1($liveSessionId.'|'.$sameSessionEmail), $id, 15);
+            }
+        });
+
+        $sameSessionRes = $this->post('/register', [
+            'name' => 'Same Session Second',
+            'email' => $sameSessionEmail,
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $sameSessionRes->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticated();
+        $this->assertEquals($sameSessionEmail, auth()->user()->email);
     }
 }

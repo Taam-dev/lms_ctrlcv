@@ -11,6 +11,7 @@ nixPkgs = [
   "php83Extensions.zip",
   "php83Extensions.opcache",
   "nodejs_22",
+  "python3",
   "nginx"
 ]
 

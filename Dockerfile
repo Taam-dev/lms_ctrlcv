@@ -18,10 +18,12 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 # môi trường chạy php fpm và nginx
 FROM php:8.3-fpm-alpine
 
-# cài nginx và thư viện hệ thống
+# cài nginx, runtime chấm code Challenge (Node.js, Python 3) và thư viện hệ thống
 RUN apk add --no-cache \
     ca-certificates \
     nginx \
+    nodejs \
+    python3 \
     libpng-dev \
     libjpeg-turbo-dev \
     freetype-dev \

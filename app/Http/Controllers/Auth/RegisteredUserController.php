@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -62,11 +64,51 @@ class RegisteredUserController extends Controller
             'password.confirmed' => 'Mật khẩu xác nhận không khớp.',
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+        $email = mb_strtolower(trim((string) $request->input('email')), 'UTF-8');
+        $sessionId = $request->hasSession() ? (string) $request->session()->getId() : '';
+        $dedupCacheKey = $sessionId !== '' ? 'register_dedup_'.sha1($sessionId.'|'.$email) : null;
+
+        $user = Cache::lock('register_lock_'.sha1($email), 10)->block(5, function () use ($request, $email, $dedupCacheKey): ?User {
+            if ($dedupCacheKey !== null && ($recentUserId = Cache::get($dedupCacheKey))) {
+                Auth::loginUsingId($recentUserId);
+
+                return null;
+            }
+
+            if (User::where('email', $email)->exists()) {
+                throw ValidationException::withMessages([
+                    'email' => 'Email đã được sử dụng',
+                ]);
+            }
+
+            try {
+                $createdUser = User::create([
+                    'name' => trim((string) $request->name),
+                    'email' => $email,
+                    'password' => Hash::make($request->password),
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                if ($dedupCacheKey !== null && ($recentUserId = Cache::get($dedupCacheKey))) {
+                    Auth::loginUsingId($recentUserId);
+
+                    return null;
+                }
+
+                throw ValidationException::withMessages([
+                    'email' => 'Email đã được sử dụng',
+                ]);
+            }
+
+            if ($dedupCacheKey !== null) {
+                Cache::put($dedupCacheKey, $createdUser->id, 15);
+            }
+
+            return $createdUser;
+        });
+
+        if ($user === null) {
+            return redirect(route('dashboard', absolute: false));
+        }
 
         event(new Registered($user));
 

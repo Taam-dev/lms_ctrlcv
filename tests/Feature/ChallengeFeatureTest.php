@@ -446,4 +446,40 @@ PHP;
             $candidates[0]
         );
     }
+
+    public function test_dockerfile_includes_nodejs_and_python3_for_challenge_judge(): void
+    {
+        $dockerfile = file_get_contents(base_path('Dockerfile'));
+
+        $this->assertIsString($dockerfile);
+        $this->assertStringContainsString('nodejs', $dockerfile);
+        $this->assertStringContainsString('python3', $dockerfile);
+    }
+
+    public function test_typescript_mini_max_sum_runs_and_passes_sample_cases(): void
+    {
+        $this->seed(ChallengeSeeder::class);
+
+        $student = User::factory()->create(['role' => 'student']);
+        $miniMax = Challenge::where('slug', 'mini-max-sum')->firstOrFail();
+
+        $tsCode = <<<'TS'
+function solve(input: string): string {
+    const arr: number[] = input.trim().split(/\s+/).map(Number);
+    arr.sort((a, b) => a - b);
+    const total = arr.reduce((acc, v) => acc + v, 0);
+    return `${total - arr[arr.length - 1]} ${total - arr[0]}`;
+}
+TS;
+
+        $this->actingAs($student)
+            ->postJson(route('challenges.run', $miniMax->slug), [
+                'code' => $tsCode,
+                'language' => 'typescript',
+            ])
+            ->assertOk()
+            ->assertJsonPath('is_passed', true)
+            ->assertJsonPath('passed_count', 2)
+            ->assertJsonPath('total_count', 2);
+    }
 }

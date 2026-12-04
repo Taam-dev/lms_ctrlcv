@@ -23,7 +23,11 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('register') }}" class="space-y-4">
+        <form method="POST"
+              action="{{ route('register') }}"
+              x-data="{ submitting: false }"
+              @submit="if (submitting) { $event.preventDefault(); return; } submitting = true;"
+              class="space-y-4">
             @csrf
 
             <!-- Họ và tên -->
@@ -199,9 +203,11 @@
             <div class="pt-2">
                 <button
                     type="submit"
-                    class="w-full py-2.5 px-4 bg-pink-600 hover:bg-pink-500 active:bg-pink-700 text-white font-semibold text-sm rounded-xl transition duration-150 cursor-pointer"
+                    :disabled="submitting"
+                    class="w-full py-2.5 px-4 bg-pink-600 hover:bg-pink-500 active:bg-pink-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl transition duration-150 cursor-pointer"
                 >
-                    Đăng ký
+                    <span x-show="!submitting">Đăng ký</span>
+                    <span x-show="submitting" style="display: none;">Đang đăng ký...</span>
                 </button>
             </div>
 
