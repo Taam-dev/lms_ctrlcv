@@ -249,6 +249,30 @@ class AiChatController extends Controller
                     }
                 }
 
+                // Chống model AI nhầm lẫn giữa Minigame (Gold Quest) và Random (Đua Vịt, Gắp Thú, Câu Cá)
+                $asksMinigame = $this->contextService->isMinigameInquiry($userMessage);
+                $asksRandom = $this->contextService->isRandomPickerInquiry($userMessage);
+                $contentAscii = Str::ascii(mb_strtolower($content, 'UTF-8'));
+
+                if ($asksMinigame && ! $asksRandom) {
+                    $mixedRandomIntoMinigame = preg_match('/\b(dua\s*vit|gap\s*thu|cau\s*ca|duck\s*race|claw)\b/i', $contentAscii)
+                        || preg_match('/(cac\s+minigame\s+hien\s+co|ten\s+minigame|danh\s+sach\s+minigame)/i', $contentAscii);
+
+                    if ($mixedRandomIntoMinigame || ! str_contains($contentAscii, 'gold quest')) {
+                        $fallback = $this->fallbackService->generateResponse($userMessage, $user, [], $catalogSummary, $userProgress);
+                        $content = $fallback['message'];
+                    }
+                } elseif ($asksRandom && ! $asksMinigame) {
+                    $mixedMinigameIntoRandom = preg_match('/\b(gold\s*quest|cuop\s*vang|mo\s*ruong|ma\s*pin|blooket)\b/i', $contentAscii)
+                        && ! str_contains($contentAscii, 'khong phai minigame')
+                        && ! str_contains($contentAscii, 'tach biet');
+
+                    if ($mixedMinigameIntoRandom) {
+                        $fallback = $this->fallbackService->generateResponse($userMessage, $user, [], $catalogSummary, $userProgress);
+                        $content = $fallback['message'];
+                    }
+                }
+
                 $enrollmentOffer = $this->buildSingleCourseEnrollmentOffer($userMessage, $relevantCourses, $content, $user);
 
                 // Bảo vệ chống AI tự bịa thông báo "đăng ký thành công" khi backend chưa thực sự ghi danh
@@ -849,9 +873,19 @@ class AiChatController extends Controller
             ];
         }
 
+        if ($this->contextService->isMinigameInquiry($query) && ! $this->contextService->isRandomPickerInquiry($query)) {
+            return [
+                'Luật chơi Gold Quest',
+                'Cách mở rương & cướp vàng',
+                'Thử thách Challenge',
+                'Xem các khóa học hot',
+            ];
+        }
+
         if ($this->contextService->isRandomPickerInquiry($query)) {
             return [
-                'Minigame Gold Quest',
+                'Đua Vịt hoạt động thế nào?',
+                'Gắp Thú là gì?',
                 'Kho tài liệu',
                 'Lập trình Web',
             ];

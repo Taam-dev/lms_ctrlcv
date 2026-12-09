@@ -72,6 +72,7 @@ class SmartFallbackService
             'admin_users' => $this->handleAdminUsers($query, $user),
             'admin_guide' => $this->handleAdminGuide($query, $user),
             'challenge' => $this->handleChallengeAndAvatarFrame($query, $user, $userProgress),
+            'minigame_vs_random' => $this->handleMinigameVsRandom($user),
             'minigame' => $this->handleMinigame($query, $user),
             'documents' => $this->handleDocuments($query, $user),
             'random_picker' => $this->handleRandomPicker($user),
@@ -162,18 +163,26 @@ class SmartFallbackService
             return 'teacher_guide';
         }
 
-        if ($this->contextService?->isMinigameInquiry($lower)
+        $isMinigame = ($this->contextService?->isMinigameInquiry($lower) ?? false)
             || preg_match('/(minigame|mini game|gold quest|blooket|cuop vang|mo ruong|ruong vang|swap|doi vang|ma pin|dau truong|phong choi|linh vat|blook)/i', $ascii)
             || str_contains($lower, 'minigame')
             || str_contains($lower, 'gold quest')
             || str_contains($lower, 'cướp vàng')
             || str_contains($lower, 'mở rương')
             || str_contains($lower, 'blooket')
-            || str_contains($lower, 'mã pin')) {
+            || str_contains($lower, 'mã pin');
+
+        $isRandom = $this->contextService?->isRandomPickerInquiry($lower) ?? false;
+
+        if ($isMinigame && $isRandom) {
+            return 'minigame_vs_random';
+        }
+
+        if ($isMinigame) {
             return 'minigame';
         }
 
-        if ($this->contextService?->isRandomPickerInquiry($lower)) {
+        if ($isRandom) {
             return 'random_picker';
         }
 
@@ -410,25 +419,27 @@ class SmartFallbackService
         $minigameSummary = $this->contextService?->getMinigameSummary() ?? ['total_quizzes' => 0, 'quizzes_list' => []];
         $totalQuizzes = $minigameSummary['total_quizzes'] ?? 0;
 
-        $msg = "🎮 **Minigame Gold Quest (Đại Chiến Cướp Vàng)** là chế độ thi đấu trắc nghiệm tương tác thời gian thực cực kỳ hấp dẫn trên nền tảng **Ctrl C+V LMS**!\n\n";
+        $msg = "🎮 Trên **Ctrl C+V LMS**, mục **Minigame** hiện chỉ có duy nhất 1 chế độ là **Minigame Gold Quest (Đại Chiến Mở Rương Cướp Vàng)** — đấu trường thi đấu trắc nghiệm tương tác thời gian thực theo phòng!\n\n";
         $msg .= "👉 **Truy cập ngay:** [Đấu Trường Minigame]({$minigameUrl})\n\n";
         $msg .= "🏆 **Cách tham gia & Luật chơi:**\n";
         $msg .= "1. **Vào phòng:** Nhập **Mã PIN 6 số** do Giảng viên cung cấp và đặt **Tên hiển thị (Nickname)** để tham gia ngay.\n";
         $msg .= "2. **Trả lời trắc nghiệm:** Làm bài theo tốc độ cá nhân độc lập. Trả lời **ĐÚNG** bạn sẽ được mở 1 trong **3 chiếc rương may mắn**; trả lời **SAI** bị dừng 2 giây xem đáp án đúng rồi tiếp tục.\n";
-        $msg .= "3. **Mở Rương Bí Ẩn:**\n";
-        $msg .= "   - 💰 **Cộng vàng:** +20, +50, +100 hoặc rương khủng +250 vàng.\n";
+        $msg .= "3. **Mở Rương Bí Ẩn (xếp hạng ngay trong phòng đấu):**\n";
+        $msg .= "   - 💰 **Cộng vàng:** +20, +50, +100 hoặc +250 vàng (vàng dùng để xếp hạng trong ván đấu, không phải tiền ví).\n";
         $msg .= "   - 📈 **Nhân hệ số:** Nhân thêm +10% hoặc +25% tổng số vàng.\n";
-        $msg .= "   - ⚔️ **Cướp vàng (Steal):** Chọn 1 đối thủ bất kỳ trong phòng để **cướp 10% - 30% vàng** của họ! (Người bị cướp sẽ có rung lắc màn hình và thông báo cảnh báo tức thì).\n";
+        $msg .= "   - ⚔️ **Cướp vàng (Steal):** Chọn 1 đối thủ bất kỳ trong phòng để **cướp 10% - 30% vàng** của họ!\n";
         $msg .= "   - 🔄 **Tráo đổi (Swap):** Đổi toàn bộ số vàng và thứ hạng hiện tại của bạn với 1 người chơi khác!\n";
-        $msg .= "4. **Vinh danh:** Khi hết giờ, hệ thống khóa tương tác và vinh danh Top 1, Top 2, Top 3 trên Bục vinh quang (Podium) với pháo hoa rực rỡ.\n\n";
+        $msg .= "4. **Vinh danh:** Khi hết giờ, hệ thống khóa tương tác và vinh danh Top 1, Top 2, Top 3 trên Bục vinh quang (Podium).\n\n";
 
         if ($user && $user->canManageMinigames()) {
             $msg .= "👨‍🏫 **Dành riêng cho Giảng viên / Admin:** Bạn có thể vào tab **\"Quản Lý Phòng Chơi\"** để tìm kiếm bộ câu hỏi hoặc tạo đề mới (thủ công, AI tự động, hoặc dán JSON Blooket), bấm **\"Mở Phòng Ngay\"**, lấy mã PIN và chiếu cho cả lớp tranh tài!\n\n";
         }
 
         if ($totalQuizzes > 0) {
-            $msg .= "Hiện hệ thống đang có **{$totalQuizzes} bộ đề Minigame** công khai sẵn sàng để bạn trải nghiệm ngay!";
+            $msg .= "Hiện hệ thống đang có **{$totalQuizzes} bộ đề câu hỏi Gold Quest** công khai sẵn sàng để tổ chức phòng đấu.\n\n";
         }
+
+        $msg .= '*(Lưu ý: Các chế độ quay tên **Đua Vịt, Gắp Thú, Câu Cá** thuộc mục **Random Gọi Tên May Mắn**, không phải Minigame).*';
 
         return [
             'message' => $msg,
@@ -438,6 +449,36 @@ class SmartFallbackService
                 'Cách mở rương & cướp vàng',
                 'Thử thách Challenge',
                 'Xem các khóa học hot',
+            ],
+        ];
+    }
+
+    /**
+     * Phân biệt rõ ràng 2 tính năng độc lập: Minigame Gold Quest vs Random Gọi Tên May Mắn.
+     *
+     * @return array{message: string, intent: string, suggested_chips: array<int, string>}
+     */
+    protected function handleMinigameVsRandom(?User $user): array
+    {
+        $minigameUrl = route('minigame.index');
+        $randomUrl = route('random.index');
+
+        $msg = "Trên **Ctrl C+V LMS**, **Minigame** và **Random** là **2 tính năng hoàn toàn khác nhau**:\n\n";
+        $msg .= "1. **[Minigame Gold Quest]({$minigameUrl}) (Đấu trường trắc nghiệm Cướp Vàng):**\n";
+        $msg .= "   - Dùng để **thi đấu trả lời câu hỏi trắc nghiệm** theo phòng qua **Mã PIN 6 số**.\n";
+        $msg .= "   - Trả lời đúng được mở 1 trong 3 rương (+vàng, nhân %, cướp vàng, swap) để tranh Top 1–2–3 trên Podium.\n\n";
+        $msg .= "2. **[Random Gọi Tên May Mắn]({$randomUrl}) (Công cụ chọn/gọi tên học viên ngẫu nhiên):**\n";
+        $msg .= "   - Dùng cho giảng viên/lớp học **chọn ngẫu nhiên 1 học viên** từ danh sách (có Thẻ điểm danh, Xáo trộn, tải danh sách lớp).\n";
+        $msg .= '   - Gồm 3 hình thức trực quan: **Đua Vịt**, **Gắp Thú**, và **Câu Cá Đại Dương** — hoàn toàn **không phải Minigame Gold Quest**, không có mã PIN hay câu hỏi trắc nghiệm.';
+
+        return [
+            'message' => $msg,
+            'intent' => 'minigame_vs_random',
+            'suggested_chips' => [
+                'Luật chơi Gold Quest',
+                'Đua Vịt hoạt động thế nào?',
+                'Kho tài liệu',
+                'Lập trình Web',
             ],
         ];
     }
@@ -523,9 +564,9 @@ class SmartFallbackService
     {
         $randomUrl = route('random.index');
 
-        $msg = "**Random Gọi Tên May Mắn** là công cụ tương tác dành cho lớp học và sự kiện trên **Ctrl C+V LMS**.\n\n";
+        $msg = "**Random Gọi Tên May Mắn** là công cụ chọn tên học viên ngẫu nhiên dành cho lớp học và sự kiện trên **Ctrl C+V LMS** (tách biệt hoàn toàn với đấu trường trắc nghiệm **Minigame Gold Quest**).\n\n";
         $msg .= "**Truy cập ngay:** [Mở Random Gọi Tên May Mắn]({$randomUrl})\n\n";
-        $msg .= "**3 chế độ trò chơi trực quan:**\n";
+        $msg .= "**3 chế độ chọn ngẫu nhiên trực quan:**\n";
         $msg .= "1. **Đua Vịt:** Đường đua Canvas 60FPS mượt mà, đếm ngược xuất phát, bảng xếp hạng Live, bật/tắt âm thanh, chế độ toàn màn hình và chọn giữ lại hoặc loại bỏ người vừa thắng.\n";
         $msg .= "2. **Gắp Thú:** Hiển thị danh sách học viên -> biến thành 3 nhân vật thú ngẫu nhiên kèm số thứ tự -> ẩn tên và xáo trộn lộn xộn trong lồng kính -> điều khiển cần gắp để gắp ngẫu nhiên 1 người may mắn.\n";
         $msg .= "3. **Câu Cá Đại Dương:** Chọn ngẫu nhiên người may mắn theo chủ đề câu cá sinh động.\n\n";
@@ -541,7 +582,8 @@ class SmartFallbackService
             'message' => $msg,
             'intent' => 'random_picker',
             'suggested_chips' => [
-                'Minigame Gold Quest',
+                'Đua Vịt hoạt động thế nào?',
+                'Gắp Thú là gì?',
                 'Kho tài liệu',
                 'Lập trình Web',
             ],

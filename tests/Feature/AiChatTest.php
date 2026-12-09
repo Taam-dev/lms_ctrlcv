@@ -1785,4 +1785,89 @@ class AiChatTest extends TestCase
         $this->assertEquals('provider_1', $res->json('source'));
         $this->assertStringContainsString('trả lời bình thường', $res->json('message'));
     }
+
+    public function test_minigame_and_random_are_strictly_separated_even_when_llm_mixes_them(): void
+    {
+        $contextService = app(LmsContextService::class);
+        $prompt = $contextService->buildSystemPrompt(null, [], [], []);
+        $this->assertStringContainsString('CHỈ CÓ DUY NHẤT 1 Minigame là Gold Quest', $prompt);
+        $this->assertStringContainsString('TUYỆT ĐỐI KHÔNG** gộp hay liệt kê **Đua Vịt, Gắp Thú, Câu Cá', $prompt);
+
+        config([
+            'ai_chat.providers' => [
+                [
+                    'id' => 'provider_1',
+                    'name' => 'Mock AI',
+                    'base_url' => 'https://api.openai.com/v1',
+                    'api_key' => 'mock-key',
+                    'model' => 'gpt-4o-mini',
+                ],
+            ],
+        ]);
+
+        Http::fake([
+            'https://api.openai.com/v1/models' => Http::response([
+                'data' => [['id' => 'gpt-4o-mini', 'created' => 1705000000]],
+            ], 200),
+            'https://api.openai.com/v1/chat/completions' => Http::sequence()
+                // Lượt 1: Hỏi minigame nhưng LLM bịa bảng gộp Đua Vịt / Gắp Thú vào Minigame
+                ->push([
+                    'id' => 'chatcmpl-mix-1',
+                    'model' => 'gpt-4o-mini',
+                    'choices' => [[
+                        'index' => 0,
+                        'finish_reason' => 'stop',
+                        'message' => [
+                            'role' => 'assistant',
+                            'content' => "🎮 **Các Minigame hiện có**\n| Tên Minigame | Mô tả |\n| Đua Vịt | Trò chơi đua vịt |\n| Gắp Thú | Trò chơi gắp thú |",
+                        ],
+                    ]],
+                ], 200)
+                // Lượt 2: Hỏi random nhưng LLM nhầm sang Gold Quest / cướp vàng / mã PIN
+                ->push([
+                    'id' => 'chatcmpl-mix-2',
+                    'model' => 'gpt-4o-mini',
+                    'choices' => [[
+                        'index' => 0,
+                        'finish_reason' => 'stop',
+                        'message' => [
+                            'role' => 'assistant',
+                            'content' => 'Random là Minigame Gold Quest nhập mã PIN để mở rương cướp vàng.',
+                        ],
+                    ]],
+                ], 200),
+        ]);
+
+        // 1. Hỏi "minigame là j" -> tự động sửa về Gold Quest chuẩn, không còn bảng bịa
+        $minigameRes = $this->postJson(route('ai.chat'), [
+            'message' => 'minigame là j',
+        ]);
+        $minigameRes->assertOk();
+        $minigameMsg = $minigameRes->json('message');
+        $this->assertStringContainsString('Gold Quest', $minigameMsg);
+        $this->assertStringContainsString('duy nhất 1 chế độ', $minigameMsg);
+        $this->assertStringNotContainsString('Tên Minigame', $minigameMsg);
+
+        // 2. Hỏi "random là gì" -> tự động sửa về Random Gọi Tên (Đua Vịt, Gắp Thú, Câu Cá)
+        $randomRes = $this->postJson(route('ai.chat'), [
+            'message' => 'random là gì',
+        ]);
+        $randomRes->assertOk();
+        $randomMsg = $randomRes->json('message');
+        $this->assertStringContainsString('Random Gọi Tên May Mắn', $randomMsg);
+        $this->assertStringContainsString('Đua Vịt', $randomMsg);
+        $this->assertStringContainsString('Gắp Thú', $randomMsg);
+        $this->assertStringNotContainsString('cướp vàng', $randomMsg);
+
+        // 3. Hỏi so sánh cả 2 (khi offline fallback)
+        config(['ai_chat.providers' => []]);
+        $compareRes = $this->postJson(route('ai.chat'), [
+            'message' => 'Minigame và Random khác nhau như thế nào?',
+        ]);
+        $compareRes->assertOk();
+        $compareMsg = $compareRes->json('message');
+        $this->assertStringContainsString('2 tính năng hoàn toàn khác nhau', $compareMsg);
+        $this->assertStringContainsString('Minigame Gold Quest', $compareMsg);
+        $this->assertStringContainsString('Random Gọi Tên May Mắn', $compareMsg);
+    }
 }
