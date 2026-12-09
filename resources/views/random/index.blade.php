@@ -59,7 +59,6 @@
     <div class="random-page py-6 sm:py-8 px-3 sm:px-6 lg:px-8 selection:bg-pink-500 selection:text-white"
          x-data="randomPickerApp(@js([
             'sampleStudents' => $sampleStudents,
-            'teacherCourses' => $teacherCourses,
             'clawImages' => [
                 asset('images/claw/plush-1.jpg'),
                 asset('images/claw/plush-2.jpg'),
@@ -636,30 +635,6 @@
                                   x-text="'Tham gia: ' + activeStudents.length + '/' + totalStudentsCount">
                             </span>
                         </div>
-
-                        <!-- Database Course Selector (If teacher has courses) -->
-                        <template x-if="teacherCourses && teacherCourses.length > 0">
-                            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <label class="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider">
-                                        🏫 Tải từ lớp học của bạn:
-                                    </label>
-                                    <span class="text-[10px] text-neutral-400 font-semibold"
-                                          x-text="filteredTeacherCourses().length + ' / ' + teacherCourses.length"></span>
-                                </div>
-                                <input type="text"
-                                       x-model="courseSearchQuery"
-                                       placeholder="Tìm tên khóa học..."
-                                       class="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-white/15 text-xs text-white placeholder-neutral-500 focus:border-pink-500 focus:outline-none">
-                                <select @change="loadFromCourse($event.target.value)"
-                                        class="w-full px-3 py-1.5 rounded-xl bg-neutral-900 border border-white/15 text-xs font-semibold text-white focus:border-pink-500 cursor-pointer">
-                                    <option value="">-- Chọn khóa học để lấy danh sách --</option>
-                                    <template x-for="course in filteredTeacherCourses()" :key="course.id">
-                                        <option :value="course.id" x-text="course.title + ' (' + course.students.length + ' bạn)'"></option>
-                                    </template>
-                                </select>
-                            </div>
-                        </template>
 
                         <!-- Textarea Input (One name per line) -->
                         <div class="space-y-1.5">
@@ -4224,8 +4199,6 @@
         function randomPickerApp(config) {
             return {
                 sampleStudents: config.sampleStudents || [],
-                teacherCourses: config.teacherCourses || [],
-                courseSearchQuery: '',
                 clawImages: config.clawImages || [
                     '/images/claw/plush-1.jpg',
                     '/images/claw/plush-2.jpg',
@@ -4410,24 +4383,6 @@
                     if (Array.isArray(source)) {
                         this.rawStudentsText = source.join('\n');
                         this.parseStudentsList();
-                    }
-                },
-
-                filteredTeacherCourses() {
-                    const q = (this.courseSearchQuery || '').trim().toLowerCase();
-                    if (!q) {
-                        return this.teacherCourses.slice(0, 50);
-                    }
-                    return this.teacherCourses
-                        .filter(c => (c.title || '').toLowerCase().includes(q))
-                        .slice(0, 50);
-                },
-
-                loadFromCourse(courseId) {
-                    if (!courseId) return;
-                    const course = this.teacherCourses.find(c => String(c.id) === String(courseId));
-                    if (course && course.students) {
-                        this.loadStudentsFromSource(course.students);
                     }
                 },
 

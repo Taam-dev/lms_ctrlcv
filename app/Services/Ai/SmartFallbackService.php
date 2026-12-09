@@ -570,13 +570,7 @@ class SmartFallbackService
         $msg .= "1. **Đua Vịt:** Đường đua Canvas 60FPS mượt mà, đếm ngược xuất phát, bảng xếp hạng Live, bật/tắt âm thanh, chế độ toàn màn hình và chọn giữ lại hoặc loại bỏ người vừa thắng.\n";
         $msg .= "2. **Gắp Thú:** Hiển thị danh sách học viên -> biến thành 3 nhân vật thú ngẫu nhiên kèm số thứ tự -> ẩn tên và xáo trộn lộn xộn trong lồng kính -> điều khiển cần gắp để gắp ngẫu nhiên 1 người may mắn.\n";
         $msg .= "3. **Câu Cá Đại Dương:** Chọn ngẫu nhiên người may mắn theo chủ đề câu cá sinh động.\n\n";
-        $msg .= '**Tiện ích quản lý danh sách:** Nhập danh sách tên tùy ý, dùng **Thẻ điểm danh** để tắt/bật học viên vắng mặt, nhấn **Xáo trộn**';
-
-        if ($user && ($user->isAdmin() || $user->isTeacher() || $user->isInstructor())) {
-            $msg .= ', hoặc tìm kiếm & tải trực tiếp danh sách học viên từ khóa học bạn đang quản lý/giảng dạy.';
-        } else {
-            $msg .= '.';
-        }
+        $msg .= '**Tiện ích quản lý danh sách:** Nhập danh sách tên tùy ý (hoặc tải nhanh dữ liệu mẫu), dùng **Thẻ điểm danh** để tắt/bật học viên vắng mặt và nhấn **Xáo trộn**.';
 
         return [
             'message' => $msg,

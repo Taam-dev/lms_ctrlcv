@@ -50,13 +50,13 @@ class RandomPickerTest extends TestCase
         $response->assertSee('Random');
     }
 
-    public function test_teacher_can_see_enrolled_courses_in_random_picker(): void
+    public function test_teacher_random_picker_does_not_show_course_roster_selector(): void
     {
         $teacher = User::factory()->create(['role' => 'teacher']);
         $student = User::factory()->create(['role' => 'student', 'name' => 'Học Sinh Đỗ Thủ Khoa']);
         $course = Course::create([
             'teacher_id' => $teacher->id,
-            'title' => 'Khóa Học Đồ Án 1 Random',
+            'title' => 'Khóa Học Đồ Án 2 Random',
             'description' => 'Mô tả khóa học',
             'price' => 0,
             'status' => 'approved',
@@ -70,8 +70,9 @@ class RandomPickerTest extends TestCase
         $response = $this->actingAs($teacher)->get(route('random.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Khóa Học Đồ Án 1 Random');
-        $response->assertSee('Học Sinh Đỗ Thủ Khoa');
-        $response->assertSee('courseSearchQuery');
+        $response->assertDontSee('Tải từ lớp học của bạn');
+        $response->assertDontSee('courseSearchQuery');
+        $response->assertDontSee('Khóa Học Đồ Án 2 Random');
+        $response->assertDontSee('Học Sinh Đỗ Thủ Khoa');
     }
 }
