@@ -99,21 +99,25 @@ class LmsContextService
      */
     public function extractCourseSearchTerm(string $query): string
     {
-        $clean = trim((string) preg_replace('/[\?\!\.\,]+/u', ' ', $query));
+        // Chỉ bỏ dấu câu kết câu hoặc dấu chấm ở cuối từ, giữ nguyên dấu chấm trong tên kênh/công nghệ (vd: freeCodeCamp.org, Node.js)
+        $clean = trim((string) preg_replace('/([?!,]+|\.(?=\s|$))/u', ' ', $query));
+        $clean = trim((string) preg_replace('/\s+/u', ' ', $clean));
         $prev = null;
 
-        $prefixPattern = '/^(xin\s+hỏi|cho\s+(tôi|mình|em)\s+(hỏi|biết|xem)?|tôi\s+(muốn|cần)|mình\s+(muốn|cần)|hiện\s+tại|trên\s+(hệ\s+thống|trang\s+web|web)|tổng\s+cộng|có\s+bao\s+nhiêu|bao\s+nhiêu|có\s+mấy|có\s+những|có\s+các|liệt\s+kê|tìm\s+kiếm|tìm\s+giúp|tìm|gợi\s+ý|tư\s+vấn|xem|danh\s+sách|tất\s+cả|toàn\s+bộ|các|những|khóa\s+học|môn\s+học|khóa|chủ\s+yếu|liên\s+quan\s+đến|liên\s+quan\s+tới|liên\s+quan|chuyên\s+về|chủ\s+đề|lĩnh\s+vực|nội\s+dung|về|của\s+giảng\s+viên|giảng\s+viên|teacher|instructor|thầy|của)\s+/iu';
-        $suffixPattern = '/\s+(trên\s+(hệ\s+thống|trang\s+web|web)|hiện\s+có|hiện\s+tại|miễn\s+phí|có\s+phí|trả\s+phí|free|không|ko|vậy|nhé|nha|đi|ạ|nào|giúp\s+(tôi|mình))$/iu';
+        $sortPhrases = 'có\s+nhiều\s+(?:lượt\s+)?đánh\s+giá\s+nhất|nhiều\s+(?:lượt\s+)?đánh\s+giá\s+nhất|được\s+đánh\s+giá\s+(?:cao|tốt)\s+nhất|đánh\s+giá\s+(?:cao|tốt)\s+nhất|đông\s+review\s+nhất|nhiều\s+review\s+nhất|đông\s+học\s+viên\s+nhất|nhiều\s+học\s+viên\s+nhất|nhiều\s+người\s+học\s+nhất|nhiều\s+bài\s+(?:học|giảng)\s+nhất|mới\s+nhất|rẻ\s+nhất|đắt\s+nhất|tốt\s+nhất|cao\s+nhất|top\s+\d+';
+        $prefixPattern = '/^(xin\s+hỏi|cho\s+(?:tôi|mình|em)(?:\s+(?:hỏi|biết|xem|xin))?|đưa(?:\s+cho)?(?:\s+(?:tôi|mình|em))?|lấy(?:\s+cho)?(?:\s+(?:tôi|mình|em))?|tôi\s+(?:muốn|cần)|mình\s+(?:muốn|cần)|hiện\s+tại|trên\s+(?:hệ\s+thống|trang\s+web|web)|tổng\s+cộng|có\s+bao\s+nhiêu|bao\s+nhiêu|có\s+mấy|có\s+những|có\s+các|liệt\s+kê|tìm\s+kiếm|tìm\s+giúp|tìm|gợi\s+ý|tư\s+vấn|xem|danh\s+sách|tất\s+cả|toàn\s+bộ|các|những|\d+\s+(?:khóa\s+học|môn\s+học|khóa|course)|khóa\s+học|môn\s+học|khóa|chủ\s+yếu|liên\s+quan\s+đến|liên\s+quan\s+tới|liên\s+quan|chuyên\s+về|chủ\s+đề|lĩnh\s+vực|nội\s+dung|về|của\s+giảng\s+viên|giảng\s+viên|teacher|instructor|thầy|của|'.$sortPhrases.')\s+/iu';
+        $suffixPattern = '/\s+(trên\s+(?:hệ\s+thống|trang\s+web|web)|hiện\s+có|hiện\s+tại|miễn\s+phí|có\s+phí|trả\s+phí|không|ko|vậy|nhé|nha|đi|ạ|nào|giúp\s+(?:tôi|mình)|'.$sortPhrases.')$/iu';
 
-        for ($i = 0; $i < 8 && $clean !== $prev; $i++) {
+        for ($i = 0; $i < 10 && $clean !== $prev; $i++) {
             $prev = $clean;
             $clean = trim((string) preg_replace($prefixPattern, '', $clean));
             $clean = trim((string) preg_replace($suffixPattern, '', $clean));
         }
 
-        // Nếu sau khi bóc tách vẫn chỉ còn các từ nối chung thì trả về rỗng
+        // Nếu sau khi bóc tách chỉ còn cụm sắp xếp / từ nối chung thì trả về rỗng
+        $clean = trim((string) preg_replace('/^(?:'.$sortPhrases.')$/iu', '', $clean));
         $ascii = Str::ascii(mb_strtolower($clean, 'UTF-8'));
-        if ($ascii === '' || preg_match('/^(khong|ko|nao|gi|ve|cua|khoa\s*hoc|khoa|mien\s*phi|co\s*phi)$/i', $ascii)) {
+        if ($ascii === '' || preg_match('/^(co|khong|ko|nao|gi|ve|cua|khoa\s*hoc|khoa|mon\s*hoc|mien\s*phi|co\s*phi|tra\s*phi|nhieu|it|re|dat|moi|tot|cao|nhat|top)$/i', $ascii)) {
             return '';
         }
 
@@ -752,7 +756,8 @@ class LmsContextService
         ];
 
         $isLookingForFree = str_contains($queryLower, 'miễn phí')
-            || str_contains($queryLower, 'free')
+            || str_contains($queryAscii, 'mien phi')
+            || (bool) preg_match('/(?<![a-z0-9])free(?![a-z0-9])/i', $queryAscii)
             || str_contains($queryLower, '0 đ')
             || str_contains($queryLower, 'không tốn tiền');
 
@@ -827,9 +832,10 @@ class LmsContextService
                 $score += 25;
             }
 
-            // Khớp tên giảng viên đầy đủ trong câu hỏi (vd: "khóa học của giảng viên tutorialsEU")
-            $matchedFullTeacher = strlen($teacherAscii) >= 3
-                && (bool) preg_match('/(?<![a-z0-9])'.preg_quote($teacherAscii, '/').'(?![a-z0-9])/i', $queryAscii);
+            // Khớp tên giảng viên đầy đủ trong câu hỏi (vd: "khóa học của giảng viên tutorialsEU" hoặc "của freeCodeCamp.org")
+            $teacherBaseAscii = preg_replace('/\.(org|com|vn|edu|net|io)$/i', '', $teacherAscii) ?: $teacherAscii;
+            $matchedFullTeacher = (strlen($teacherAscii) >= 3 && (bool) preg_match('/(?<![a-z0-9])'.preg_quote($teacherAscii, '/').'(?![a-z0-9])/i', $queryAscii))
+                || (strlen($teacherBaseAscii) >= 4 && (bool) preg_match('/(?<![a-z0-9])'.preg_quote($teacherBaseAscii, '/').'(?![a-z0-9])/i', $queryAscii));
             if ($matchedFullTeacher) {
                 $score += 80;
             }
@@ -928,6 +934,7 @@ class LmsContextService
                 'average_rating' => $avgRating,
                 'key_lessons' => $lessonTitles,
                 'match_score' => $score,
+                'matched_teacher' => $matchedFullTeacher,
                 'is_exact_match' => $isExactMatch,
                 'is_enrolled' => isset($enrolledCourseIds[$course->id]),
                 'first_lesson_url' => $firstLesson
@@ -939,35 +946,56 @@ class LmsContextService
 
         // Xử lý sắp xếp phân tích chính xác theo tiêu chí yêu cầu
         if ($sortCriteria !== null) {
+            $itemsToSort = $items;
+            $teacherMatchedItems = array_values(array_filter($items, fn (array $item): bool => (bool) ($item['matched_teacher'] ?? false)));
+
+            if (! empty($teacherMatchedItems)) {
+                // Nếu câu hỏi chỉ định giảng viên (vd: "5 khóa học nhiều đánh giá nhất của freeCodeCamp.org") -> lọc đúng giảng viên đó trước khi sắp xếp
+                $itemsToSort = $teacherMatchedItems;
+                if ($isLookingForFree) {
+                    $itemsToSort = array_values(array_filter($itemsToSort, fn (array $item): bool => (bool) $item['is_free']));
+                } elseif ($isLookingForPaid) {
+                    $itemsToSort = array_values(array_filter($itemsToSort, fn (array $item): bool => ! $item['is_free']));
+                }
+            } elseif ($searchTermAscii !== '' || ! empty($specificKeywords) || $isLookingForFree || $isLookingForPaid) {
+                if ($isLookingForFree && $searchTermAscii === '') {
+                    $itemsToSort = array_values(array_filter($items, fn (array $item): bool => (bool) $item['is_free']));
+                } elseif ($isLookingForPaid && $searchTermAscii === '') {
+                    $itemsToSort = array_values(array_filter($items, fn (array $item): bool => ! $item['is_free']));
+                } else {
+                    $itemsToSort = array_values(array_filter($items, fn (array $item): bool => $item['match_score'] >= 15));
+                }
+            }
+
             match ($sortCriteria) {
-                'most_reviews' => usort($items, fn ($a, $b) => $b['reviews_count'] <=> $a['reviews_count']
+                'most_reviews' => usort($itemsToSort, fn ($a, $b) => $b['reviews_count'] <=> $a['reviews_count']
                     ?: $b['average_rating'] <=> $a['average_rating']
                     ?: $b['enrollments_count'] <=> $a['enrollments_count']),
 
-                'highest_rating' => usort($items, fn ($a, $b) => $b['average_rating'] <=> $a['average_rating']
+                'highest_rating' => usort($itemsToSort, fn ($a, $b) => $b['average_rating'] <=> $a['average_rating']
                     ?: $b['reviews_count'] <=> $a['reviews_count']
                     ?: $b['enrollments_count'] <=> $a['enrollments_count']),
 
-                'most_enrolled' => usort($items, fn ($a, $b) => $b['enrollments_count'] <=> $a['enrollments_count']
+                'most_enrolled' => usort($itemsToSort, fn ($a, $b) => $b['enrollments_count'] <=> $a['enrollments_count']
                     ?: $b['average_rating'] <=> $a['average_rating']
                     ?: $b['reviews_count'] <=> $a['reviews_count']),
 
-                'most_lessons' => usort($items, fn ($a, $b) => $b['lessons_count'] <=> $a['lessons_count']
+                'most_lessons' => usort($itemsToSort, fn ($a, $b) => $b['lessons_count'] <=> $a['lessons_count']
                     ?: $b['reviews_count'] <=> $a['reviews_count']),
 
-                'newest' => usort($items, fn ($a, $b) => $b['id'] <=> $a['id']),
+                'newest' => usort($itemsToSort, fn ($a, $b) => $b['id'] <=> $a['id']),
 
-                'cheapest' => usort($items, fn ($a, $b) => $a['price'] <=> $b['price']
+                'cheapest' => usort($itemsToSort, fn ($a, $b) => $a['price'] <=> $b['price']
                     ?: $b['average_rating'] <=> $a['average_rating']),
 
-                'most_expensive' => usort($items, fn ($a, $b) => $b['price'] <=> $a['price']),
+                'most_expensive' => usort($itemsToSort, fn ($a, $b) => $b['price'] <=> $a['price']),
             };
 
             return [
                 'search_term' => $searchTerm,
-                'total_matched' => count($items),
+                'total_matched' => count($itemsToSort),
                 'search_url' => $searchUrl,
-                'courses' => array_slice($items, 0, $limit),
+                'courses' => array_slice($itemsToSort, 0, $limit),
             ];
         }
 

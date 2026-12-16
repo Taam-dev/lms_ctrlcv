@@ -2057,4 +2057,74 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString('không thuộc phạm vi', $studentRes->json('message'));
         $this->assertStringNotContainsString($adminUsersUrl, $studentRes->json('message'));
     }
+
+    public function test_sorted_courses_by_teacher_name_containing_free_does_not_trigger_free_courses_intent(): void
+    {
+        $fccTeacher = User::factory()->create(['role' => 'teacher', 'name' => 'freeCodeCamp.org']);
+        $otherTeacher = User::factory()->create(['role' => 'teacher', 'name' => 'tam3']);
+
+        // Khóa học của giảng viên khác nhưng có RẤT NHIỀU đánh giá & mới tạo nhất
+        $otherCourse = Course::create([
+            'teacher_id' => $otherTeacher->id,
+            'title' => 'test1',
+            'slug' => 'test1-other',
+            'description' => 'Khóa học không phải của freeCodeCamp',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+        for ($i = 0; $i < 12; $i++) {
+            $reviewer = User::factory()->create(['role' => 'student']);
+            CourseReview::create([
+                'course_id' => $otherCourse->id,
+                'user_id' => $reviewer->id,
+                'rating' => 5,
+                'comment' => 'Other '.$i,
+            ]);
+        }
+
+        // Tạo 6 khóa học cho freeCodeCamp.org với số lượt đánh giá từ 1..6
+        $fccCourses = [];
+        for ($n = 1; $n <= 6; $n++) {
+            $c = Course::create([
+                'teacher_id' => $fccTeacher->id,
+                'title' => "freeCodeCamp Course {$n}",
+                'slug' => "fcc-course-{$n}",
+                'description' => 'Khóa học lập trình miễn phí',
+                'price' => 0,
+                'status' => 'approved',
+            ]);
+            for ($r = 0; $r < $n; $r++) {
+                $reviewer = User::factory()->create(['role' => 'student']);
+                CourseReview::create([
+                    'course_id' => $c->id,
+                    'user_id' => $reviewer->id,
+                    'rating' => 5,
+                    'comment' => "Review {$n}-{$r}",
+                ]);
+            }
+            $fccCourses[$n] = $c;
+        }
+
+        $res = $this->actingAs($this->student)->postJson(route('ai.chat'), [
+            'message' => 'cho tôi 5 khóa học nhiều đánh giá nhất của freeCodeCamp.org',
+        ]);
+
+        $res->assertOk();
+        $this->assertEquals('search', $res->json('intent'));
+        $msg = $res->json('message');
+        $relevant = $res->json('relevant_courses') ?? [];
+
+        $this->assertCount(5, $relevant);
+        $this->assertEquals($fccCourses[6]->id, $relevant[0]['id']);
+        $this->assertEquals($fccCourses[2]->id, $relevant[4]['id']);
+        foreach ($relevant as $item) {
+            $this->assertEquals('freeCodeCamp.org', $item['teacher']);
+        }
+
+        $this->assertStringNotContainsString('Khóa học miễn phí (hiện có', $msg);
+        $this->assertStringNotContainsString('test1', $msg);
+        $this->assertStringContainsString('freeCodeCamp Course 6', $msg);
+        $this->assertStringContainsString('freeCodeCamp Course 2', $msg);
+        $this->assertStringContainsString('1 khóa học khác', $msg);
+    }
 }

@@ -223,9 +223,14 @@ class SmartFallbackService
             return 'all_courses';
         }
 
-        if (str_contains($lower, 'miễn phí')
-            || str_contains($lower, 'mien phi')
-            || str_contains($lower, 'free')) {
+        $hasSortOrSearchFilter = $this->contextService?->detectSortingCriteria($lower) !== null
+            || ($this->contextService?->extractCourseSearchTerm($lower) ?? '') !== '';
+
+        if (! $hasSortOrSearchFilter && (
+            str_contains($lower, 'miễn phí')
+            || str_contains($ascii, 'mien phi')
+            || (bool) preg_match('/(?<![a-z0-9])free(?![a-z0-9])/i', $ascii)
+        )) {
             return 'free_courses';
         }
 
@@ -1422,23 +1427,22 @@ class SmartFallbackService
 
         $count = count($relevantCourses);
         $sortCriteria = $this->contextService?->detectSortingCriteria($query);
-        $searchMeta = ($sortCriteria === null)
-            ? $this->contextService?->searchCoursesWithMeta($query)
-            : null;
+        $searchMeta = $this->contextService?->searchCoursesWithMeta($query);
         $totalMatched = (int) ($searchMeta['total_matched'] ?? $count);
         $searchTerm = (string) ($searchMeta['search_term'] ?? '');
         $searchUrl = (string) ($searchMeta['search_url'] ?? route('courses.index'));
         $isCountInquiry = $this->contextService?->isCourseCountInquiry($query) ?? false;
+        $scopeLabel = $searchTerm !== '' ? " (lọc theo **\"{$searchTerm}\"**)" : '';
 
         // Sinh tiêu đề tự nhiên theo đúng tiêu chí và số lượng yêu cầu
         $title = match ($sortCriteria) {
-            'most_reviews' => ($count === 1) ? '**Khóa học có nhiều lượt đánh giá nhất trên Ctrl C+V:**' : "**Top {$count} khóa học có nhiều lượt đánh giá nhất:**",
-            'highest_rating' => ($count === 1) ? '**Khóa học có điểm đánh giá cao nhất trên Ctrl C+V:**' : "**Top {$count} khóa học được đánh giá cao nhất:**",
-            'most_enrolled' => ($count === 1) ? '**Khóa học có số lượng học viên đông nhất:**' : "**Top {$count} khóa học đông học viên nhất:**",
-            'most_lessons' => ($count === 1) ? '**Khóa học có số lượng bài giảng nhiều nhất:**' : "**Top {$count} khóa học nhiều bài giảng nhất:**",
-            'cheapest' => ($count === 1) ? '**Khóa học có mức học phí tiết kiệm nhất:**' : '**Các khóa học có học phí tiết kiệm nhất:**',
-            'most_expensive' => ($count === 1) ? '**Khóa học cao cấp nhất trên hệ thống:**' : '**Các khóa học tiêu biểu trên hệ thống:**',
-            'newest' => ($count === 1) ? '**Khóa học mới nhất trên Ctrl C+V:**' : '**Các khóa học mới nhất trên Ctrl C+V:**',
+            'most_reviews' => ($count === 1) ? "**Khóa học có nhiều lượt đánh giá nhất trên Ctrl C+V{$scopeLabel}:**" : "**Top {$count} khóa học có nhiều lượt đánh giá nhất{$scopeLabel}:**",
+            'highest_rating' => ($count === 1) ? "**Khóa học có điểm đánh giá cao nhất trên Ctrl C+V{$scopeLabel}:**" : "**Top {$count} khóa học được đánh giá cao nhất{$scopeLabel}:**",
+            'most_enrolled' => ($count === 1) ? "**Khóa học có số lượng học viên đông nhất{$scopeLabel}:**" : "**Top {$count} khóa học đông học viên nhất{$scopeLabel}:**",
+            'most_lessons' => ($count === 1) ? "**Khóa học có số lượng bài giảng nhiều nhất{$scopeLabel}:**" : "**Top {$count} khóa học nhiều bài giảng nhất{$scopeLabel}:**",
+            'cheapest' => ($count === 1) ? "**Khóa học có mức học phí tiết kiệm nhất{$scopeLabel}:**" : "**Các khóa học có học phí tiết kiệm nhất{$scopeLabel}:**",
+            'most_expensive' => ($count === 1) ? "**Khóa học cao cấp nhất trên hệ thống{$scopeLabel}:**" : "**Các khóa học tiêu biểu trên hệ thống{$scopeLabel}:**",
+            'newest' => ($count === 1) ? "**Khóa học mới nhất trên Ctrl C+V{$scopeLabel}:**" : "**Các khóa học mới nhất trên Ctrl C+V{$scopeLabel}:**",
             default => ($isCountInquiry && $searchTerm !== '')
                 ? "Tìm thấy **{$totalMatched} khóa học** khớp với từ khóa **\"{$searchTerm}\"** (lọc theo tên và nội dung khóa học):"
                 : (($count === 1) ? '**Khóa học phù hợp nhất với yêu cầu của bạn:**' : ($totalMatched > $count && $searchTerm !== '' ? "Tìm thấy **{$totalMatched} khóa học** phù hợp với **\"{$searchTerm}\"** (hiển thị {$count} khóa tiêu biểu):" : "**Tìm thấy {$count} khóa học phù hợp:**")),
@@ -1466,7 +1470,7 @@ class SmartFallbackService
             }
         }
 
-        if ($searchTerm !== '' && $sortCriteria === null) {
+        if ($searchTerm !== '') {
             if ($totalMatched > $count) {
                 $remaining = $totalMatched - $count;
                 $msg .= "\n... và **{$remaining} khóa học khác**. [Xem toàn bộ {$totalMatched} khóa học \"{$searchTerm}\"]({$searchUrl})";
