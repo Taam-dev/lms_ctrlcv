@@ -1912,4 +1912,54 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString('18 khóa học', $listRes->json('message'));
         $this->assertStringContainsString('Khóa học đã đăng ký số 18', $listRes->json('message'));
     }
+
+    public function test_course_topic_count_and_search_filter_excludes_unrelated_courses(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher', 'name' => 'Bethany Jepchumba']);
+
+        $cvCourse = Course::create([
+            'teacher_id' => $teacher->id,
+            'title' => '[Microsoft AI] Thị giác Máy tính (CNN & Nhận diện Ảnh)',
+            'slug' => 'microsoft-ai-thi-giac-may-tinh',
+            'description' => 'Học xử lý ảnh và thị giác máy tính với CNN',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $archCourse = Course::create([
+            'teacher_id' => $teacher->id,
+            'title' => 'Kiến trúc Máy tính & Hệ điều hành',
+            'slug' => 'kien-truc-may-tinh-he-dieu-hanh',
+            'description' => 'Tìm hiểu cấu tạo phần cứng máy tính',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        // Khóa học chứa các từ nối "chủ yếu", "tự tin", "bao gồm" nhưng KHÔNG liên quan tới "máy tính"
+        Course::create([
+            'teacher_id' => $teacher->id,
+            'title' => '(Cấp tốc) Thuộc ngay 100 mẫu câu giao tiếp nơi công sở để TỰ TIN nói chuyện với đồng nghiệp nhé',
+            'slug' => 'cap-toc-100-mau-cau-giao-tiep',
+            'description' => 'Chủ yếu giúp bạn tự tin giao tiếp nơi công sở, không bao gồm nhiều lý thuyết',
+            'price' => 0,
+            'status' => 'approved',
+        ]);
+
+        $res = $this->postJson(route('ai.chat'), [
+            'message' => 'có bao nhiêu khóa học chủ yếu về máy tính',
+        ]);
+
+        $res->assertOk();
+        $msg = $res->json('message');
+        $relevantIds = array_column($res->json('relevant_courses') ?? [], 'id');
+
+        $this->assertCount(2, $relevantIds);
+        $this->assertContains($cvCourse->id, $relevantIds);
+        $this->assertContains($archCourse->id, $relevantIds);
+        $this->assertStringContainsString('2 khóa học', $msg);
+        $this->assertStringContainsString('Thị giác Máy tính', $msg);
+        $this->assertStringContainsString('Kiến trúc Máy tính', $msg);
+        $this->assertStringNotContainsString('100 mẫu câu giao tiếp', $msg);
+        $this->assertStringContainsString(route('courses.index', ['search' => 'máy tính']), $msg);
+    }
 }

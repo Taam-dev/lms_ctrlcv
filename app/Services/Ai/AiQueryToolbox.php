@@ -270,7 +270,11 @@ class AiQueryToolbox
             $query->where(function ($q) use ($keyword, $kwAscii): void {
                 $q->where('title', 'like', '%'.$keyword.'%')
                     ->orWhere('description', 'like', '%'.$keyword.'%')
-                    ->orWhere('title', 'like', '%'.$kwAscii.'%');
+                    ->orWhere('title', 'like', '%'.$kwAscii.'%')
+                    ->orWhereHas('teacher', function ($t) use ($keyword, $kwAscii): void {
+                        $t->where('name', 'like', '%'.$keyword.'%')
+                            ->orWhere('name', 'like', '%'.$kwAscii.'%');
+                    });
             });
         }
 
@@ -539,7 +543,11 @@ class AiQueryToolbox
             $query->where(function ($q) use ($keyword, $kwAscii): void {
                 $q->where('title', 'like', '%'.$keyword.'%')
                     ->orWhere('description', 'like', '%'.$keyword.'%')
-                    ->orWhere('title', 'like', '%'.$kwAscii.'%');
+                    ->orWhere('title', 'like', '%'.$kwAscii.'%')
+                    ->orWhereHas('teacher', function ($t) use ($keyword, $kwAscii): void {
+                        $t->where('name', 'like', '%'.$keyword.'%')
+                            ->orWhere('name', 'like', '%'.$kwAscii.'%');
+                    });
             });
         }
 

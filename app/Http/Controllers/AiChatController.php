@@ -113,31 +113,6 @@ class AiChatController extends Controller
                 ? $this->contextService->getAdminUsersContext($userMessage)
                 : null;
 
-            $relevantCourses = $isCasualOrMyCourses
-                ? []
-                : $this->contextService->findRelevantCourses($userMessage, $user);
-
-            $relevantDocuments = $isCasualOrMyCourses
-                ? []
-                : ($this->contextService->isDocumentInquiry($userMessage)
-                    ? $this->contextService->findRelevantDocuments($userMessage, 4)
-                    : (empty($relevantCourses)
-                        ? array_values(array_filter(
-                            $this->contextService->findRelevantDocuments($userMessage, 4),
-                            fn (array $d) => ($d['match_score'] ?? 0) >= 20
-                        ))
-                        : []));
-
-            $relevantChallenges = $isCasualOrMyCourses
-                ? []
-                : ($this->contextService->isChallengeOrAvatarFrameInquiry($userMessage)
-                    ? $this->contextService->findRelevantChallenges($userMessage, 5)
-                    : (empty($relevantCourses)
-                        ? array_values(array_filter(
-                            $this->contextService->findRelevantChallenges($userMessage, 4),
-                            fn (array $ch) => ($ch['match_score'] ?? 0) >= 14
-                        ))
-                        : []));
             $catalogSummary = $this->contextService->getCatalogSummary();
             $userProgress = $this->contextService->getUserLearningProgress($user);
 
@@ -164,6 +139,59 @@ class AiChatController extends Controller
                     'suggested_chips' => $directMyCourses['suggested_chips'] ?? $this->generateSuggestedChips($userMessage, $user),
                 ]);
             }
+
+            $relevantCourses = $isCasualOrMyCourses
+                ? []
+                : $this->contextService->findRelevantCourses($userMessage, $user);
+
+            // Khi người dùng hỏi số lượng khóa học theo từ khóa/chủ đề ("có bao nhiêu khóa học chủ yếu về máy tính"),
+            // lọc trực tiếp giống trang tìm kiếm danh mục để đảm bảo đúng số lượng và đúng tên khóa học.
+            if ($this->contextService->isCourseCountInquiry($userMessage)
+                && ! $isCasualOrMyCourses
+                && $this->contextService->detectSortingCriteria($userMessage) === null
+                && ! $this->contextService->isGeneralCatalogInquiry($userMessage)) {
+                $directCourseCount = $this->fallbackService->generateResponse(
+                    $userMessage,
+                    $user,
+                    $relevantCourses,
+                    $catalogSummary,
+                    $userProgress
+                );
+
+                return response()->json([
+                    'success' => true,
+                    'message' => $directCourseCount['message'],
+                    'source' => 'smart_fallback',
+                    'intent' => $directCourseCount['intent'] ?? 'search',
+                    'model' => 'Ctrl C+V LMS Intelligence',
+                    'relevant_courses' => $relevantCourses,
+                    'pending_enrollment' => null,
+                    'action_buttons' => [],
+                    'suggested_chips' => $directCourseCount['suggested_chips'] ?? $this->generateSuggestedChips($userMessage, $user),
+                ]);
+            }
+
+            $relevantDocuments = $isCasualOrMyCourses
+                ? []
+                : ($this->contextService->isDocumentInquiry($userMessage)
+                    ? $this->contextService->findRelevantDocuments($userMessage, 4)
+                    : (empty($relevantCourses)
+                        ? array_values(array_filter(
+                            $this->contextService->findRelevantDocuments($userMessage, 4),
+                            fn (array $d) => ($d['match_score'] ?? 0) >= 20
+                        ))
+                        : []));
+
+            $relevantChallenges = $isCasualOrMyCourses
+                ? []
+                : ($this->contextService->isChallengeOrAvatarFrameInquiry($userMessage)
+                    ? $this->contextService->findRelevantChallenges($userMessage, 5)
+                    : (empty($relevantCourses)
+                        ? array_values(array_filter(
+                            $this->contextService->findRelevantChallenges($userMessage, 4),
+                            fn (array $ch) => ($ch['match_score'] ?? 0) >= 14
+                        ))
+                        : []));
 
             // 3. Khử trùng lặp lịch sử trò chuyện (Anti-Duplicate Messages)
             $cleanedHistory = $this->deduplicateHistory($rawHistory);

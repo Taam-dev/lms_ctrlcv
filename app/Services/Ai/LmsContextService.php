@@ -72,12 +72,52 @@ class LmsContextService
             }
         }
 
+        if ($this->isCourseCountInquiry($query)) {
+            return 8;
+        }
+
         // Nếu có từ so sánh nhất ("nhất", "top 1", "duy nhất") và không yêu cầu số nhiều -> mặc định 1
         if (preg_match('/(nhieu nhat|cao nhat|tot nhat|dong nhat|moi nhat|re nhat|dat nhat|top 1|so 1|duy nhat)/i', $ascii)) {
             return 1;
         }
 
         return 3;
+    }
+
+    /**
+     * Nhận diện câu hỏi hỏi số lượng khóa học theo từ khóa/chủ đề ("có bao nhiêu khóa học về...").
+     */
+    public function isCourseCountInquiry(string $query): bool
+    {
+        $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+
+        return (bool) preg_match('/(co\s+)?(bao\s*nhieu|tong\s*(so|cong)|may)\s+(cac\s+|nhung\s+)?khoa(\s*hoc)?/i', $ascii);
+    }
+
+    /**
+     * Bóc tách cụm từ tìm kiếm cốt lõi giống hành vi thanh Search trên danh mục khóa học.
+     */
+    public function extractCourseSearchTerm(string $query): string
+    {
+        $clean = trim((string) preg_replace('/[\?\!\.\,]+/u', ' ', $query));
+        $prev = null;
+
+        $prefixPattern = '/^(xin\s+hỏi|cho\s+(tôi|mình|em)\s+(hỏi|biết|xem)?|tôi\s+(muốn|cần)|mình\s+(muốn|cần)|hiện\s+tại|trên\s+(hệ\s+thống|trang\s+web|web)|tổng\s+cộng|có\s+bao\s+nhiêu|bao\s+nhiêu|có\s+mấy|có\s+những|có\s+các|liệt\s+kê|tìm\s+kiếm|tìm\s+giúp|tìm|gợi\s+ý|tư\s+vấn|xem|danh\s+sách|tất\s+cả|toàn\s+bộ|các|những|khóa\s+học|môn\s+học|khóa|chủ\s+yếu|liên\s+quan\s+đến|liên\s+quan\s+tới|liên\s+quan|chuyên\s+về|chủ\s+đề|lĩnh\s+vực|nội\s+dung|về|của\s+giảng\s+viên|giảng\s+viên|teacher|instructor|thầy|của)\s+/iu';
+        $suffixPattern = '/\s+(trên\s+(hệ\s+thống|trang\s+web|web)|hiện\s+có|hiện\s+tại|miễn\s+phí|có\s+phí|trả\s+phí|free|không|ko|vậy|nhé|nha|đi|ạ|nào|giúp\s+(tôi|mình))$/iu';
+
+        for ($i = 0; $i < 8 && $clean !== $prev; $i++) {
+            $prev = $clean;
+            $clean = trim((string) preg_replace($prefixPattern, '', $clean));
+            $clean = trim((string) preg_replace($suffixPattern, '', $clean));
+        }
+
+        // Nếu sau khi bóc tách vẫn chỉ còn các từ nối chung thì trả về rỗng
+        $ascii = Str::ascii(mb_strtolower($clean, 'UTF-8'));
+        if ($ascii === '' || preg_match('/^(khong|ko|nao|gi|ve|cua|khoa\s*hoc|khoa|mien\s*phi|co\s*phi)$/i', $ascii)) {
+            return '';
+        }
+
+        return $clean;
     }
 
     /**
@@ -557,29 +597,51 @@ class LmsContextService
      */
     public function findRelevantCourses(string $query, ?User $user = null, ?int $explicitLimit = null): array
     {
+        return $this->searchCoursesWithMeta($query, $user, $explicitLimit)['courses'];
+    }
+
+    /**
+     * Tìm kiếm khóa học chuẩn theo từ khóa (giống hành vi search ở danh mục) kèm tổng số lượng khớp.
+     *
+     * @return array{
+     *     search_term: string,
+     *     total_matched: int,
+     *     search_url: ?string,
+     *     courses: array<int, array<string, mixed>>
+     * }
+     */
+    public function searchCoursesWithMeta(string $query, ?User $user = null, ?int $explicitLimit = null): array
+    {
+        $emptyMeta = [
+            'search_term' => '',
+            'total_matched' => 0,
+            'search_url' => null,
+            'courses' => [],
+        ];
+
         // 1. Nếu là câu chào hỏi hoặc trò chuyện xã giao thuần túy, không trả về khóa học nào
         if ($this->isGreetingOrCasual($query)) {
-            return [];
+            return $emptyMeta;
         }
 
         // 2. Nếu là câu hỏi hướng dẫn nghiệp vụ giảng viên (tạo bài giảng, tạo khóa...), không gắn khóa học
         if ($this->isTeacherInquiry($query)) {
-            return [];
+            return $emptyMeta;
         }
 
         // 3. Nếu là câu hỏi chung chung về "tất cả khóa học", không gắn danh sách khóa học ngẫu nhiên
         if ($this->isGeneralCatalogInquiry($query)) {
-            return [];
+            return $emptyMeta;
         }
 
         // 3a. Nếu là câu hỏi về khóa học hiện tại / tiến độ của chính người dùng, xếp hạng giảng viên, hoặc tra cứu người dùng (Admin) -> không gắn khóa học ngẫu nhiên
         if ($this->isMyCoursesInquiry($query) || $this->isTopTeachersInquiry($query) || $this->isPasswordLookupAttempt($query) || $this->isAdminUserLookupInquiry($query)) {
-            return [];
+            return $emptyMeta;
         }
 
         // 3b. Nếu là câu hỏi hướng dẫn cách đăng ký, cách học, đăng nhập/tài khoản -> không gắn khóa học ngẫu nhiên
         if ($this->isHowToEnrollInquiry($query) || $this->isHowToLearnInquiry($query) || $this->isAuthGuideInquiry($query)) {
-            return [];
+            return $emptyMeta;
         }
 
         // 4. Nếu là câu hỏi về tính năng cụ thể khác (Challenge, Viền Avatar, Minigame, Kho tài liệu, Random, Ví tiền, Admin, Tổng quan, Tài khoản) mà không hỏi về khóa học
@@ -595,12 +657,12 @@ class LmsContextService
             || $this->isPlatformOverviewInquiry($query)
             || $this->isAccountOrNotificationInquiry($query)
         )) {
-            return [];
+            return $emptyMeta;
         }
 
         $courses = $this->getApprovedCourses();
         if ($courses->isEmpty()) {
-            return [];
+            return $emptyMeta;
         }
 
         // 5. Nếu là tâm sự chuyện tình cảm / thất tình, chọn 1 khóa học tiêu biểu nhất để khuyên học viên
@@ -609,27 +671,32 @@ class LmsContextService
             if ($first) {
                 $firstLesson = $first->lessons->first();
 
-                return [[
-                    'id' => $first->id,
-                    'title' => $first->title,
-                    'slug' => $first->slug ?? (string) $first->id,
-                    'url' => $first->url,
-                    'price' => (int) $first->price,
-                    'formatted_price' => $first->formatted_price,
-                    'is_free' => (bool) $first->is_free,
-                    'teacher' => $first->teacher?->name ?? 'Ban Đào Tạo',
-                    'description' => Str::limit(strip_tags($first->description ?? ''), 160),
-                    'lessons_count' => (int) ($first->lessons_count ?? $first->lessons()->count()),
-                    'reviews_count' => (int) ($first->reviews_count ?? $first->reviews()->count()),
-                    'enrollments_count' => (int) ($first->enrollments_count ?? $first->enrollments()->count()),
-                    'average_rating' => round((float) ($first->reviews_avg_rating ?? 5.0), 1),
-                    'key_lessons' => $first->lessons->take(5)->pluck('title')->toArray(),
-                    'match_score' => 100,
-                    'is_exact_match' => false,
-                    'is_enrolled' => $user ? Enrollment::where('student_id', $user->id)->where('course_id', $first->id)->exists() : false,
-                    'first_lesson_url' => $firstLesson ? route('student.lessons.friendly', ['courseId' => $first->id, 'lessonId' => $firstLesson->id]) : null,
-                    'created_at' => $first->created_at?->toIso8601String(),
-                ]];
+                return [
+                    'search_term' => '',
+                    'total_matched' => 1,
+                    'search_url' => route('courses.index'),
+                    'courses' => [[
+                        'id' => $first->id,
+                        'title' => $first->title,
+                        'slug' => $first->slug ?? (string) $first->id,
+                        'url' => $first->url,
+                        'price' => (int) $first->price,
+                        'formatted_price' => $first->formatted_price,
+                        'is_free' => (bool) $first->is_free,
+                        'teacher' => $first->teacher?->name ?? 'Ban Đào Tạo',
+                        'description' => Str::limit(strip_tags($first->description ?? ''), 160),
+                        'lessons_count' => (int) ($first->lessons_count ?? $first->lessons()->count()),
+                        'reviews_count' => (int) ($first->reviews_count ?? $first->reviews()->count()),
+                        'enrollments_count' => (int) ($first->enrollments_count ?? $first->enrollments()->count()),
+                        'average_rating' => round((float) ($first->reviews_avg_rating ?? 5.0), 1),
+                        'key_lessons' => $first->lessons->take(5)->pluck('title')->toArray(),
+                        'match_score' => 100,
+                        'is_exact_match' => false,
+                        'is_enrolled' => $user ? Enrollment::where('student_id', $user->id)->where('course_id', $first->id)->exists() : false,
+                        'first_lesson_url' => $firstLesson ? route('student.lessons.friendly', ['courseId' => $first->id, 'lessonId' => $firstLesson->id]) : null,
+                        'created_at' => $first->created_at?->toIso8601String(),
+                    ]],
+                ];
             }
         }
 
@@ -643,8 +710,13 @@ class LmsContextService
             $limit = max($limit, 5);
         }
 
+        $searchTerm = $this->extractCourseSearchTerm($query);
+        $searchTermLower = mb_strtolower($searchTerm, 'UTF-8');
+        $searchTermAscii = trim(Str::ascii($searchTermLower));
+        $searchUrl = $searchTerm !== '' ? route('courses.index', ['search' => $searchTerm]) : route('courses.index');
+
         // Chuẩn hóa cụm từ cốt lõi để nhận diện chính xác khi người dùng hỏi đích danh 1 khóa học cụ thể
-        $coreQueryAscii = trim((string) preg_replace(
+        $coreQueryAscii = $searchTermAscii !== '' ? $searchTermAscii : trim((string) preg_replace(
             '/^(cho toi|cho minh|toi muon|minh muon|hoi ve|thong tin|chi tiet|tu van|tim|xem|dang ky|mua|khoa hoc|khoa|mon hoc|ve|giup toi)\s+/i',
             '',
             $queryAscii
@@ -656,18 +728,22 @@ class LmsContextService
             'khoa', 'hoc', 'cho', 'toi', 'minh', 'xin', 'hoi', 'thong', 'tin', 'chi', 'tiet',
             've', 'tu', 'van', 'tim', 'xem', 'co', 'khong', 'nao', 'voi', 'cua', 'mot',
             'cac', 'nhung', 'la', 'gi', 'giup', 'dang', 'ky', 'mua', 'muon', 'biet',
-            'bai', 'giang', 'vien', 'lap', 'trinh', 'can', 'ban', 'co', 'nang', 'cao', 'hay',
+            'bai', 'giang', 'vien', 'lap', 'trinh', 'can', 'ban', 'nang', 'cao', 'hay',
         ];
         // Giữ lại các từ khóa kỹ thuật quan trọng, loại bỏ toàn bộ từ nối/hỏi đáp chung chung để tránh khớp nhầm khóa học
         $genericStopWords = [
-            'cho', 'toi', 'minh', 'xin', 'hoi', 'thong', 'tin', 'chi', 'tiet', 've',
-            'tu', 'van', 'tim', 'xem', 'co', 'khong', 'nao', 'voi', 'cua', 'mot',
+            'cho', 'toi', 'minh', 'em', 'ban', 'xin', 'hoi', 'thong', 'tin', 'chi', 'tiet', 've',
+            'tu', 'van', 'tim', 'kiem', 'xem', 'co', 'khong', 'ko', 'nao', 'voi', 'cua', 'mot',
             'cac', 'nhung', 'la', 'gi', 'giup', 'dang', 'ky', 'mua', 'muon', 'biet',
-            'khoa', 'kahoas', 'khoas', 'hoc', 'mon', 'nay', 'kia', 'day', 'hay', 'nhe', 'nha', 'di',
+            'khoa', 'kahoas', 'khoas', 'hoc', 'mon', 'nay', 'kia', 'day', 'hay', 'nhe', 'nha', 'di', 'a', 'oi',
             'cach', 'lam', 'sao', 'nhu', 'the', 'dau', 'huong', 'dan', 'su', 'dung',
             'duoc', 'phai', 'web', 'trang', 'he', 'thong', 'tinh', 'nang', 'chuc',
             'tai', 'hien', 'lieu', 'giao', 'trinh', 'bai', 'giang', 'vien', 'on', 'tap', 'thi',
             'thay', 'teacher', 'instructor', 'tac', 'gia',
+            'bao', 'nhieu', 'may', 'tong', 'cong', 'chu', 'yeu', 'lien', 'quan', 'den',
+            'chuyen', 'linh', 'vuc', 'de', 'noi', 'dung', 'danh', 'sach', 'liet', 'ke',
+            'goi', 'y', 'trong', 'tren', 'duoi', 'vay', 'so', 'luong', 'tat', 'ca', 'toan', 'bo',
+            'va', 'hoac', 'nhat', 'top', 'moi', 'mien', 'phi', 'free', 'tra', 'gia', 'tien', 're', 'dat',
         ];
 
         $isLookingForFree = str_contains($queryLower, 'miễn phí')
@@ -679,15 +755,30 @@ class LmsContextService
             || str_contains($queryLower, 'trả phí')
             || str_contains($queryLower, 'mua');
 
-        $allTokens = array_values(array_filter(
-            preg_split('/[\s,\.\?\!\:\;]+/', $queryAscii) ?: [],
-            fn (string $k) => strlen($k) > 1
-        ));
-        $keywords = array_values(array_filter($allTokens, fn (string $k) => ! in_array($k, $genericStopWords, true)));
+        if ($searchTermAscii !== '') {
+            $searchConnectorWords = ['va', 'hoac', 'voi', 'cua', 'cho', 've', 'la', 'nhung', 'cac', 'mot'];
+            $allSearchTokens = array_values(array_filter(
+                preg_split('/[\s,\.\?\!\:\;]+/', $searchTermAscii) ?: [],
+                fn (string $k) => strlen($k) > 1
+            ));
+            $keywords = array_values(array_filter(
+                $allSearchTokens,
+                fn (string $k) => ! in_array($k, $searchConnectorWords, true)
+            ));
+            if (empty($keywords)) {
+                $keywords = $allSearchTokens;
+            }
+        } else {
+            $allTokens = array_values(array_filter(
+                preg_split('/[\s,\.\?\!\:\;]+/', $queryAscii) ?: [],
+                fn (string $k) => strlen($k) > 1
+            ));
+            $keywords = array_values(array_filter($allTokens, fn (string $k) => ! in_array($k, $genericStopWords, true)));
+        }
 
         // Nếu toàn bộ đều là từ nối/hỏi chung và không có tiêu chí sắp xếp hay lọc giá -> không khớp khóa học
         if (empty($keywords) && $sortCriteria === null && ! $isLookingForFree && ! $isLookingForPaid) {
-            return [];
+            return $emptyMeta;
         }
 
         $enrolledCourseIds = $user
@@ -695,6 +786,7 @@ class LmsContextService
             : [];
 
         $items = [];
+        $hasMultiWordSearchPhrase = $searchTermAscii !== '' && str_contains($searchTermAscii, ' ') && count($keywords) >= 2;
 
         foreach ($courses as $course) {
             $score = 0;
@@ -706,7 +798,7 @@ class LmsContextService
             $teacherName = $course->teacher?->name ?? 'Ban Đào Tạo';
             $teacherAscii = Str::ascii(mb_strtolower($teacherName, 'UTF-8'));
 
-            // 1. Khớp chính xác hoặc gần chính xác toàn bộ tên khóa học
+            // 1. Khớp chính xác hoặc gần chính xác tên khóa học / cụm từ tìm kiếm
             if ($titleAscii === $queryAscii || ($coreQueryAscii !== '' && $titleAscii === $coreQueryAscii)) {
                 $score += 250;
                 $isExactMatch = true;
@@ -714,15 +806,19 @@ class LmsContextService
                 $score += 200;
                 $isExactMatch = true;
             } elseif (strlen($coreQueryAscii) >= 6 && str_contains($titleAscii, $coreQueryAscii)) {
-                $score += 120;
+                $score += 140;
                 if (strlen($coreQueryAscii) >= strlen($titleAscii) * 0.65) {
                     $isExactMatch = true;
                 }
+            } elseif ($searchTermAscii !== '' && preg_match('/(?<![a-z0-9])'.preg_quote($searchTermAscii, '/').'(?![a-z0-9])/i', $titleAscii)) {
+                $score += 140;
             } elseif (str_contains($titleLower, $queryLower) || str_contains($titleAscii, $queryAscii)) {
                 $score += 60;
             }
 
-            if (str_contains($descLower, $queryLower) || str_contains($descAscii, $queryAscii)) {
+            if ($searchTermAscii !== '' && preg_match('/(?<![a-z0-9])'.preg_quote($searchTermAscii, '/').'(?![a-z0-9])/i', $descAscii)) {
+                $score += 45;
+            } elseif (str_contains($descLower, $queryLower) || str_contains($descAscii, $queryAscii)) {
                 $score += 25;
             }
 
@@ -733,45 +829,57 @@ class LmsContextService
                 $score += 80;
             }
 
-            // 2. Khớp từng từ khóa chuyên môn đã lọc bỏ từ nối
+            // 2. Khớp từng từ khóa chuyên môn theo ranh giới từ (tránh "tin" khớp nhầm vào "tình" hoặc từ nối)
             $specificKeywords = array_values(array_diff($keywords, $stopWords));
             $matchedTitleTokens = 0;
+            $matchedSpecificCount = 0;
             $matchedSpecificKeyword = empty($specificKeywords) || $matchedFullTeacher;
+
+            $combinedLessonAscii = '';
+            foreach ($course->lessons as $lesson) {
+                $combinedLessonAscii .= ' '.Str::ascii(mb_strtolower($lesson->title, 'UTF-8'));
+            }
 
             foreach ($keywords as $kw) {
                 $isGenericModifier = in_array($kw, $stopWords, true);
-                $inTitle = str_contains($titleAscii, $kw);
-                $inDesc = str_contains($descAscii, $kw);
-                $inTeacher = strlen($kw) >= 2 && str_contains($teacherAscii, $kw);
-                $inLesson = false;
+                $kwPattern = '/(?<![a-z0-9])'.preg_quote($kw, '/').'(?![a-z0-9])/i';
+                $inTitle = (bool) preg_match($kwPattern, $titleAscii);
+                $inDesc = (bool) preg_match($kwPattern, $descAscii);
+                $inTeacher = strlen($kw) >= 2 && (bool) preg_match($kwPattern, $teacherAscii);
+                $inLesson = (bool) preg_match($kwPattern, $combinedLessonAscii);
 
                 if ($inTitle) {
-                    $score += $isGenericModifier ? 6 : 22;
+                    $score += $isGenericModifier ? 6 : 24;
                     $matchedTitleTokens++;
                 }
                 if ($inDesc) {
-                    $score += $isGenericModifier ? 2 : 5;
+                    $score += $isGenericModifier ? 2 : 6;
                 }
                 if ($inTeacher) {
                     $score += 30;
                 }
-
-                foreach ($course->lessons as $lesson) {
-                    $lessonAscii = Str::ascii(mb_strtolower($lesson->title, 'UTF-8'));
-                    if (str_contains($lessonAscii, $kw)) {
-                        $score += $isGenericModifier ? 2 : 6;
-                        $inLesson = true;
-                        break;
-                    }
+                if ($inLesson) {
+                    $score += $isGenericModifier ? 2 : 5;
                 }
 
                 if (! $isGenericModifier && ($inTitle || $inDesc || $inTeacher || $inLesson)) {
                     $matchedSpecificKeyword = true;
+                    $matchedSpecificCount++;
                 }
             }
 
             if (count($keywords) >= 2 && $matchedTitleTokens === count($keywords)) {
-                $score += 60;
+                $score += 70;
+            }
+
+            // Với cụm từ tìm kiếm gồm nhiều từ chuyên môn (vd: "máy tính"), yêu cầu khớp đầy đủ các từ chuyên môn hoặc khớp chính xác cụm từ
+            $phraseMatched = $searchTermAscii !== '' && (
+                (bool) preg_match('/(?<![a-z0-9])'.preg_quote($searchTermAscii, '/').'(?![a-z0-9])/i', $titleAscii.' '.$teacherAscii.' '.$descAscii)
+            );
+            if ($hasMultiWordSearchPhrase && ! $phraseMatched && ! $matchedFullTeacher && ! $isExactMatch) {
+                if (count($specificKeywords) >= 2 && $matchedSpecificCount < count($specificKeywords)) {
+                    $score = 0;
+                }
             }
 
             // Nếu người dùng nêu từ khóa chuyên môn (vd: "game", "unity3d", "python") mà khóa học không khớp từ chuyên môn nào -> bỏ qua
@@ -850,7 +958,12 @@ class LmsContextService
                 'most_expensive' => usort($items, fn ($a, $b) => $b['price'] <=> $a['price']),
             };
 
-            return array_slice($items, 0, $limit);
+            return [
+                'search_term' => $searchTerm,
+                'total_matched' => count($items),
+                'search_url' => $searchUrl,
+                'courses' => array_slice($items, 0, $limit),
+            ];
         }
 
         // Mặc định: sắp xếp theo điểm khớp (Relevance Score)
@@ -861,23 +974,39 @@ class LmsContextService
 
         if (! empty($items) && $items[0]['match_score'] >= $minThreshold) {
             $filtered = array_values(array_filter($items, fn ($item) => $item['match_score'] >= $minThreshold));
+            $totalMatched = count($filtered);
 
             // Nếu người dùng hỏi đích danh 1 khóa học cụ thể (exact match hoặc điểm vượt trội tuyệt đối), chỉ trả về đúng 1 khóa học đó
-            $askedMultiple = (bool) preg_match('/(cac khoa|nhung khoa|top\s*[2-9]|2 khoa|3 khoa|4 khoa|5 khoa)/i', $queryAscii);
+            $askedMultiple = (bool) preg_match('/(cac khoa|nhung khoa|bao nhieu|may khoa|top\s*[2-9]|2 khoa|3 khoa|4 khoa|5 khoa)/i', $queryAscii);
             if (! $askedMultiple && $explicitLimit === null) {
                 $top = $filtered[0];
                 $secondScore = $filtered[1]['match_score'] ?? 0;
 
                 if ($top['is_exact_match'] || (count($filtered) > 1 && $top['match_score'] >= 100 && $secondScore < $top['match_score'] * 0.45)) {
-                    return [$top];
+                    return [
+                        'search_term' => $searchTerm,
+                        'total_matched' => $totalMatched,
+                        'search_url' => $searchUrl,
+                        'courses' => [$top],
+                    ];
                 }
             }
 
-            return array_slice($filtered, 0, $limit);
+            return [
+                'search_term' => $searchTerm,
+                'total_matched' => $totalMatched,
+                'search_url' => $searchUrl,
+                'courses' => array_slice($filtered, 0, $limit),
+            ];
         }
 
         // Nếu không có điểm khớp, không hiển thị khóa học ngẫu nhiên
-        return [];
+        return [
+            'search_term' => $searchTerm,
+            'total_matched' => 0,
+            'search_url' => $searchUrl,
+            'courses' => [],
+        ];
     }
 
     /**
