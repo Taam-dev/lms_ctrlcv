@@ -396,4 +396,42 @@ class ProfileTest extends TestCase
         $showRes->assertSee('Khóa học đã đăng ký');
         $showRes->assertSee('Lập trình game Zombie Hunter với Unity3D');
     }
+
+    public function test_personal_profile_paginates_enrolled_courses(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $teacher = User::factory()->create(['role' => 'teacher']);
+
+        for ($i = 1; $i <= 8; $i++) {
+            $course = Course::create([
+                'teacher_id' => $teacher->id,
+                'title' => sprintf('Khóa học phân trang %02d', $i),
+                'slug' => sprintf('khoa-hoc-phan-trang-%02d', $i),
+                'status' => 'approved',
+                'price' => 0,
+            ]);
+
+            Enrollment::create([
+                'student_id' => $student->id,
+                'course_id' => $course->id,
+                'price_paid' => 0,
+                'created_at' => now()->subMinutes(10 - $i),
+            ]);
+        }
+
+        // Trang 1 hiển thị 6 khóa mới nhất + giữ tổng badge 8 + có link enrolled_page=2
+        $page1 = $this->actingAs($student)->get(route('profile.edit'));
+        $page1->assertOk();
+        $page1->assertSee('Khóa học phân trang 08');
+        $page1->assertSee('Khóa học phân trang 03');
+        $page1->assertDontSee('Khóa học phân trang 02');
+        $page1->assertSee('enrolled_page=2');
+
+        // Trang 2 hiển thị 2 khóa còn lại
+        $page2 = $this->actingAs($student)->get(route('profile.edit', ['enrolled_page' => 2]));
+        $page2->assertOk();
+        $page2->assertSee('Khóa học phân trang 02');
+        $page2->assertSee('Khóa học phân trang 01');
+        $page2->assertDontSee('Khóa học phân trang 08');
+    }
 }

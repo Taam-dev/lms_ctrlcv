@@ -260,8 +260,12 @@ class LmsContextService
             return false;
         }
 
+        if (preg_match('/(toi|minh|em)\s+(muon|can|xin|nho)\s+(dang\s*ky|mua|tham\s*gia)/i', $ascii)) {
+            return false;
+        }
+
         return (bool) preg_match(
-            '/(khoa(\s*hoc)?\s+cua\s+(toi|minh|em)|khoa(\s*hoc)?\s+(toi|minh|em)\s+(da\s+dang\s+ky|dang\s+ky|dang\s+hoc|dang\s+day|da\s+tao|tao|phu\s+trach)|(toi|minh|em)\s+dang\s+(hoc|day)\s*(nhung\s+|cac\s+)?(khoa(\s*hoc)?\s*)?(nao|gi)?|tien\s+do(\s+hoc(\s+tap)?)?(\s+cua\s+(toi|minh))?|bai\s+tiep\s+theo|hoc\s+tiep)/i',
+            '/(khoa(\s*hoc)?\s+(da\s+dang\s+ky\s+)?cua\s+(toi|minh|em)|((cac|nhung)\s+)?khoa(\s*hoc)?\s+(ma\s+)?(toi|minh|em)\s+(da\s+dang\s+ky|dang\s+ky|dang\s+hoc|da\s+hoc|dang\s+day|da\s+tao|tao|phu\s+trach)|(toi|minh|em)\s+(hien\s+|hien\s+tai\s+)?(dang|da)\s+(dang\s+ky|hoc|day|tham\s+gia|mua)\s*(nhung\s+|cac\s+|bao\s+nhieu\s+|may\s+)?(khoa(\s*hoc)?\s*)?(nao|gi|khong)?|(toi|minh|em)\s+(da\s+|dang\s+)?(dang\s+ky|hoc|mua|co)\s*(bao\s+nhieu|may)\s*(khoa(\s*hoc)?)|(bao\s+nhieu|may)\s+khoa(\s*hoc)?\s+(toi|minh|em)|tien\s+do(\s+hoc(\s+tap)?)?(\s+cua\s+(toi|minh|em))?|bai\s+tiep\s+theo|hoc\s+tiep)/i',
             $ascii
         );
     }
@@ -1001,17 +1005,29 @@ class LmsContextService
             ];
         }
 
-        $enrollments = Enrollment::where('student_id', $user->id)
+        $baseEnrollmentQuery = Enrollment::where('student_id', $user->id)
+            ->whereHas('course', fn ($q) => $q->where('status', 'approved'));
+
+        $totalEnrolledCount = (clone $baseEnrollmentQuery)->count();
+
+        $enrollments = (clone $baseEnrollmentQuery)
             ->with([
-                'course.lessons' => fn ($q) => $q->orderBy('order_number'),
+                'course' => fn ($q) => $q->where('status', 'approved')
+                    ->with(['lessons' => fn ($l) => $l->orderBy('order_number')]),
             ])
             ->latest()
+            ->orderByDesc('id')
+            ->take(20)
             ->get();
 
-        $completedLessonIds = LessonCompletion::where('student_id', $user->id)
-            ->pluck('lesson_id')
-            ->flip()
-            ->toArray();
+        $courseIds = $enrollments->pluck('course_id')->filter()->values();
+        $completedLessonIds = $courseIds->isNotEmpty()
+            ? LessonCompletion::where('student_id', $user->id)
+                ->whereIn('course_id', $courseIds)
+                ->pluck('lesson_id')
+                ->flip()
+                ->toArray()
+            : [];
 
         $enrolledCoursesData = [];
 
@@ -1075,7 +1091,7 @@ class LmsContextService
             'user_name' => $user->name,
             'user_role' => $user->role_label ?? 'Học viên',
             'wallet_balance' => $user->formatted_balance ?? '0 đ',
-            'enrolled_count' => count($enrolledCoursesData),
+            'enrolled_count' => $totalEnrolledCount,
             'enrolled_courses' => $enrolledCoursesData,
             'teaching_count' => count($teachingCoursesData),
             'teaching_courses' => $teachingCoursesData,

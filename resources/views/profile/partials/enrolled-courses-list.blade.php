@@ -1,10 +1,16 @@
-<div class="p-6 sm:p-8 bg-white shadow-sm border border-slate-200/80 rounded-3xl space-y-5">
+@php
+    $totalEnrolledCount = $enrolledCourses instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator
+        ? $enrolledCourses->total()
+        : $enrolledCourses->count();
+@endphp
+
+<div id="enrolled-courses" class="p-6 sm:p-8 bg-white shadow-sm border border-slate-200/80 rounded-3xl space-y-5 scroll-mt-24">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2.5">
                 <span>Khóa học đã đăng ký</span>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black bg-pink-100 text-pink-700">
-                    {{ $enrolledCourses->count() }}
+                    {{ $totalEnrolledCount }}
                 </span>
             </h3>
             <p class="text-xs text-slate-500 mt-1">
@@ -79,5 +85,11 @@
                 </div>
             @endforeach
         </div>
+
+        @if($enrolledCourses instanceof \Illuminate\Contracts\Pagination\Paginator && $enrolledCourses->hasPages())
+            <div class="pt-4 border-t border-slate-100">
+                {{ $enrolledCourses->links() }}
+            </div>
+        @endif
     @endif
 </div>

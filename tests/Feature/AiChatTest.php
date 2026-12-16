@@ -1870,4 +1870,46 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString('Minigame Gold Quest', $compareMsg);
         $this->assertStringContainsString('Random Gọi Tên May Mắn', $compareMsg);
     }
+
+    public function test_chat_answers_enrolled_count_and_enrolled_courses_list_directly(): void
+    {
+        $student = User::factory()->create(['role' => 'student', 'name' => 'Học Viên Chăm Chỉ']);
+        $teacher = User::factory()->create(['role' => 'teacher']);
+
+        for ($i = 1; $i <= 18; $i++) {
+            $course = Course::create([
+                'teacher_id' => $teacher->id,
+                'title' => sprintf('Khóa học đã đăng ký số %02d', $i),
+                'slug' => sprintf('khoa-hoc-da-dang-ky-so-%02d', $i),
+                'status' => 'approved',
+                'price' => 0,
+            ]);
+
+            Enrollment::create([
+                'student_id' => $student->id,
+                'course_id' => $course->id,
+                'price_paid' => 0,
+                'created_at' => now()->subMinutes(30 - $i),
+            ]);
+        }
+
+        // Hỏi số lượng khóa học đang đăng ký
+        $countRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'tôi đang đăng ký bao nhiêu khóa học',
+        ]);
+        $countRes->assertOk();
+        $countMsg = $countRes->json('message');
+        $this->assertStringContainsString('18 khóa học', $countMsg);
+        $this->assertStringContainsString('Khóa học đã đăng ký số 18', $countMsg);
+        $this->assertStringContainsString('3 khóa học khác', $countMsg);
+        $this->assertStringContainsString(route('profile.edit').'#enrolled-courses', $countMsg);
+
+        // Hỏi tên các khóa học đang đăng ký
+        $listRes = $this->actingAs($student)->postJson(route('ai.chat'), [
+            'message' => 'tôi đang đăng ký khóa học nào?',
+        ]);
+        $listRes->assertOk();
+        $this->assertStringContainsString('18 khóa học', $listRes->json('message'));
+        $this->assertStringContainsString('Khóa học đã đăng ký số 18', $listRes->json('message'));
+    }
 }

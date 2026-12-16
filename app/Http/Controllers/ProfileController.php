@@ -8,10 +8,10 @@ use App\Models\CourseReview;
 use App\Models\Enrollment;
 use App\Models\LessonCompletion;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Redirect;
@@ -124,13 +124,12 @@ class ProfileController extends Controller
     }
 
     /**
-     * Lấy danh sách khóa học người dùng đã đăng ký kèm tiến độ học tập.
-     *
-     * @return Collection<int, Course>
+     * Lấy danh sách khóa học người dùng đã đăng ký kèm tiến độ học tập (có phân trang).
      */
-    protected function getEnrolledCoursesForUser(User $user)
+    protected function getEnrolledCoursesForUser(User $user, int $perPage = 6): LengthAwarePaginator
     {
         $enrollments = Enrollment::where('student_id', $user->id)
+            ->whereHas('course', fn ($q) => $q->where('status', 'approved'))
             ->with([
                 'course' => fn ($q) => $q->where('status', 'approved')
                     ->with([
@@ -140,14 +139,25 @@ class ProfileController extends Controller
                     ->withCount('lessons'),
             ])
             ->latest()
-            ->get();
+            ->orderByDesc('id')
+            ->paginate($perPage, ['*'], 'enrolled_page')
+            ->withQueryString()
+            ->fragment('enrolled-courses');
 
-        $completedLessonIds = LessonCompletion::where('student_id', $user->id)
-            ->pluck('lesson_id')
-            ->flip()
-            ->toArray();
+        $courseIds = $enrollments->getCollection()
+            ->pluck('course_id')
+            ->filter()
+            ->values();
 
-        return $enrollments->map(function (Enrollment $enrollment) use ($completedLessonIds) {
+        $completedLessonIds = $courseIds->isNotEmpty()
+            ? LessonCompletion::where('student_id', $user->id)
+                ->whereIn('course_id', $courseIds)
+                ->pluck('lesson_id')
+                ->flip()
+                ->toArray()
+            : [];
+
+        $courses = $enrollments->getCollection()->map(function (Enrollment $enrollment) use ($completedLessonIds) {
             $course = $enrollment->course;
             if (! $course) {
                 return null;
@@ -179,6 +189,8 @@ class ProfileController extends Controller
 
             return $course;
         })->filter()->values();
+
+        return $enrollments->setCollection($courses);
     }
 
     /**

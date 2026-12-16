@@ -1006,9 +1006,10 @@ class SmartFallbackService
         }
 
         $enrolledCourses = $userProgress['enrolled_courses'] ?? [];
+        $totalEnrolled = (int) ($userProgress['enrolled_count'] ?? count($enrolledCourses));
         $teachingCourses = $userProgress['teaching_courses'] ?? [];
 
-        if (empty($enrolledCourses) && empty($teachingCourses)) {
+        if ($totalEnrolled === 0 && empty($teachingCourses)) {
             $msg = "Chào **{$user->name}**, hiện tại bạn chưa đăng ký khóa học nào trên hệ thống.\n\n";
             $msg .= 'Bạn có thể khám phá thêm tại [Danh mục khóa học]('.route('courses.index').') hoặc nhắn chủ đề bạn quan tâm để mình tìm giúp nhé!';
 
@@ -1025,10 +1026,11 @@ class SmartFallbackService
 
         $parts = [];
 
-        if (! empty($enrolledCourses)) {
-            $enrolledMsg = "**Tiến độ học tập của {$user->name}** (".count($enrolledCourses)." khóa học đã đăng ký):\n\n";
+        if ($totalEnrolled > 0) {
+            $enrolledMsg = "**Tiến độ học tập của {$user->name}** (**{$totalEnrolled} khóa học** đã đăng ký):\n\n";
+            $displayedCourses = array_slice($enrolledCourses, 0, 15);
 
-            foreach ($enrolledCourses as $course) {
+            foreach ($displayedCourses as $course) {
                 $percent = $course['progress_percent'];
                 $completed = $course['completed_lessons'];
                 $total = $course['total_lessons'];
@@ -1042,6 +1044,12 @@ class SmartFallbackService
                 } else {
                     $enrolledMsg .= "  Trạng thái: Đã hoàn thành toàn bộ bài học\n";
                 }
+            }
+
+            if ($totalEnrolled > count($displayedCourses)) {
+                $remaining = $totalEnrolled - count($displayedCourses);
+                $profileUrl = route('profile.edit').'#enrolled-courses';
+                $enrolledMsg .= "\n... và **{$remaining} khóa học khác**. Xem toàn bộ danh sách tại: [Hồ sơ cá nhân]({$profileUrl})";
             }
 
             $parts[] = rtrim($enrolledMsg);

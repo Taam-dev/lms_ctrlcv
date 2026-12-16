@@ -141,6 +141,30 @@ class AiChatController extends Controller
             $catalogSummary = $this->contextService->getCatalogSummary();
             $userProgress = $this->contextService->getUserLearningProgress($user);
 
+            // Trả lời trực tiếp bằng dữ liệu thật trong DB khi hỏi "tôi đang đăng ký khóa học nào / bao nhiêu khóa học"
+            // để luôn cho số lượng chính xác, kèm tiến độ và tránh timeout khi người dùng có nhiều khóa học.
+            if ($this->contextService->isMyCoursesInquiry($userMessage)) {
+                $directMyCourses = $this->fallbackService->generateResponse(
+                    $userMessage,
+                    $user,
+                    [],
+                    $catalogSummary,
+                    $userProgress
+                );
+
+                return response()->json([
+                    'success' => true,
+                    'message' => $directMyCourses['message'],
+                    'source' => 'smart_fallback',
+                    'intent' => $directMyCourses['intent'] ?? 'my_courses',
+                    'model' => 'Ctrl C+V LMS Intelligence',
+                    'relevant_courses' => [],
+                    'pending_enrollment' => null,
+                    'action_buttons' => [],
+                    'suggested_chips' => $directMyCourses['suggested_chips'] ?? $this->generateSuggestedChips($userMessage, $user),
+                ]);
+            }
+
             // 3. Khử trùng lặp lịch sử trò chuyện (Anti-Duplicate Messages)
             $cleanedHistory = $this->deduplicateHistory($rawHistory);
             $maxTurns = (int) config('ai_chat.max_history_turns', 8);
