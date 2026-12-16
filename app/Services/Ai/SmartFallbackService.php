@@ -896,6 +896,19 @@ class SmartFallbackService
         }
 
         $data = $this->contextService?->getAdminUsersContext($query) ?? [];
+
+        if (! ($data['can_answer_directly'] ?? true)) {
+            $adminUsersUrl = (string) ($data['admin_users_url'] ?? route('admin.dashboard', ['tab' => 'users']));
+            $msg = "Hiện tại Trợ lý AI chưa thể truy xuất trực tiếp yêu cầu chi tiết này trong dữ liệu người dùng.\n\n";
+            $msg .= "Với quyền **Admin**, bạn hãy vào trang **Admin → phần Người dùng (Users)** để tìm kiếm và kiểm tra chi tiết tại: [Quản lý Người dùng (Admin)]({$adminUsersUrl})";
+
+            return [
+                'message' => $msg,
+                'intent' => 'admin_users',
+                'suggested_chips' => ['Tổng số người dùng', 'Danh sách giảng viên', 'Danh sách học viên'],
+            ];
+        }
+
         $matched = $data['matched_users'] ?? [];
 
         if (! empty($matched)) {

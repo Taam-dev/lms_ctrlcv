@@ -1994,4 +1994,67 @@ class AiChatTest extends TestCase
         $this->assertStringNotContainsString('100 mẫu câu giao tiếp', $msg);
         $this->assertStringContainsString(route('courses.index', ['search' => 'máy tính']), $msg);
     }
+
+    public function test_admin_gets_users_tab_link_when_user_query_cannot_be_retrieved_directly(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Reviewer']);
+        User::factory()->create(['role' => 'student', 'name' => 'Nguyen Van A']);
+        User::factory()->create(['role' => 'student', 'name' => 'Nguyen Van A']);
+
+        $adminUsersUrl = route('admin.dashboard', ['tab' => 'users']);
+
+        // 1. Offline: Admin hỏi "có bao nhiêu user có tên giống nhau" -> không trả lời sai bằng tổng user, hướng dẫn vào trang Admin Users kèm link
+        $res = $this->actingAs($admin)->postJson(route('ai.chat'), [
+            'message' => 'có bao nhiêu user có tên giống nhau',
+        ]);
+
+        $res->assertOk();
+        $msg = $res->json('message');
+        $this->assertStringNotContainsString('Tổng số người dùng', $msg);
+        $this->assertStringContainsString('Admin', $msg);
+        $this->assertStringContainsString('Người dùng', $msg);
+        $this->assertStringContainsString($adminUsersUrl, $msg);
+
+        // 2. Admin hỏi tài khoản không tồn tại -> cũng hướng dẫn vào trang Admin Users kèm link
+        $missingRes = $this->actingAs($admin)->postJson(route('ai.chat'), [
+            'message' => 'acc khongtontai999 email là gì?',
+        ]);
+
+        $missingRes->assertOk();
+        $this->assertStringNotContainsString('Tổng số người dùng', $missingRes->json('message'));
+        $this->assertStringContainsString($adminUsersUrl, $missingRes->json('message'));
+
+        // 3. Kể cả khi AI Provider đang online -> vẫn không đoán bừa thống kê tổng, trả thẳng hướng dẫn + link Admin Users
+        config([
+            'ai_chat.providers' => [
+                [
+                    'id' => 'provider_1',
+                    'name' => 'Provider 1',
+                    'base_url' => 'https://api.openai.com/v1',
+                    'api_key' => 'mock-key',
+                    'model' => 'gpt-4o-mini',
+                ],
+            ],
+        ]);
+        Http::fake();
+
+        $onlineRes = $this->actingAs($admin)->postJson(route('ai.chat'), [
+            'message' => 'có bao nhiêu user có tên giống nhau',
+        ]);
+
+        $onlineRes->assertOk();
+        $this->assertStringContainsString($adminUsersUrl, $onlineRes->json('message'));
+        $this->assertStringNotContainsString('Tổng số người dùng', $onlineRes->json('message'));
+        Http::assertNothingSent();
+
+        // 4. Học viên thường hỏi câu này -> vẫn bị chặn bảo mật, không lộ link Admin
+        $studentRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
+            'message' => 'có bao nhiêu user có tên giống nhau',
+        ]);
+
+        $studentRes->assertOk();
+        $this->assertEquals('guardrail', $studentRes->json('source'));
+        $this->assertStringContainsString('không thuộc phạm vi', $studentRes->json('message'));
+        $this->assertStringNotContainsString($adminUsersUrl, $studentRes->json('message'));
+    }
 }

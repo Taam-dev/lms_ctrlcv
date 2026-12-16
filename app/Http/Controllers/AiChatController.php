@@ -123,6 +123,30 @@ class AiChatController extends Controller
             $catalogSummary = $this->contextService->getCatalogSummary();
             $userProgress = $this->contextService->getUserLearningProgress($user);
 
+            // Nếu Admin hỏi truy vấn người dùng không thể truy xuất trực tiếp (vd: trùng tên, điều kiện phức tạp, acc không tồn tại),
+            // hướng dẫn vào thẳng trang Admin -> phần Người dùng (Users) kèm link thay vì trả lời thống kê sai.
+            if ($isAdminUserLookup && $user && $user->isAdmin() && $adminUsersContext !== null && ! ($adminUsersContext['can_answer_directly'] ?? true)) {
+                $directAdminFallback = $this->fallbackService->generateResponse(
+                    $userMessage,
+                    $user,
+                    [],
+                    $catalogSummary,
+                    $userProgress
+                );
+
+                return response()->json([
+                    'success' => true,
+                    'message' => $directAdminFallback['message'],
+                    'source' => 'smart_fallback',
+                    'intent' => $directAdminFallback['intent'] ?? 'admin_users',
+                    'model' => 'Ctrl C+V LMS Intelligence',
+                    'relevant_courses' => [],
+                    'pending_enrollment' => null,
+                    'action_buttons' => [],
+                    'suggested_chips' => $directAdminFallback['suggested_chips'] ?? $this->generateSuggestedChips($userMessage, $user),
+                ]);
+            }
+
             // Trả lời trực tiếp bằng dữ liệu thật trong DB khi hỏi "tôi đang đăng ký khóa học nào / bao nhiêu khóa học"
             // để luôn cho số lượng chính xác, kèm tiến độ và tránh timeout khi người dùng có nhiều khóa học.
             if ($this->contextService->isMyCoursesInquiry($userMessage)) {

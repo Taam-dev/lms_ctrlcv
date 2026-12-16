@@ -694,7 +694,12 @@ class AiQueryToolbox
         $limit = $this->clampLimit($args['limit'] ?? 10, 10);
 
         if ($action === 'search' && $search !== '') {
-            return $this->contextService?->getAdminUsersContext($search) ?? [];
+            $result = $this->contextService?->getAdminUsersContext($search) ?? [];
+            if (! ($result['can_answer_directly'] ?? true)) {
+                $result['guidance'] = 'Không truy xuất trực tiếp được điều kiện này; hãy hướng dẫn Admin vào trang Admin phần Người dùng để tìm kiếm theo link admin_users_url.';
+            }
+
+            return $result;
         }
 
         if ($action === 'list_by_role' && in_array($role, ['student', 'teacher', 'admin'], true)) {
@@ -725,7 +730,12 @@ class AiQueryToolbox
             ];
         }
 
-        return $this->contextService?->getAdminUsersContext($search) ?? [];
+        $result = $this->contextService?->getAdminUsersContext($search) ?? [];
+        if (! ($result['can_answer_directly'] ?? true)) {
+            $result['guidance'] = 'Không truy xuất trực tiếp được điều kiện này; hãy hướng dẫn Admin vào trang Admin phần Người dùng để tìm kiếm theo link admin_users_url.';
+        }
+
+        return $result;
     }
 
     /**

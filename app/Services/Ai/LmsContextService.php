@@ -253,6 +253,11 @@ class LmsContextService
             return true;
         }
 
+        if (preg_match('/\b(\busers?\b|nguoi\s*dung|\bacc\b|accounts?)\b\s+(nao|co\s+ten|trung|giong)/i', $ascii)
+            || preg_match('/(nhung|cac|\bai\b)\s+(\busers?\b|nguoi\s*dung|\bacc\b|accounts?)\s+(nao|co|bi|chua|trung|giong)/i', $ascii)) {
+            return true;
+        }
+
         // 2. Tra cứu email / vai trò / số dư / thông tin của một tài khoản cụ thể
         if (preg_match('/(\bacc\b|account|tai\s*khoan|\buser\b|nguoi\s*dung)\s+(?!moi\b|nao\b|cua\s+toi\b|giang\s*vien\b|admin\b)[a-z0-9_.\-@]+/i', $ascii)) {
             return true;
@@ -1568,6 +1573,12 @@ class LmsContextService
 
         $matchedUsers = [];
         $ascii = Str::ascii(mb_strtolower(trim($query), 'UTF-8'));
+        $adminUsersUrl = route('admin.dashboard', ['tab' => 'users']);
+
+        $hasUnsupportedCondition = (bool) preg_match(
+            '/(giong\s*nhau|trung\s*(ten|email|nhau|lap)?|khac\s*nhau|chua\s*(xac\s*thuc|kich\s*hoat|dang\s*ky|mua|hoc|doi)|khong\s*(co|dang\s*ky|hoc)|bi\s*khoa|nap\s*tien|giao\s*dich|lon\s*hon|nho\s*hon|cao\s*hon|thap\s*hon|cao\s*nhat|thap\s*nhat|nhieu\s*nhat|it\s*nhat|hom\s*nay|tuan\s*nay|thang\s*nay|nam\s*nay|ngay\s*nao|luc\s*nao|bao\s*lau|cu\s*nhat)/i',
+            $ascii
+        );
 
         $stopWords = [
             'acc', 'account', 'tai', 'khoan', 'nguoi', 'dung', 'user', 'users',
@@ -1575,10 +1586,11 @@ class LmsContextService
             'hoi', 'xem', 'tim', 'tra', 'cuu', 'kiem', 'bao', 'nhieu', 'tong',
             'so', 'luong', 'co', 'khong', 'thong', 'tin', 'danh', 'sach', 'cac',
             'nhung', 'nao', 'role', 'vai', 'tro', 'quyen', 'du', 'vi', 'tien',
-            'hien', 'moi', 'nhat', 'he', 'thong', 'tren', 've', 'id', 'ten',
+            'hien', 'moi', 'nhat', 'gan', 'day', 'he', 'thong', 'tren', 've', 'id', 'ten',
             'hoc', 'vien', 'giang', 'admin', 'admins', 'quan', 'tri', 'dua',
             'con', 'lai', 'liet', 'ke', 'ai', 'giup', 'ban', 'biet', 'may',
             'do', 'kia', 'sao', 'vay', 'the', 'thi', 'duoc', 'hay', 'di', 'nhe',
+            'lien', 'ket', 'google', 'oauth', 'da', 'xac', 'thuc', 'thong', 'ke',
         ];
 
         $tokens = array_values(array_filter(
@@ -1603,7 +1615,11 @@ class LmsContextService
             ->values()
             ->toArray();
 
-        if (preg_match('/\bid\s*#?(\d+)\b/i', $ascii, $idMatches)) {
+        $matchedId = false;
+        if ($hasUnsupportedCondition) {
+            $matchedCollection = collect();
+        } elseif (preg_match('/\bid\s*#?(\d+)\b/i', $ascii, $idMatches)) {
+            $matchedId = true;
             $matchedCollection = (clone $userQuery)->where('id', (int) $idMatches[1])->get();
         } elseif (! empty($tokens)) {
             $matchedCollection = (clone $userQuery)
@@ -1617,11 +1633,11 @@ class LmsContextService
                 ->orderBy('id', 'desc')
                 ->take(5)
                 ->get();
-        } elseif (preg_match('/(quan\s*tri\s*vien|\badmins?\b)/i', $ascii)) {
+        } elseif (preg_match('/(quan\s*tri\s*vien|\badmins?\b)/i', $ascii) && ! preg_match('/(bao\s*nhieu|tong\s*so|so\s*luong)/i', $ascii)) {
             $matchedCollection = (clone $userQuery)->where('role', 'admin')->latest('id')->take(15)->get();
-        } elseif (preg_match('/(giang\s*vien|teacher)/i', $ascii)) {
+        } elseif (preg_match('/(giang\s*vien|teacher)/i', $ascii) && ! preg_match('/(bao\s*nhieu|tong\s*so|so\s*luong)/i', $ascii)) {
             $matchedCollection = (clone $userQuery)->where('role', 'teacher')->latest('id')->take(10)->get();
-        } elseif (preg_match('/(hoc\s*vien|student)/i', $ascii)) {
+        } elseif (preg_match('/(hoc\s*vien|student)/i', $ascii) && ! preg_match('/(bao\s*nhieu|tong\s*so|so\s*luong)/i', $ascii)) {
             $matchedCollection = (clone $userQuery)->where('role', 'student')->latest('id')->take(10)->get();
         } else {
             $matchedCollection = collect();
@@ -1647,6 +1663,23 @@ class LmsContextService
             $matchedUsers[] = $entry;
         }
 
+        $isGeneralStatsInquiry = trim($query) === ''
+            || (bool) preg_match(
+                '/(bao\s*nhieu|tong\s*so|so\s*luong|thong\s*ke|moi\s*nhat|gan\s*day).{0,35}(nguoi\s*dung|\busers?\b|tai\s*khoan|\bacc\b|accounts?|hoc\s*vien|giang\s*vien|quan\s*tri\s*vien|\badmins?\b|google|xac\s*thuc)/i',
+                $ascii
+            ) || (bool) preg_match(
+                '/(nguoi\s*dung|\busers?\b|tai\s*khoan).*(moi\s*nhat|gan\s*day|hien\s*co|tren\s*he\s*thong)/i',
+                $ascii
+            );
+
+        $canAnswerDirectly = ! $hasUnsupportedCondition && ! $matchedId && (
+            ! empty($matchedUsers)
+            || ($isGeneralStatsInquiry && empty($tokens))
+        );
+        if ($matchedId && ! empty($matchedUsers)) {
+            $canAnswerDirectly = true;
+        }
+
         return [
             'total_users' => $totalUsers,
             'students_count' => $studentsCount,
@@ -1657,6 +1690,8 @@ class LmsContextService
             'admins_list' => $adminsList,
             'newest_users' => $newestUsers,
             'matched_users' => $matchedUsers,
+            'can_answer_directly' => $canAnswerDirectly,
+            'admin_users_url' => $adminUsersUrl,
         ];
     }
 
@@ -1747,6 +1782,7 @@ class LmsContextService
         $coursesCatalogUrl = route('courses.index');
         $challengesUrl = route('challenges.index');
         $adminDashboardUrl = route('admin.dashboard');
+        $adminUsersUrl = route('admin.dashboard', ['tab' => 'users']);
         $adminChallengesUrl = route('admin.challenges.index');
         $minigameUrl = route('minigame.index');
         $documentsUrl = route('documents.index');
@@ -1806,7 +1842,7 @@ Khi người dùng hỏi nghiệp vụ Giảng viên (tạo bài giảng, tạo 
 - **Khi `relevant_courses` có ĐÚNG 1 khóa học cụ thể** (và người dùng đang tìm khóa đó, chưa đăng ký): trình bày ngắn gọn thông số + link Markdown và kết thúc bằng đúng câu: `Bạn có muốn tôi giúp đăng ký khóa học này không?` (KHÔNG BAO GIỜ tự bịa thông báo "Đăng ký thành công" khi backend chưa ghi danh).
 - **Chào hỏi tự nhiên:** Đáp lại thân thiện, không từ chối lời chào.
 - **Công cụ tra cứu dữ liệu trực tiếp (Tools):** Với các câu hỏi phân tích, tình huống hoặc xếp hạng trên website (giảng viên có nhiều khóa học nhất, giảng viên có khóa học nhiều đánh giá nhất, giảng viên được đánh giá tốt 4-5 sao nhiều nhất, tài liệu của giảng viên được tải nhiều nhất, khóa học/quiz/challenge theo nhiều điều kiện...), BẮT BUỘC gọi công cụ phù hợp (`query_teachers`, `query_courses`, `query_documents`, `query_quizzes`, `query_challenges`, hoặc `query_users_admin` nếu có) để lấy số liệu thực tế từ database thay vì đoán hay báo không có dữ liệu.
-- **Bảo mật mật khẩu & Quản lý người dùng:** TUYỆT ĐỐI KHÔNG BAO GIỜ cung cấp, giải mã hay suy đoán mật khẩu của bất kỳ tài khoản nào (kể cả khi Admin hỏi). Chỉ khi có trường `admin_users_data` hoặc tool `query_users_admin` được cấp (tức người dùng hiện tại là Admin), mới được trả lời các thông tin về số lượng người dùng, email, vai trò, số dư ví, khóa học đã đăng ký/giảng dạy.
+- **Bảo mật mật khẩu & Quản lý người dùng:** TUYỆT ĐỐI KHÔNG BAO GIỜ cung cấp, giải mã hay suy đoán mật khẩu của bất kỳ tài khoản nào (kể cả khi Admin hỏi). Chỉ khi có trường `admin_users_data` hoặc tool `query_users_admin` được cấp (tức người dùng hiện tại là Admin), mới được trả lời các thông tin về số lượng người dùng, email, vai trò, số dư ví, khóa học đã đăng ký/giảng dạy. Nếu Admin hỏi điều kiện phức tạp hoặc thống kê chi tiết về người dùng mà dữ liệu/công cụ không truy xuất trực tiếp được (ví dụ: người dùng trùng tên, điều kiện lọc chưa hỗ trợ hoặc không tìm thấy tài khoản khớp), TUYỆT ĐỐI KHÔNG trả lời sai bằng bảng thống kê tổng chung chung; hãy nói rõ chưa thể truy xuất trực tiếp, mời Admin vào trang **Admin → phần Người dùng (Users)** để tìm kiếm và đưa kèm link Markdown `[Quản lý Người dùng (Admin)]({$adminUsersUrl})`.
 - **Zero Hallucination:** Chỉ nêu khóa học, tài liệu và bài Challenge có thật trong JSON dưới đây kèm link Markdown `[Tên](url)` đúng trường `url`. Trả lời ngắn gọn, rõ ý, in đậm thông tin chính.
 
 === DỮ LIỆU THỜI GIAN THỰC ===
