@@ -33,6 +33,14 @@ class AiChatController extends Controller
      */
     public function chat(Request $request): JsonResponse
     {
+        $user = $request->user();
+        if (! $user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Vui lòng đăng nhập để sử dụng Trợ lý AI.',
+            ], 401);
+        }
+
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:2000'],
             'history' => ['nullable', 'array', 'max:20'],
@@ -43,7 +51,6 @@ class AiChatController extends Controller
 
         $userMessage = trim($validated['message']);
         $rawHistory = $validated['history'] ?? [];
-        $user = $request->user();
 
         // 0. Kiểm tra xem người dùng có đang xác nhận / từ chối đăng ký khóa học đang chờ hay không
         $pendingCourseId = $this->resolvePendingCourseId(
@@ -400,8 +407,15 @@ class AiChatController extends Controller
     /**
      * Lấy trạng thái cấu hình và kiểm tra kết nối hệ thống AI.
      */
-    public function status(): JsonResponse
+    public function status(Request $request): JsonResponse
     {
+        if (! $request->user()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Vui lòng đăng nhập để sử dụng Trợ lý AI.',
+            ], 401);
+        }
+
         $ping = $this->aiClient->ping();
         $catalog = $this->contextService->getCatalogSummary();
         $challenges = $this->contextService->getChallengesSummary();

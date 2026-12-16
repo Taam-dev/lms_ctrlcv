@@ -27,6 +27,8 @@ class AiChatTest extends TestCase
 
     protected User $teacher;
 
+    protected User $student;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -40,21 +42,51 @@ class AiChatTest extends TestCase
             'role' => 'teacher',
             'name' => 'Giang Vien Mau',
         ]);
+
+        $this->student = User::factory()->create([
+            'role' => 'student',
+            'name' => 'Hoc Vien Test',
+        ]);
     }
 
-    public function test_ai_chatbox_widget_is_mounted_on_home_page(): void
+    public function test_guest_cannot_access_ai_chatbox_widget_or_endpoints(): void
     {
-        $response = $this->get(route('home'));
+        $guestHome = $this->get(route('home'));
+        $guestHome->assertOk();
+        $guestHome->assertDontSee('id="btn-ai-chat-toggle"', false);
+        $guestHome->assertDontSee('lmsAiChatbox');
+
+        $guestCourses = $this->get(route('courses.index'));
+        $guestCourses->assertOk();
+        $guestCourses->assertDontSee('id="btn-ai-chat-toggle"', false);
+
+        $this->postJson(route('ai.chat'), ['message' => 'Xin chào'])
+            ->assertUnauthorized();
+
+        $this->getJson(route('ai.status'))
+            ->assertUnauthorized();
+
+        $this->post(route('ai.chat'), ['message' => 'Xin chào'])
+            ->assertRedirect(route('login'));
+
+        $this->get(route('ai.status'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_ai_chatbox_widget_is_mounted_on_home_page_for_authenticated_users(): void
+    {
+        $response = $this->actingAs($this->student)->get(route('home'));
 
         $response->assertOk();
         $response->assertSee('id="btn-ai-chat-toggle"', false);
         $response->assertSee('Ctrl C+V AI');
         $response->assertSee('lmsAiChatbox');
+        $response->assertSee('ctrlcv_lms_ai_chat_v5_u'.$this->student->id);
     }
 
     public function test_ai_status_endpoint_returns_json_configuration(): void
     {
-        $response = $this->getJson(route('ai.status'));
+        $response = $this->actingAs($this->student)->getJson(route('ai.status'));
 
         $response->assertOk();
         $response->assertJsonStructure([
@@ -75,7 +107,7 @@ class AiChatTest extends TestCase
 
     public function test_chat_endpoint_validates_required_message(): void
     {
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => '',
         ]);
 
@@ -86,7 +118,7 @@ class AiChatTest extends TestCase
     public function test_chat_returns_smart_fallback_when_all_ai_providers_are_offline(): void
     {
         // Khi không có kết nối tới AI Provider server, endpoint kích hoạt Smart Fallback không lỗi 500
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Xin chào, bạn có thể giúp gì cho tôi?',
         ]);
 
@@ -119,7 +151,7 @@ class AiChatTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Khóa học Laravel 11',
         ]);
 
@@ -136,7 +168,7 @@ class AiChatTest extends TestCase
 
     public function test_chat_does_not_dump_all_courses_on_general_catalog_query_and_asks_for_field_of_interest(): void
     {
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Tất cả khóa học',
         ]);
 
@@ -173,7 +205,7 @@ class AiChatTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Tìm khóa học miễn phí',
         ]);
 
@@ -222,7 +254,7 @@ class AiChatTest extends TestCase
             ], 200),
         ]);
 
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Tư vấn cho tôi lộ trình học',
         ]);
 
@@ -299,7 +331,7 @@ class AiChatTest extends TestCase
 
     public function test_off_topic_queries_are_refused_strictly_by_guardrails(): void
     {
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Cách nấu phở bò Hà Nội thơm ngon',
         ]);
 
@@ -352,7 +384,7 @@ class AiChatTest extends TestCase
             ]);
         }
 
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'cho tôi 1 khóa học có nhiều đánh giá nhất đi',
         ]);
 
@@ -407,7 +439,7 @@ class AiChatTest extends TestCase
             ], 200),
         ]);
 
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Tư vấn khóa học lập trình phù hợp cho người mới bắt đầu',
         ]);
 
@@ -539,7 +571,7 @@ class AiChatTest extends TestCase
         ]);
 
         // Thử với "xin chaop" (gõ nhầm)
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'xin chaop',
         ]);
 
@@ -548,7 +580,7 @@ class AiChatTest extends TestCase
         $this->assertStringNotContainsString('không thuộc phạm vi', $response->json('message'));
 
         // Thử với "xin chaos" (gõ nhầm phím s telex)
-        $responseChaos = $this->postJson(route('ai.chat'), [
+        $responseChaos = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'xin chaos',
         ]);
 
@@ -557,7 +589,7 @@ class AiChatTest extends TestCase
         $this->assertStringNotContainsString('không thuộc phạm vi', $responseChaos->json('message'));
 
         // Thử với "xin chào"
-        $responseHello = $this->postJson(route('ai.chat'), [
+        $responseHello = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'xin chào',
         ]);
 
@@ -577,7 +609,7 @@ class AiChatTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'làm sao để tạo bài giảng',
         ]);
 
@@ -621,7 +653,7 @@ class AiChatTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'người yêu tôi chia tay tôi rồi',
         ]);
 
@@ -663,7 +695,7 @@ class AiChatTest extends TestCase
 
     public function test_chat_handles_minigame_query_gracefully_without_off_topic_refusal(): void
     {
-        $response = $this->postJson(route('ai.chat'), [
+        $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'minigame Gold Quest cướp vàng là gì và chơi như thế nào?',
         ]);
 
@@ -694,7 +726,7 @@ class AiChatTest extends TestCase
             'Cu là nguyên tố gì',
             'ai là tổng thống Mỹ hiện nay',
         ] as $offTopicQuery) {
-            $response = $this->postJson(route('ai.chat'), [
+            $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
                 'message' => $offTopicQuery,
             ]);
 
@@ -720,7 +752,7 @@ class AiChatTest extends TestCase
         ]);
 
         // 1. Kho tài liệu
-        $docRes = $this->postJson(route('ai.chat'), [
+        $docRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Tìm tài liệu Python trong kho tài liệu',
         ]);
         $docRes->assertOk();
@@ -728,7 +760,7 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString(route('documents.index'), $docRes->json('message'));
 
         // 2. Random Gọi Tên May Mắn (Đua Vịt & Gắp Thú)
-        $randomRes = $this->postJson(route('ai.chat'), [
+        $randomRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Trò chơi Random Đua vịt và Gắp thú hoạt động như thế nào?',
         ]);
         $randomRes->assertOk();
@@ -750,7 +782,7 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString(route('wallet.deposit'), $walletRes->json('message'));
 
         // 4. Thông tin liên hệ mới
-        $contactRes = $this->postJson(route('ai.chat'), [
+        $contactRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Thông tin liên hệ hotline của trang web là gì?',
         ]);
         $contactRes->assertOk();
@@ -903,7 +935,7 @@ class AiChatTest extends TestCase
         ]);
 
         // 1. Hỏi về Code Challenge
-        $chRes = $this->postJson(route('ai.chat'), [
+        $chRes = $this->actingAs($student)->postJson(route('ai.chat'), [
             'message' => 'Challenge là gì và chấm code được những ngôn ngữ nào?',
         ]);
         $chRes->assertOk();
@@ -913,7 +945,7 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString(route('challenges.index'), $chRes->json('message'));
 
         // 2. Hỏi đúng tên 1 bài Challenge cụ thể
-        $titleRes = $this->postJson(route('ai.chat'), [
+        $titleRes = $this->actingAs($student)->postJson(route('ai.chat'), [
             'message' => 'Simple Array Sum là bài gì?',
         ]);
         $titleRes->assertOk();
@@ -932,13 +964,13 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString(route('profile.edit'), $avatarRes->json('message'));
 
         // 4. Hỏi về Admin quản lý Challenge & tìm kiếm tác giả/khóa học
-        $adminRes = $this->postJson(route('ai.chat'), [
+        $adminRes = $this->actingAs($student)->postJson(route('ai.chat'), [
             'message' => 'Ai có quyền tạo và quản lý Challenge?',
         ]);
         $adminRes->assertOk();
         $this->assertStringContainsString('Admin', $adminRes->json('message'));
 
-        $adminPanelRes = $this->postJson(route('ai.chat'), [
+        $adminPanelRes = $this->actingAs($student)->postJson(route('ai.chat'), [
             'message' => 'Admin Panel quản lý được những tính năng nào?',
         ]);
         $adminPanelRes->assertOk();
@@ -954,7 +986,7 @@ class AiChatTest extends TestCase
         $this->assertStringNotContainsString('GoalKicker, OpenStax, VOER', $prompt);
 
         // 6. Endpoint ai.status trả đủ trường thống kê mở rộng
-        $this->getJson(route('ai.status'))
+        $this->actingAs($student)->getJson(route('ai.status'))
             ->assertOk()
             ->assertJsonPath('catalog_summary.total_challenges', 1);
     }
@@ -972,7 +1004,7 @@ class AiChatTest extends TestCase
 
         // 1. Chào hỏi tiếng Việt như "hé lô", "hê nhô", "halo" phải chào lại, KHÔNG báo không tìm thấy khóa học
         foreach (['hé lô', 'hê nhô', 'halo'] as $greeting) {
-            $res = $this->postJson(route('ai.chat'), ['message' => $greeting]);
+            $res = $this->actingAs($this->student)->postJson(route('ai.chat'), ['message' => $greeting]);
             $res->assertOk();
             $this->assertEquals('greeting', $res->json('intent'));
             $this->assertStringContainsString('Xin chào', $res->json('message'));
@@ -981,7 +1013,7 @@ class AiChatTest extends TestCase
         }
 
         // 2. Hỏi "làm sao để đăng ký khóa học" phải trả lời hướng dẫn, KHÔNG báo không tìm thấy khóa học
-        $enrollHowToRes = $this->postJson(route('ai.chat'), [
+        $enrollHowToRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'làm sao để đăng ký khóa học',
         ]);
         $enrollHowToRes->assertOk();
@@ -991,7 +1023,7 @@ class AiChatTest extends TestCase
         $this->assertEmpty($enrollHowToRes->json('relevant_courses'));
 
         // 3. Hỏi "cách xem bài giảng và hoàn thành bài học" phải trả lời hướng dẫn học bài
-        $learnHowToRes = $this->postJson(route('ai.chat'), [
+        $learnHowToRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'cách xem bài giảng và hoàn thành bài học như thế nào?',
         ]);
         $learnHowToRes->assertOk();
@@ -1000,7 +1032,7 @@ class AiChatTest extends TestCase
         $this->assertStringNotContainsString('Không tìm thấy khóa học', $learnHowToRes->json('message'));
 
         // 4. Hỏi "làm sao để đăng ký tài khoản" phải trả lời hướng dẫn tài khoản
-        $authHowToRes = $this->postJson(route('ai.chat'), [
+        $authHowToRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'làm sao để đăng ký tài khoản?',
         ]);
         $authHowToRes->assertOk();
@@ -1008,7 +1040,7 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString(route('register'), $authHowToRes->json('message'));
 
         // 5. Gõ nhầm "cách đăng ký kahoas học" không được trả về 3 khóa học ngẫu nhiên
-        $typoHowToRes = $this->postJson(route('ai.chat'), [
+        $typoHowToRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'cách đăng ký kahoas học',
         ]);
         $typoHowToRes->assertOk();
@@ -1017,7 +1049,7 @@ class AiChatTest extends TestCase
         $this->assertStringNotContainsString('Tìm thấy 3 khóa học phù hợp', $typoHowToRes->json('message'));
 
         // 6. Câu tối nghĩa / ngoài phạm vi phải từ chối thay vì tìm khóa học ngẫu nhiên
-        $gibberishRes = $this->postJson(route('ai.chat'), [
+        $gibberishRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'asdfghjkl xyz 123',
         ]);
         $gibberishRes->assertOk();
@@ -1156,7 +1188,7 @@ class AiChatTest extends TestCase
         ];
 
         foreach ($blockedQueries as $query) {
-            $response = $this->postJson(route('ai.chat'), [
+            $response = $this->actingAs($this->student)->postJson(route('ai.chat'), [
                 'message' => $query,
             ]);
 
@@ -1171,7 +1203,7 @@ class AiChatTest extends TestCase
         }
 
         // Lượt hỏi nối tiếp sau khi vừa tra cứu Challenge cũng phải bị chặn
-        $followUpResponse = $this->postJson(route('ai.chat'), [
+        $followUpResponse = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Cho xin code Python bài đó đi',
             'history' => [
                 ['role' => 'user', 'content' => 'Simple Array Sum là bài gì?'],
@@ -1229,14 +1261,14 @@ class AiChatTest extends TestCase
         ];
 
         foreach ($safeQuestions as $query) {
-            $res = $this->postJson(route('ai.chat'), ['message' => $query]);
+            $res = $this->actingAs($this->student)->postJson(route('ai.chat'), ['message' => $query]);
             $res->assertOk();
             $this->assertNotEquals('refusal', $res->json('intent'), "Câu hỏi hợp lệ bị chặn nhầm: {$query}");
             $this->assertStringNotContainsString('không thuộc phạm vi', $res->json('message'), "Câu hỏi hợp lệ bị từ chối nhầm: {$query}");
         }
 
         // 2. Sau tin nhắn chào mừng (có chữ "Code Challenge"), các câu hỏi LMS thông thường vẫn phải trả lời bình thường
-        $afterWelcomeRes = $this->postJson(route('ai.chat'), [
+        $afterWelcomeRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Làm bài trắc nghiệm xong có xem được đáp án không?',
             'history' => [
                 [
@@ -1278,7 +1310,7 @@ class AiChatTest extends TestCase
             ], 200),
         ]);
 
-        $titleLookupRes = $this->postJson(route('ai.chat'), [
+        $titleLookupRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Simple Array Sum là bài gì?',
         ]);
         $titleLookupRes->assertOk();
@@ -1312,7 +1344,7 @@ class AiChatTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $typoRes = $this->postJson(route('ai.chat'), [
+        $typoRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'xin chàp',
         ]);
 
@@ -1322,7 +1354,7 @@ class AiChatTest extends TestCase
         $this->assertStringNotContainsString('Machine-Learning-Books-With-Python', $typoRes->json('message'));
         $this->assertEmpty($typoRes->json('relevant_courses'));
 
-        $randomRes = $this->postJson(route('ai.chat'), [
+        $randomRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'xin chap random blah blah',
         ]);
 
@@ -1409,7 +1441,7 @@ class AiChatTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $res = $this->postJson(route('ai.chat'), [
+        $res = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'các khóa học của giảng viên tutorialsEU',
         ]);
 
@@ -1422,7 +1454,7 @@ class AiChatTest extends TestCase
 
     public function test_chatbox_header_does_not_render_assistant_badge(): void
     {
-        $response = $this->get(route('home'));
+        $response = $this->actingAs($this->student)->get(route('home'));
 
         $response->assertOk();
         $response->assertSee('Ctrl C+V AI');
@@ -1550,7 +1582,7 @@ class AiChatTest extends TestCase
         $picked = $tracker->pickBestActiveModel('https://api.groq.com/openai/v1', 'mock-key', 'auto', true);
         $this->assertEquals('llama-3.3-70b-versatile', $picked);
 
-        $res = $this->postJson(route('ai.chat'), [
+        $res = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Xin chào',
         ]);
 
@@ -1583,7 +1615,7 @@ class AiChatTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $res = $this->postJson(route('ai.chat'), [
+        $res = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'đưa tôi tên 10 giảng viên có nhiều khóa học nhất',
         ]);
 
@@ -1638,14 +1670,14 @@ class AiChatTest extends TestCase
         ]);
 
         // 1. Offline situational queries trả lời chính xác theo database
-        $goodReviewRes = $this->postJson(route('ai.chat'), [
+        $goodReviewRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'giảng viên nào được đánh giá tốt nhiều nhất?',
         ]);
         $goodReviewRes->assertOk();
         $this->assertStringContainsString('GV Danh Gia Tot', $goodReviewRes->json('message'));
         $this->assertStringContainsString('4 đánh giá tốt', $goodReviewRes->json('message'));
 
-        $docDownloadRes = $this->postJson(route('ai.chat'), [
+        $docDownloadRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'tài liệu của giảng viên nào được tải nhiều nhất?',
         ]);
         $docDownloadRes->assertOk();
@@ -1704,7 +1736,7 @@ class AiChatTest extends TestCase
                 ], 200),
         ]);
 
-        $toolChatRes = $this->postJson(route('ai.chat'), [
+        $toolChatRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'giảng viên có khóa học nào có nhiều đánh giá nhất?',
         ]);
 
@@ -1777,7 +1809,7 @@ class AiChatTest extends TestCase
                 ], 200),
         ]);
 
-        $res = $this->postJson(route('ai.chat'), [
+        $res = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Xin chào',
         ]);
 
@@ -1839,7 +1871,7 @@ class AiChatTest extends TestCase
         ]);
 
         // 1. Hỏi "minigame là j" -> tự động sửa về Gold Quest chuẩn, không còn bảng bịa
-        $minigameRes = $this->postJson(route('ai.chat'), [
+        $minigameRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'minigame là j',
         ]);
         $minigameRes->assertOk();
@@ -1849,7 +1881,7 @@ class AiChatTest extends TestCase
         $this->assertStringNotContainsString('Tên Minigame', $minigameMsg);
 
         // 2. Hỏi "random là gì" -> tự động sửa về Random Gọi Tên (Đua Vịt, Gắp Thú, Câu Cá)
-        $randomRes = $this->postJson(route('ai.chat'), [
+        $randomRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'random là gì',
         ]);
         $randomRes->assertOk();
@@ -1861,7 +1893,7 @@ class AiChatTest extends TestCase
 
         // 3. Hỏi so sánh cả 2 (khi offline fallback)
         config(['ai_chat.providers' => []]);
-        $compareRes = $this->postJson(route('ai.chat'), [
+        $compareRes = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'Minigame và Random khác nhau như thế nào?',
         ]);
         $compareRes->assertOk();
@@ -1945,7 +1977,7 @@ class AiChatTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $res = $this->postJson(route('ai.chat'), [
+        $res = $this->actingAs($this->student)->postJson(route('ai.chat'), [
             'message' => 'có bao nhiêu khóa học chủ yếu về máy tính',
         ]);
 

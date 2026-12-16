@@ -279,8 +279,10 @@
         </div>
     </div>
 
-    <!-- Trợ lý AI Chatbox -->
-    <x-ai-chatbox />
+    @auth
+        <!-- Trợ lý AI Chatbox -->
+        <x-ai-chatbox />
+    @endauth
 
     @stack('scripts')
 </body>

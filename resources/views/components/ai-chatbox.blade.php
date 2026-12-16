@@ -1,5 +1,5 @@
 @php
-    if (app()->bound('ctrlcv_ai_chatbox_mounted')) {
+    if (! auth()->check() || app()->bound('ctrlcv_ai_chatbox_mounted')) {
         return;
     }
     app()->instance('ctrlcv_ai_chatbox_mounted', true);
@@ -294,7 +294,7 @@
                 'Random Gọi Tên',
             ],
             messages: [],
-            storageKey: 'ctrlcv_lms_ai_chat_v5',
+            storageKey: 'ctrlcv_lms_ai_chat_v5_u{{ auth()->id() }}',
 
             init() {
                 this.loadMessages();

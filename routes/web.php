@@ -25,10 +25,6 @@ use App\Http\Controllers\Teacher\LessonController as TeacherLessonController;
 use App\Http\Controllers\Teacher\QuizController as TeacherQuizController;
 use Illuminate\Support\Facades\Route;
 
-// Trợ lý AI Chatbox (Multi-Provider AI & Smart Fallback)
-Route::post('/ai/chat', [AiChatController::class, 'chat'])->name('ai.chat');
-Route::get('/ai/status', [AiChatController::class, 'status'])->name('ai.status');
-
 // sitemap xml
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
@@ -58,6 +54,10 @@ Route::get('/dashboard', function () {
 
 // các route khi đã đăng nhập
 Route::middleware(['auth'])->group(function () {
+    // Trợ lý AI Chatbox (chỉ cho phép người dùng đã đăng nhập)
+    Route::post('/ai/chat', [AiChatController::class, 'chat'])->name('ai.chat');
+    Route::get('/ai/status', [AiChatController::class, 'status'])->name('ai.status');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/avatar-frame', [ProfileController::class, 'updateAvatarFrame'])->name('profile.avatar-frame.update');
